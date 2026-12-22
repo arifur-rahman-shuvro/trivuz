@@ -1,0 +1,52 @@
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
+
+export default function Login() {
+  const router = useRouter();
+  const [signup, setSignup] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [msg, setMsg] = useState<{ ok?: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setMsg(null);
+    const res = signup
+      ? await supabase.auth.signUp({ email, password, options: { data: { display_name: name }, emailRedirectTo: location.origin } })
+      : await supabase.auth.signInWithPassword({ email, password });
+    setBusy(false);
+    if (res.error) return setMsg({ text: res.error.message });
+    if (!res.data.session) return setMsg({ ok: true, text: "Check your email to confirm the account, then log in." });
+    router.replace("/");
+  }
+
+  return (
+    <main className="mx-auto max-w-sm p-4 pt-12">
+      <h1 className="text-3xl font-bold" style={{ color: "var(--accent)" }}>ত্রিভুজ</h1>
+      <p className="muted mb-4">SSC and HSC MCQ practice</p>
+      <form onSubmit={submit} className="card space-y-3">
+        {signup && (
+          <label className="block">Display name
+            <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required />
+          </label>
+        )}
+        <label className="block">Email
+          <input className="input" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        </label>
+        <label className="block">Password
+          <input className="input" type="password" autoComplete={signup ? "new-password" : "current-password"} minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} required />
+        </label>
+        {msg && <p className={msg.ok ? "success" : "error"} role="alert">{msg.text}</p>}
+        <button className="btn btn-primary w-full" disabled={busy}>{signup ? "Create account" : "Log in"}</button>
+        <button type="button" className="btn w-full" onClick={() => { setSignup(!signup); setMsg(null); }}>
+          {signup ? "I already have an account" : "Create a new account"}
+        </button>
+      </form>
+    </main>
+  );
+}

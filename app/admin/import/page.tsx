@@ -1,0 +1,90 @@
+"use client";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import Shell from "@/components/Shell";
+import TopicPicker, { findPath } from "@/components/TopicPicker";
+import { loadTree, type Subject } from "@/lib/curriculum";
+import { buildPayload, template } from "@/lib/import";
+import { rpc } from "@/lib/supabase";
+
+type Note = { item: string; message: string };
+type Result = { valid: number; inserted: number; errors: Note[]; duplicates: Note[] };
+
+function Import() {
+  const [tree, setTree] = useState<Subject[]>([]);
+  const [topic, setTopic] = useState(useSearchParams().get("topic") ?? "");
+  const [text, setText] = useState("");
+  const [publish, setPublish] = useState(true);
+  const [result, setResult] = useState<Result | null>(null);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { loadTree().then(setTree, (e) => setError(e.message)); }, []);
+
+  const path = findPath(tree, topic);
+
+  async function send(dryRun: boolean) {
+    setBusy(true);
+    setError("");
+    try {
+      const r = await rpc<Result>("admin_import_questions", { p_payload: buildPayload(text, path), p_publish: publish, p_dry_run: dryRun });
+      setResult(r);
+      if (r.inserted) setText("");
+    } catch (e) {
+      setError((e as Error).message);
+      setResult(null);
+    }
+    setBusy(false);
+  }
+
+  return (
+    <>
+      <h1 className="text-2xl font-bold">Add questions</h1>
+      <section className="card space-y-2">
+        <h2 className="font-semibold">1. Topic</h2>
+        <TopicPicker tree={tree} value={topic} onChange={(v) => { setTopic(v); setResult(null); setCopied(false); }} />
+      </section>
+      {path && (
+        <section className="card space-y-2">
+          <h2 className="font-semibold">2. JSON format for this topic</h2>
+          <p className="muted">
+            Required: question, options (4 to 6), answer (A, B, C, D). Optional: explanation, option_explanations, difficulty (easy, medium, hard), source, statements (for i, ii, iii), stimulus with the same group value (shared stem). Math goes between $ signs.
+          </p>
+          <pre className="overflow-auto max-h-72 text-sm rounded-lg p-3" style={{ background: "var(--soft)" }}>{template(path)}</pre>
+          <button className="btn" onClick={async () => { try { await navigator.clipboard.writeText(template(path)); setCopied(true); } catch { setError("Copy failed. Select the text and copy it."); } }}>{copied ? "Copied ✓" : "Copy format"}</button>
+        </section>
+      )}
+      <section className="card space-y-2">
+        <h2 className="font-semibold">3. Paste JSON</h2>
+        <textarea className="input font-mono text-sm" rows={12} spellCheck={false} value={text} onChange={(e) => { setText(e.target.value); setResult(null); }} aria-label="Question JSON" />
+        <label className="flex items-center gap-2 min-h-11">
+          <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} />
+          Publish now (turn off to save as draft and review first)
+        </label>
+        <div className="flex gap-2">
+          <button className="btn flex-1" disabled={busy || !text.trim()} onClick={() => send(true)}>Check</button>
+          <button className="btn btn-primary flex-1" disabled={busy || !result || result.errors.length > 0 || !result.valid || result.inserted > 0} onClick={() => send(false)}>
+            Add {result?.valid && !result.inserted ? result.valid : ""} questions
+          </button>
+        </div>
+        {error && <p className="error" role="alert">{error}</p>}
+        {result && result.inserted > 0 && <p className="success" role="status">{result.inserted} questions added{publish ? " and published" : " as drafts"}.</p>}
+        {result && !result.inserted && !result.errors.length && <p className="success" role="status">{result.valid} questions are ready.</p>}
+        {result && result.errors.length > 0 && (
+          <div className="error" role="alert"><b>Nothing was added. Fix these:</b>
+            <ul>{result.errors.map((n, i) => <li key={i}>{n.item}: {n.message}</li>)}</ul>
+          </div>
+        )}
+        {result && result.duplicates.length > 0 && (
+          <div className="muted"><b>{result.duplicates.length} duplicates skipped:</b>
+            <ul>{result.duplicates.map((n, i) => <li key={i}>{n.item}: {n.message}</li>)}</ul>
+          </div>
+        )}
+      </section>
+    </>
+  );
+}
+
+export default function Page() {
+  return <Shell admin><Suspense><Import /></Suspense></Shell>;
+}
