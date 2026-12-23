@@ -2,21 +2,45 @@
 
 SSC and HSC MCQ practice platform. English UI; question content can be Bangla or English.
 
-## Run
+## Run locally
 
     npm install
     npm run dev
 
-`.env.production` holds only public Supabase values. For local development copy `.env.example` to `.env.local`.
+`.env.production` currently contains only public Supabase configuration. For local development, copy `.env.example` to `.env.local`.
 
 ## Check
 
     npm run typecheck && npm test && npm run build
 
+## Deploy to Cloudflare Workers
+
+This repository uses the OpenNext Cloudflare adapter to run the existing Next.js application on Cloudflare Workers.
+
+### GitHub Actions deployment
+
+The workflow at `.github/workflows/deploy-cloudflare.yml` runs type-checks, tests, and a Cloudflare-compatible build on pull requests. A push to `main` (or a manual workflow dispatch) also deploys the Worker.
+
+Before enabling production deployment, add these GitHub repository settings:
+
+- **Secret** `CLOUDFLARE_API_TOKEN`: a Cloudflare API token permitted to deploy Workers for the target account.
+- **Variable** `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
+
+The current public Supabase URL and publishable key are read from `.env.production` at build time. They are public client configuration, not service credentials. Never put a Supabase `service_role` key in this application or in a `NEXT_PUBLIC_` variable.
+
+After the first successful deployment, the application will be available at `https://trivuz.<your-workers-subdomain>.workers.dev`. You can attach a custom domain from the Cloudflare Workers dashboard.
+
+### Local Cloudflare preview
+
+Install the deployment tooling without changing the application's dependency manifest:
+
+    npm install --no-save --package-lock=false @opennextjs/cloudflare@1.21.2 wrangler@4.176.2
+    npx opennextjs-cloudflare build
+    npx opennextjs-cloudflare preview
+
 ## Database
 
-SQL lives in `supabase/migrations`. Students never read the question tables; all practice goes through
-database functions that check ownership, hide answer keys and score on the server.
+SQL lives in `supabase/migrations`. Students never read the question tables; all practice goes through database functions that check ownership, hide answer keys and score on the server.
 
 ## Make an admin
 
@@ -27,11 +51,8 @@ Sign up in the app, then run in the Supabase SQL editor:
 
 ## Status
 
-Done: email accounts, subject/chapter/topic management, JSON question import with validation and duplicate
-detection, question editing with versions, QBank test builder, tutor and timed modes, results, bookmarks.
+Done: email accounts, subject/chapter/topic management, JSON question import with validation and duplicate detection, question editing with versions, QBank test builder, tutor and timed modes, results, bookmarks.
 
-Not done yet: subtopics, images, onboarding (class and group), formal exams and public tests, revision
-schedule, XP, analytics, competition, offline, rate limits beyond test creation.
+Not done yet: subtopics, images, onboarding (class and group), formal exams and public tests, revision schedule, XP, analytics, competition, offline, rate limits beyond test creation.
 
-Difference from the first plan: the app talks to Supabase from the browser (session in local storage, not
-HTTP-only cookies) and scoring lives in Postgres functions.
+Difference from the first plan: the app talks to Supabase from the browser (session in local storage, not HTTP-only cookies) and scoring lives in Postgres functions.
