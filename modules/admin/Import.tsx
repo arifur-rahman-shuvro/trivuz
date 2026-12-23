@@ -2,6 +2,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Shell from "@/shell/Shell";
+import AdminTabs from "./AdminTabs";
 import TopicPicker, { findPath } from "./TopicPicker";
 import { loadTree, type Subject } from "@/lib/curriculum";
 import { buildPayload, template } from "@/lib/import";
@@ -39,6 +40,7 @@ function Import() {
 
   return (
     <>
+      <AdminTabs />
       <h1 className="text-2xl font-bold">Add questions</h1>
       <section className="card space-y-2">
         <h2 className="font-semibold">1. Topic</h2>

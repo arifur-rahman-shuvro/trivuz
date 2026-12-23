@@ -1,6 +1,8 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Shell from "@/shell/Shell";
+import AdminTabs from "./AdminTabs";
 import Rich from "@/ui/Rich";
 import TopicPicker from "./TopicPicker";
 import { loadTree, type Subject } from "@/lib/curriculum";
@@ -12,15 +14,18 @@ const L = "ABCDEF";
 
 function Questions() {
   const [tree, setTree] = useState<Subject[]>([]);
-  const [topic, setTopic] = useState("");
+  const params = useSearchParams();
+  const [topic, setTopic] = useState(params.get("topic") ?? "");
+  const [search, setSearch] = useState(params.get("q") ?? "");
   const [rows, setRows] = useState<Row[]>([]);
   const [editing, setEditing] = useState<{ id: string; json: string } | null>(null);
   const [error, setError] = useState("");
   useEffect(() => { loadTree().then(setTree, (e) => setError(e.message)); }, []);
 
   const load = useCallback(async () => {
-    if (!topic) return setRows([]);
-    const { data, error } = await supabase.from("questions").select("id,status,v:question_versions!questions_current_version_id_fkey(*)").eq("topic_id", topic).order("created_at").limit(500);
+    let query = supabase.from("questions").select("id,status,v:question_versions!questions_current_version_id_fkey(*)");
+    if (topic) query = query.eq("topic_id", topic);
+    const { data, error } = await query.order("created_at", { ascending: false }).limit(500);
     if (error) setError(error.message);
     else setRows(data as unknown as Row[]);
   }, [topic]);
@@ -41,15 +46,19 @@ function Questions() {
       setError((e as Error).message);
     }
   }
+  const needle = search.trim().toLowerCase();
+  const shown = needle ? rows.filter((r) => [r.id, r.v.stem, r.v.stimulus, ...r.v.options, ...r.v.statements].join("\n").toLowerCase().includes(needle)) : rows;
   const asJson = ({ v }: Row) => JSON.stringify({ stimulus: v.stimulus ?? "", question: v.stem, statements: v.statements, options: v.options, answer: L[v.correct], explanation: v.explanation ?? "", option_explanations: v.option_explanations, difficulty: v.difficulty, source: v.source ?? "" }, null, 2);
 
   return (
     <>
+      <AdminTabs />
       <h1 className="text-2xl font-bold">Questions</h1>
       <TopicPicker tree={tree} value={topic} onChange={(v) => { setTopic(v); setEditing(null); }} />
       {error && <p className="error" role="alert">{error}</p>}
-      {topic && <p className="muted">{rows.length} questions</p>}
-      {rows.map((r) => (
+      <input className="input" type="search" placeholder="Search question or option text" aria-label="Search questions" value={search} onChange={(e) => setSearch(e.target.value)} />
+      <p className="muted">{shown.length} questions{!topic && " (searching the latest 500)"}</p>
+      {shown.map((r) => (
         <article key={r.id} className="card space-y-2">
           <p className="muted">{r.status} · {r.v.difficulty}</p>
           {r.v.stimulus && <p><Rich text={r.v.stimulus} /></p>}
@@ -76,5 +85,5 @@ function Questions() {
 }
 
 export default function Page() {
-  return <Shell admin><Questions /></Shell>;
+  return <Shell admin><Suspense><Questions /></Suspense></Shell>;
 }

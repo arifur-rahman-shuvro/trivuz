@@ -6,7 +6,7 @@ SSC and HSC MCQ practice platform. English UI; question content can be Bangla or
 
     app/       routes only, one line each
     shell/     frame, bottom navigation, tab registry
-    modules/   one folder per feature (home, qbank, session, revise, progress, me, admin)
+    modules/   one folder per feature (home, practice, history, session, revise, progress, me, admin)
     ui/        shared display components
     lib/       data access and pure logic
     supabase/  migrations

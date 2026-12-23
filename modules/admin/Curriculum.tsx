@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import Shell from "@/shell/Shell";
+import AdminTabs from "./AdminTabs";
 import { supabase } from "@/lib/supabase";
 import { chapterLabel, loadTree, type Subject } from "@/lib/curriculum";
 
@@ -40,6 +41,7 @@ function Curriculum() {
 
   return (
     <>
+      <AdminTabs />
       <h1 className="text-2xl font-bold">Curriculum</h1>
       <p className="muted">Create a subject, then its chapters, then their topics.</p>
       {error && <p className="error" role="alert">{error}</p>}
