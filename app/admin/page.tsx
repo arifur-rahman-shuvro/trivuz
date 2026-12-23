@@ -1,1 +1,1 @@
-export { default } from "@/modules/admin/Curriculum";
+export { default } from "@/modules/admin/Dashboard";

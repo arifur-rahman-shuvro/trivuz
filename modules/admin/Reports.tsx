@@ -1,15 +1,17 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import Shell from "@/shell/Shell";
+import AdminShell from "@/shell/AdminShell";
+import { useMe } from "@/shell/Shell";
+import { can } from "@/lib/roles";
 import Rich from "@/ui/Rich";
 import { supabase } from "@/lib/supabase";
-import AdminTabs from "./AdminTabs";
 
 type Row = { id: string; reason: string; note: string | null; created_at: string; question_id: string; q: { topic_id: string; v: { stem: string; options: string[]; correct: number } } };
 const REASONS: Record<string, string> = { wrong_answer: "Wrong answer", typo: "Typo or formatting", unclear: "Unclear", other: "Other" };
 
 function Reports() {
+  const me = useMe();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState("");
   const load = useCallback(async () => {
@@ -29,7 +31,6 @@ function Reports() {
 
   return (
     <>
-      <AdminTabs />
       <h1 className="text-2xl font-bold">Reports</h1>
       {error && <p className="error" role="alert">{error}</p>}
       {!rows && !error && <p className="muted">Loading…</p>}
@@ -42,8 +43,8 @@ function Reports() {
           <ul>{r.q.v.options.map((o, i) => <li key={i}>{"ABCDEF"[i]}. <Rich text={o} /> {i === r.q.v.correct && <b>✓</b>}</li>)}</ul>
           <div className="flex gap-2 flex-wrap">
             <Link className="btn" href={`/admin/questions?topic=${r.q.topic_id}&q=${r.question_id}`}>Open question</Link>
-            <button className="btn" onClick={() => close(r.id, "resolved")}>Resolved</button>
-            <button className="btn" onClick={() => close(r.id, "dismissed")}>Dismiss</button>
+            {can(me.role, "review") && <button className="btn" onClick={() => close(r.id, "resolved")}>Resolved</button>}
+            {can(me.role, "review") && <button className="btn" onClick={() => close(r.id, "dismissed")}>Dismiss</button>}
           </div>
         </article>
       ))}
@@ -52,5 +53,5 @@ function Reports() {
 }
 
 export default function Page() {
-  return <Shell admin><Reports /></Shell>;
+  return <AdminShell perm="content"><Reports /></AdminShell>;
 }

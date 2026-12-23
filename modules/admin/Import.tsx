@@ -1,8 +1,9 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import Shell from "@/shell/Shell";
-import AdminTabs from "./AdminTabs";
+import AdminShell from "@/shell/AdminShell";
+import { useMe } from "@/shell/Shell";
+import { can } from "@/lib/roles";
 import ImageUpload from "./ImageUpload";
 import TopicPicker, { findPath } from "./TopicPicker";
 import { loadTree, type Subject } from "@/lib/curriculum";
@@ -13,6 +14,7 @@ type Note = { item: string; message: string };
 type Result = { valid: number; inserted: number; errors: Note[]; duplicates: Note[] };
 
 function Import() {
+  const reviewer = can(useMe().role, "review");
   const [tree, setTree] = useState<Subject[]>([]);
   const [topic, setTopic] = useState(useSearchParams().get("topic") ?? "");
   const [text, setText] = useState("");
@@ -29,7 +31,7 @@ function Import() {
     setBusy(true);
     setError("");
     try {
-      const r = await rpc<Result>("admin_import_questions", { p_payload: buildPayload(text, path), p_publish: publish, p_dry_run: dryRun });
+      const r = await rpc<Result>("admin_import_questions", { p_payload: buildPayload(text, path), p_publish: reviewer && publish, p_dry_run: dryRun });
       setResult(r);
       if (r.inserted) setText("");
     } catch (e) {
@@ -41,7 +43,6 @@ function Import() {
 
   return (
     <>
-      <AdminTabs />
       <h1 className="text-2xl font-bold">Add questions</h1>
       <section className="card space-y-2">
         <h2 className="font-semibold">1. Topic</h2>
@@ -67,10 +68,12 @@ function Import() {
           e.target.value = "";
         }} />
         <textarea className="input font-mono text-sm" rows={12} spellCheck={false} value={text} onChange={(e) => { setText(e.target.value); setResult(null); }} aria-label="Questions" />
-        <label className="flex items-center gap-2 min-h-11">
-          <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} />
-          Publish now (turn off to save as draft and review first)
-        </label>
+        {reviewer ? (
+          <label className="flex items-center gap-2 min-h-11">
+            <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} />
+            Publish now (turn off to save as draft and review first)
+          </label>
+        ) : <p className="muted">Your questions are saved as drafts. A reviewer publishes them.</p>}
         <div className="flex gap-2">
           <button className="btn flex-1" disabled={busy || !text.trim()} onClick={() => send(true)}>Check</button>
           <button className="btn btn-primary flex-1" disabled={busy || !result || result.errors.length > 0 || !result.valid || result.inserted > 0} onClick={() => send(false)}>
@@ -78,7 +81,7 @@ function Import() {
           </button>
         </div>
         {error && <p className="error" role="alert">{error}</p>}
-        {result && result.inserted > 0 && <p className="success" role="status">{result.inserted} questions added{publish ? " and published" : " as drafts"}.</p>}
+        {result && result.inserted > 0 && <p className="success" role="status">{result.inserted} questions added{reviewer && publish ? " and published" : " as drafts"}.</p>}
         {result && !result.inserted && !result.errors.length && <p className="success" role="status">{result.valid} questions are ready.</p>}
         {result && result.errors.length > 0 && (
           <div className="error" role="alert"><b>Nothing was added. Fix these:</b>
@@ -96,5 +99,5 @@ function Import() {
 }
 
 export default function Page() {
-  return <Shell admin><Suspense><Import /></Suspense></Shell>;
+  return <AdminShell perm="content"><Suspense><Import /></Suspense></AdminShell>;
 }

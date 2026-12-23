@@ -49,3 +49,16 @@ input[type=checkbox], input[type=radio] { width:18px; height:18px; accent-color:
   :root, :root[data-theme] { --bg:#fff; --card:#fff; --text:#000; --muted:#444; --line:#bbb; --soft:#eee; }
   aside, header { display:none !important; }
 }
+/* Admin environment: same parts, its own colour, so nobody mistakes where they are. */
+[data-space="admin"], :root[data-theme="light"] [data-space="admin"] { --accent:#0f766e; --soft:#e0f1ee; }
+:root[data-theme="dark"] [data-space="admin"], :root[data-theme="amoled"] [data-space="admin"] { --accent:#4fd1c5; --soft:#12332f; }
+.admin-top { position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between; padding:10px 16px; background:var(--card); border-bottom:3px solid var(--accent); }
+.admin-badge { font-size:11px; letter-spacing:.08em; padding:2px 8px; border-radius:6px; background:var(--accent); color:var(--card); vertical-align:middle; }
+.switch-badge { position:absolute; right:-4px; bottom:-2px; width:18px; height:18px; border-radius:99px; background:var(--card); border:1px solid var(--line); font-size:11px; line-height:16px; text-align:center; }
+.sheet { width:100%; max-width:420px; max-height:85dvh; margin:auto auto 0; padding:0; border:1px solid var(--line); border-radius:18px 18px 0 0; background:var(--card); color:var(--text); }
+.sheet::backdrop { background:rgb(0 0 0 / .45); }
+@media (min-width:640px) { .sheet { margin:auto; border-radius:18px; } }
+.switch-row { display:flex; align-items:center; gap:12px; width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:12px; cursor:pointer; }
+.avatar-admin { background:#0f766e; color:#fff; }
+.avatar-student { background:#6d4ae0; color:#fff; }
+@media (min-width:1024px) { [data-space="admin"] .admin-top { padding:10px 24px; } }

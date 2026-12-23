@@ -1,10 +1,9 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import Shell from "@/shell/Shell";
+import AdminShell from "@/shell/AdminShell";
 import { rpc, supabase } from "@/lib/supabase";
 import { chapterLabel, loadTree, type Subject } from "@/lib/curriculum";
 import { KINDS, type Exam } from "@/lib/exam";
-import AdminTabs from "./AdminTabs";
 
 const iso = (local: string) => (local ? new Date(local).toISOString() : null);
 const list = (text: string) => text.split(",").map((x) => x.trim()).filter(Boolean);
@@ -64,7 +63,6 @@ function AdminExams() {
 
   return (
     <>
-      <AdminTabs />
       <h1 className="text-2xl font-bold">Exams</h1>
       <form className="card space-y-2" onSubmit={create}>
         <h2 className="font-semibold">New exam</h2>
@@ -120,5 +118,5 @@ function AdminExams() {
 }
 
 export default function Page() {
-  return <Shell admin><AdminExams /></Shell>;
+  return <AdminShell perm="exams"><AdminExams /></AdminShell>;
 }

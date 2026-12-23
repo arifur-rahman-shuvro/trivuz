@@ -8,6 +8,7 @@ import { windowState, type Attempt, type Exam } from "@/lib/exam";
 import { examPlan, mySubjects, studyTime } from "@/lib/profile";
 import { stat } from "@/lib/stats";
 import { subjectTopics, useBank } from "@/lib/useBank";
+import Announcements from "@/ui/Announcements";
 import SessionList, { type SessionRow as Row } from "@/ui/SessionList";
 
 type Dash = { today: string; today_answered: number; today_correct: number; total_answered: number; total_correct: number; total_checked: number; total_seconds: number; streak: number };
@@ -41,6 +42,7 @@ function Home() {
     <>
       <h1 className="text-2xl font-bold">Hello, {me.display_name}</h1>
       {error && <p className="error">{error}</p>}
+      <Announcements level={me.level} />
 
       <section className="card space-y-2">
         <div className="flex justify-between gap-3"><h2 className="font-semibold">Today</h2><span className="font-semibold">🔥 {dash?.streak ?? 0}-day streak</span></div>

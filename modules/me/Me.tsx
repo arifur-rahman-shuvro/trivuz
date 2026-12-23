@@ -6,6 +6,8 @@ import Shell, { useMe } from "@/shell/Shell";
 import { rpc, supabase } from "@/lib/supabase";
 import ProfileFields, { type Draft } from "@/ui/ProfileFields";
 import { studyTime } from "@/lib/profile";
+import { can } from "@/lib/roles";
+import { rememberSpace } from "@/shell/SpaceSwitcher";
 
 const THEMES = [["light", "Light"], ["dark", "Dark"], ["amoled", "AMOLED"]] as const;
 
@@ -63,11 +65,8 @@ function Me() {
         <input type="checkbox" checked={shuffle} onChange={(e) => { setShuffle(e.target.checked); try { localStorage.setItem("shuffle", e.target.checked ? "1" : "0"); } catch {} }} />
         <span>Shuffle answer options<span className="muted block">Saved on this device.</span></span>
       </label>
-      {me.role === "admin" && (
-        <section className="card space-y-2">
-          <h2 className="font-semibold">Admin</h2>
-          <Link className="btn w-full" href="/admin">Question bank</Link>
-        </section>
+      {can(me.role, "staff") && (
+        <button className="btn w-full" onClick={() => { rememberSpace("admin"); router.push("/admin"); }}>⇄ Switch to Admin panel</button>
       )}
       <details className="card">
         <summary className="cursor-pointer min-h-11 content-center font-semibold">Account</summary>
@@ -90,7 +89,7 @@ function Me() {
               setAccount({ ok: false, text: (e as Error).message });
             }
           }}>Download my data</button>
-          {me.role !== "admin" && (
+          {me.role === "student" && (
             <form className="space-y-2 border-t pt-3" style={{ borderColor: "var(--line)" }} onSubmit={async (e) => {
               e.preventDefault();
               try {

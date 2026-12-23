@@ -1,18 +1,21 @@
 "use client";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import Shell from "@/shell/Shell";
-import AdminTabs from "./AdminTabs";
+import AdminShell from "@/shell/AdminShell";
+import { useMe } from "@/shell/Shell";
+import { can } from "@/lib/roles";
 import Rich from "@/ui/Rich";
 import TopicPicker, { findPath } from "./TopicPicker";
 import { loadTree, type Subject } from "@/lib/curriculum";
 import { rpc, supabase } from "@/lib/supabase";
 
 type Version = { stem: string; stimulus: string | null; statements: string[]; options: string[]; correct: number; explanation: string | null; option_explanations: string[]; difficulty: string; source: string | null; board: string | null; year: number | null };
-type Row = { id: string; status: string; group_id: string | null; v: Version };
+type Row = { id: string; status: string; review_note: string | null; group_id: string | null; v: Version };
 const L = "ABCDEF";
 
 function Questions() {
+  const me = useMe();
+  const reviewer = can(me.role, "review");
   const [tree, setTree] = useState<Subject[]>([]);
   const params = useSearchParams();
   const [topic, setTopic] = useState(params.get("topic") ?? "");
@@ -20,12 +23,12 @@ function Questions() {
   const [rows, setRows] = useState<Row[]>([]);
   const [editing, setEditing] = useState<{ id: string; json: string } | null>(null);
   const [error, setError] = useState("");
-  const [status, setFilter] = useState("all");
+  const [status, setFilter] = useState(params.get("status") ?? "all");
   const [history, setHistory] = useState<{ id: string; list: (Version & { id: string; version: number; created_at: string })[] } | null>(null);
   useEffect(() => { loadTree().then(setTree, (e) => setError(e.message)); }, []);
 
   const load = useCallback(async () => {
-    let query = supabase.from("questions").select("id,status,group_id,v:question_versions!questions_current_version_id_fkey(*)");
+    let query = supabase.from("questions").select("id,status,review_note,group_id,v:question_versions!questions_current_version_id_fkey(*)");
     if (topic) query = query.eq("topic_id", topic);
     const { data, error } = await query.order("created_at", { ascending: false }).limit(500);
     if (error) setError(error.message);
@@ -34,9 +37,12 @@ function Questions() {
   useEffect(() => { load(); }, [load]);
 
   async function setStatus(id: string, status: string) {
-    const { error } = await supabase.from("questions").update({ status }).eq("id", id);
-    setError(error?.message ?? "");
-    load();
+    try {
+      await rpc("admin_review", { p_ids: [id], p_action: status === "published" ? "publish" : status === "archived" ? "archive" : "unpublish" });
+      load();
+    } catch (e) {
+      setError((e as Error).message);
+    }
   }
   async function save() {
     try {
@@ -56,9 +62,12 @@ function Questions() {
 
   async function publishDrafts() {
     if (!confirm(`Publish ${drafts.length} drafts? Students will see them.`)) return;
-    const { error } = await supabase.from("questions").update({ status: "published" }).in("id", drafts.map((r) => r.id));
-    setError(error?.message ?? "");
-    load();
+    try {
+      await rpc("admin_review", { p_ids: drafts.map((r) => r.id), p_action: "publish" });
+      load();
+    } catch (e) {
+      setError((e as Error).message);
+    }
   }
   async function showHistory(id: string) {
     if (history?.id === id) return setHistory(null);
@@ -88,7 +97,6 @@ function Questions() {
 
   return (
     <>
-      <AdminTabs />
       <h1 className="text-2xl font-bold">Questions</h1>
       <TopicPicker tree={tree} value={topic} onChange={(v) => { setTopic(v); setEditing(null); }} />
       {error && <p className="error" role="alert">{error}</p>}
@@ -96,12 +104,13 @@ function Questions() {
       <select className="input" aria-label="Status" value={status} onChange={(e) => setFilter(e.target.value)}>
         <option value="all">All statuses</option><option value="draft">Drafts</option><option value="published">Published</option><option value="archived">Archived</option>
       </select>
-      {drafts.length > 0 && <button className="btn btn-primary" onClick={publishDrafts}>Publish {drafts.length} drafts shown</button>}
+      {reviewer && drafts.length > 0 && <button className="btn btn-primary" onClick={publishDrafts}>Publish {drafts.length} drafts shown</button>}
       <p className="muted">{shown.length} questions{!topic && " (searching the latest 500)"}</p>
       {topic && rows.length > 0 && <button className="btn" onClick={download}>Download this topic (JSON)</button>}
       {shown.map((r) => (
         <article key={r.id} className="card space-y-2">
           <p className="muted">{[r.status, r.v.difficulty, r.v.board, r.v.year].filter(Boolean).join(" · ")}</p>
+          {r.review_note && <p className="error">Sent back: {r.review_note}</p>}
           {r.v.stimulus && <p><Rich text={r.v.stimulus} /></p>}
           <p className="font-medium"><Rich text={r.v.stem} /></p>
           {r.v.statements.map((s, i) => <p key={i}>{["i", "ii", "iii", "iv", "v", "vi"][i]}. <Rich text={s} /></p>)}
@@ -113,10 +122,10 @@ function Questions() {
             </>
           ) : (
             <div className="flex gap-2 flex-wrap">
-              <button className="btn" onClick={() => setEditing({ id: r.id, json: asJson(r) })}>Edit</button>
-              {r.status !== "published" && <button className="btn" onClick={() => setStatus(r.id, "published")}>Publish</button>}
-              {r.status === "published" && <button className="btn" onClick={() => setStatus(r.id, "draft")}>Unpublish</button>}
-              {r.status !== "archived" && <button className="btn" onClick={() => setStatus(r.id, "archived")}>Archive</button>}
+              {(reviewer || r.status === "draft") && <button className="btn" onClick={() => setEditing({ id: r.id, json: asJson(r) })}>Edit</button>}
+              {reviewer && r.status !== "published" && <button className="btn" onClick={() => setStatus(r.id, "published")}>Publish</button>}
+              {reviewer && r.status === "published" && <button className="btn" onClick={() => setStatus(r.id, "draft")}>Unpublish</button>}
+              {reviewer && r.status !== "archived" && <button className="btn" onClick={() => setStatus(r.id, "archived")}>Archive</button>}
               <button className="btn" aria-expanded={history?.id === r.id} onClick={() => showHistory(r.id)}>Versions</button>
             </div>
           )}
@@ -127,7 +136,7 @@ function Questions() {
                   <p className="muted">Version {v.version} · {new Date(v.created_at).toLocaleString()} · answer {L[v.correct]}{i === 0 && " · current"}</p>
                   <p><Rich text={v.stem} /></p>
                   <p className="muted">{v.options.map((o, n) => `${L[n]}. ${o}`).join("   ")}</p>
-                  {i > 0 && <button className="btn" onClick={() => restore(r.id, v)}>Restore</button>}
+                  {i > 0 && (reviewer || r.status === "draft") && <button className="btn" onClick={() => restore(r.id, v)}>Restore</button>}
                 </li>
               ))}
             </ol>
@@ -139,5 +148,5 @@ function Questions() {
 }
 
 export default function Page() {
-  return <Shell admin><Suspense><Questions /></Suspense></Shell>;
+  return <AdminShell perm="content"><Suspense><Questions /></Suspense></AdminShell>;
 }

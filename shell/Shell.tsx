@@ -1,41 +1,45 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { createContext, useContext, useEffect } from "react";
 import BottomNav from "./BottomNav";
-import { PROFILE_COLUMNS, type Profile } from "@/lib/profile";
+import SpaceSwitcher, { initial } from "./SpaceSwitcher";
+import Suspended from "./Suspended";
+import { useProfile } from "./useProfile";
+import { can } from "@/lib/roles";
+import type { Profile } from "@/lib/profile";
 
 export type Me = Profile;
-const MeContext = createContext<Me | null>(null);
+export const MeContext = createContext<Me | null>(null);
 export const useMe = () => useContext(MeContext)!;
 
-export default function Shell({ children, admin }: { children: React.ReactNode; admin?: boolean }) {
+/** The student environment. Admin pages use AdminShell. */
+export default function Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const path = usePathname();
-  const [me, setMe] = useState<Me | null>(null);
-  const [error, setError] = useState("");
+  const { me, error } = useProfile();
+  const staff = !!me && can(me.role, "staff");
 
+  // Staff who were last in the admin panel reopen there.
   useEffect(() => {
-    let live = true;
-    (async () => {
-      const { data } = await supabase.auth.getSession();
-      if (!data.session) return router.replace("/login");
-      const { data: p, error } = await supabase.from("profiles").select(PROFILE_COLUMNS).eq("id", data.session.user.id).single();
-      if (!live) return;
-      if (error) setError(error.message);
-      else if (!(p as unknown as Me).level && (p as unknown as Me).role !== "admin" && location.pathname !== "/onboarding") router.replace("/onboarding");
-      else setMe(p as unknown as Me);
-    })();
-    return () => { live = false; };
-  }, [router]);
+    if (!staff || path !== "/") return;
+    try {
+      if (!sessionStorage.getItem("opened") && localStorage.getItem("space") === "admin") router.replace("/admin");
+      sessionStorage.setItem("opened", "1");
+    } catch {}
+  }, [staff, path, router]);
 
   if (error) return <p className="error m-4">{error}</p>;
   if (!me) return <p className="muted p-6">Loading…</p>;
+  if (me.suspended_at) return <Suspended reason={me.suspended_reason} />;
 
   // During a test the phone screen belongs to the question.
   const focus = path === "/session" || path === "/onboarding";
-  const avatar = <span className="avatar" aria-hidden="true">{me.avatar ?? [...me.display_name.trim()][0]?.toUpperCase() ?? "?"}</span>;
+  const account = (wide: boolean) => staff ? <SpaceSwitcher me={me} space="student" wide={wide} /> : (
+    <Link href="/me" aria-label="My profile" className={wide ? "flex items-center gap-3 px-3 py-2" : ""} aria-current={path === "/me" ? "page" : undefined}>
+      <span className="avatar" aria-hidden="true">{initial(me)}</span>{wide && <span className="truncate">{me.display_name}</span>}
+    </Link>
+  );
 
   return (
     <MeContext.Provider value={me}>
@@ -45,20 +49,16 @@ export default function Shell({ children, admin }: { children: React.ReactNode; 
           <div className={`fixed inset-x-0 bottom-0 z-20 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:p-0 ${focus ? "max-lg:hidden" : ""}`}>
             <BottomNav />
           </div>
-          <Link href="/me" className="hidden lg:flex items-center gap-3 mt-auto px-3 py-2" aria-current={path === "/me" ? "page" : undefined}>
-            {avatar}<span className="truncate">{me.display_name}</span>
-          </Link>
+          <div className="hidden lg:block mt-auto">{account(true)}</div>
         </aside>
         <div className={`min-w-0 ${focus ? "pb-6" : "pb-28 lg:pb-8"}`}>
           {!focus && (
             <header className="lg:hidden px-4 pt-3 flex items-center justify-between">
               <Link href="/" className="text-2xl font-bold" style={{ color: "var(--accent)" }}>ত্রিভুজ</Link>
-              <Link href="/me" aria-label="My profile">{avatar}</Link>
+              {account(false)}
             </header>
           )}
-          <main className="p-4 space-y-4">
-            {admin && me.role !== "admin" ? <p className="error">Only admins can open this page.</p> : children}
-          </main>
+          <main className="p-4 space-y-4">{children}</main>
         </div>
       </div>
     </MeContext.Provider>
