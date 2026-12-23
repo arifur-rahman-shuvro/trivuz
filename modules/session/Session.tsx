@@ -29,6 +29,7 @@ function Session({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [struck, setStruck] = useState<Set<string>>(new Set());
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});
+  const [sure, setSure] = useState<string | null>(null);
   const [shuffle] = useState(() => { try { return localStorage.getItem("shuffle") === "1"; } catch { return false; } });
   const shownAt = useRef(Date.now());
   const offset = useRef(0);
@@ -44,7 +45,7 @@ function Session({ id }: { id: string }) {
     }
   }, [id]);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { setDraft(null); shownAt.current = Date.now(); }, [at]);
+  useEffect(() => { setDraft(null); setSure(null); shownAt.current = Date.now(); }, [at]);
 
   useEffect(() => {
     if (!data?.deadline || data.finished) return setLeft(null);
@@ -96,7 +97,11 @@ function Session({ id }: { id: string }) {
   const spent = data.questions.reduce((n, x) => n + x.seconds, 0);
   const locked = data.finished || (data.mode === "tutor" && q.selected !== null);
   const answer = (option: number) =>
-    run(() => rpc("answer_question", { p_session: id, p_position: q.position, p_selected: option, p_seconds: q.seconds + Math.round((Date.now() - shownAt.current) / 1000) }));
+    run(async () => {
+      // Recorded before the answer is shown, so it says how the student really felt.
+      if (sure && data.mode === "tutor") await rpc("set_confidence", { p_session: id, p_position: q.position, p_confidence: sure });
+      await rpc("answer_question", { p_session: id, p_position: q.position, p_selected: option, p_seconds: q.seconds + Math.round((Date.now() - shownAt.current) / 1000) });
+    });
 
   const pick = (i: number) => (data.mode === "tutor" ? setDraft(i) : answer(i));
   const flag = () => run(() => rpc("set_flag", { p_session: id, p_position: q.position, p_flagged: !q.flagged }));
@@ -172,6 +177,12 @@ function Session({ id }: { id: string }) {
           })}
         </div>
 
+        {data.mode === "tutor" && !locked && (
+          <div className="flex items-center gap-2" role="group" aria-label="How sure are you? (optional)">
+            <span className="muted">How sure?</span>
+            {(["sure", "unsure", "guess"] as const).map((v) => <button key={v} className={`btn flex-1 !px-1 capitalize ${sure === v ? "chip-on" : ""}`} aria-pressed={sure === v} onClick={() => setSure(sure === v ? null : v)}>{v}</button>)}
+          </div>
+        )}
         {data.mode === "tutor" && !locked && <button className="btn btn-primary w-full" disabled={draft === null || busy} onClick={() => answer(draft!)}>Submit answer</button>}
         {q.key?.explanation && <div className="border-t pt-3" style={{ borderColor: "var(--line)" }}><h2 className="font-semibold">Explanation</h2><Rich text={q.key.explanation} /></div>}
 

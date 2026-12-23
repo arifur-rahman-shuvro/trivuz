@@ -15,3 +15,6 @@
 - CSV file or spreadsheet cells can be imported; question version history with restore; publish shown drafts; full syllabus test; time per question on results; completed chapters in Progress; share of students per option (from 10 answers).
 - Migration `option_stats` applied (new function and index only); checked in a rolled-back transaction.
 - Known limits: .xlsx files must be saved as CSV or copied as cells.
+- M2: revision schedule (1, 3, 7, 14, 30 days; rule shown to students), Learning/Reviewing/Mastered, due-today queue, 14-day calendar, repeated and difficult sets, chapter and topic revision, mistake notebook with notes and print/PDF, confidence tap, due reminder on Home.
+- Migrations `revision_system` and `revision_guess_shortens_wait` applied (new column, table and functions); checked in a rolled-back transaction.
+- Still open in M2: reminders outside the app, a separate revision history.

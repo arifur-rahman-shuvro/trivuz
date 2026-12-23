@@ -3,13 +3,18 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Shell, { useMe } from "@/shell/Shell";
 import { rpc } from "@/lib/supabase";
+import { summarize, type Rev } from "@/lib/revision";
 import SessionList, { type SessionRow as Row } from "@/ui/SessionList";
 
 function Home() {
   const me = useMe();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState("");
-  useEffect(() => { rpc<Row[]>("my_sessions").then(setRows, (e) => setError(e.message)); }, []);
+  const [due, setDue] = useState(0);
+  useEffect(() => {
+    rpc<Row[]>("my_sessions").then(setRows, (e) => setError(e.message));
+    rpc<Rev[]>("my_revision").then((r) => setDue(summarize(r).due), () => {});
+  }, []);
 
   const scored = (rows ?? []).filter((r) => r.correct !== null);
   const answered = scored.reduce((n, r) => n + r.answered, 0);
@@ -27,6 +32,7 @@ function Home() {
       {rows?.find((r) => !r.finished) && (
         <Link href={`/session?id=${rows.find((r) => !r.finished)!.id}`} className="btn btn-primary w-full">Continue your last test</Link>
       )}
+      {due > 0 && <Link href="/revise" className="card block chip-on"><b>{due} {due === 1 ? "question" : "questions"} due for revision today →</b></Link>}
       <div className="grid grid-cols-2 gap-3">
         <Link href="/practice" className="btn">New test</Link>
         <Link href="/revise" className="btn">Revise mistakes</Link>

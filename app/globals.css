@@ -45,3 +45,7 @@ input[type=checkbox], input[type=radio] { width:18px; height:18px; accent-color:
 .rich-table { border-collapse:collapse; white-space:normal; }
 .rich-table td { border:1px solid var(--line); padding:4px 10px; }
 .rich-table tr:first-child td { font-weight:600; background:var(--soft); }
+@media print {
+  :root, :root[data-theme] { --bg:#fff; --card:#fff; --text:#000; --muted:#444; --line:#bbb; --soft:#eee; }
+  aside, header { display:none !important; }
+}

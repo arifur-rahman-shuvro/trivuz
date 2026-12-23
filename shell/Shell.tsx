@@ -37,7 +37,7 @@ export default function Shell({ children, admin }: { children: React.ReactNode; 
 
   return (
     <MeContext.Provider value={me}>
-      <div className="mx-auto min-h-dvh max-w-5xl lg:grid lg:grid-cols-[220px_1fr]">
+      <div className="mx-auto min-h-dvh max-w-5xl lg:grid lg:grid-cols-[220px_1fr] print:block">
         <aside className="lg:sticky lg:top-0 lg:h-dvh lg:border-r lg:border-[var(--line)] lg:p-4 lg:flex lg:flex-col">
           <Link href="/" className="hidden lg:block text-2xl font-bold mb-6 px-3" style={{ color: "var(--accent)" }}>ত্রিভুজ</Link>
           <div className={`fixed inset-x-0 bottom-0 z-20 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:p-0 ${focus ? "max-lg:hidden" : ""}`}>
