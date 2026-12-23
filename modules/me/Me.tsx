@@ -13,7 +13,11 @@ function Me() {
   const [name, setName] = useState(me.display_name);
   const [theme, setTheme] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  useEffect(() => setTheme(document.documentElement.dataset.theme ?? "light"), []);
+  const [shuffle, setShuffle] = useState(false);
+  useEffect(() => {
+    setTheme(document.documentElement.dataset.theme ?? "light");
+    try { setShuffle(localStorage.getItem("shuffle") === "1"); } catch {}
+  }, []);
 
   function choose(t: string) {
     document.documentElement.dataset.theme = t;
@@ -39,6 +43,10 @@ function Me() {
           {THEMES.map(([v, l]) => <button key={v} className={`btn flex-1 ${theme === v ? "chip-on" : ""}`} aria-pressed={theme === v} onClick={() => choose(v)}>{l}</button>)}
         </div>
       </section>
+      <label className="card flex items-center gap-3 cursor-pointer">
+        <input type="checkbox" checked={shuffle} onChange={(e) => { setShuffle(e.target.checked); try { localStorage.setItem("shuffle", e.target.checked ? "1" : "0"); } catch {} }} />
+        <span>Shuffle answer options<span className="muted block">Saved on this device.</span></span>
+      </label>
       {me.role === "admin" && (
         <section className="card space-y-2">
           <h2 className="font-semibold">Admin</h2>

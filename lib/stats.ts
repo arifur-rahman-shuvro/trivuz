@@ -1,4 +1,4 @@
-export type Count = { topic_id: string; difficulty: string; total: number; unused: number; incorrect: number; bookmarked: number };
+export type Count = { topic_id: string; difficulty: string; board?: string | null; year?: number | null; total: number; unused: number; incorrect: number; bookmarked: number };
 export type Stat = { total: number; attempted: number; incorrect: number; bookmarked: number; accuracy: number | null };
 
 /** Adds up the latest result per question for a set of topics. */

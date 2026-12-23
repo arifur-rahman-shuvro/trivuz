@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Shell, { useMe } from "@/shell/Shell";
 import Rich from "@/ui/Rich";
+import { optionOrder } from "@/lib/shuffle";
 import { rpc, supabase } from "@/lib/supabase";
 
 type Q = {
   position: number; question_id: string; selected: number | null; flagged: boolean; bookmarked: boolean; seconds: number;
-  stimulus: string | null; stem: string; statements: string[]; options: string[]; difficulty: string; source: string | null;
+  stimulus: string | null; stem: string; statements: string[]; options: string[]; difficulty: string; source: string | null; board?: string | null; year?: number | null;
   topic: string; chapter: string; subject: string;
   key: { correct: number; explanation: string | null; option_explanations: string[] } | null;
 };
@@ -27,6 +28,7 @@ function Session({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [struck, setStruck] = useState<Set<string>>(new Set());
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});
+  const [shuffle] = useState(() => { try { return localStorage.getItem("shuffle") === "1"; } catch { return false; } });
   const shownAt = useRef(Date.now());
   const offset = useRef(0);
 
@@ -73,6 +75,8 @@ function Session({ id }: { id: string }) {
 
   const q = data.questions[at];
   const L = letters(q);
+  // order[shown position] = the option's original index; answers are always sent as original indexes.
+  const order = shuffle ? optionOrder(`${id}:${q.position}`, q.options) : q.options.map((_, i) => i);
   const chosen = draft ?? q.selected;
   const answeredCount = data.questions.filter((x) => x.selected !== null).length;
   const score = data.finished ? data.questions.filter((x) => x.key && x.selected === x.key.correct).length : 0;
@@ -98,7 +102,7 @@ function Session({ id }: { id: string }) {
     else if (k === "arrowright" && at < data.questions.length - 1) setAt(at + 1);
     else if (k === "enter" && !el.closest("button, a") && data.mode === "tutor" && !locked && draft !== null && !busy) answer(draft);
     else if (k === "m" && !data.finished && !busy) flag();
-    else if (option >= 0 && option < q.options.length && !locked && !busy) pick(option);
+    else if (option >= 0 && option < q.options.length && !locked && !busy) pick(order[option]);
   };
 
   return (
@@ -123,13 +127,14 @@ function Session({ id }: { id: string }) {
       </div>
 
       <article className="card space-y-3">
-        <p className="muted">{q.subject} · {q.chapter} · {q.topic} · {q.difficulty}{q.source ? ` · ${q.source}` : ""}</p>
+        <p className="muted">{q.subject} · {q.chapter} · {q.topic} · {q.difficulty}{q.board || q.year ? ` · ${[q.board, q.year].filter(Boolean).join(" ")}` : ""}{q.source ? ` · ${q.source}` : ""}</p>
         {q.stimulus && <div className="rounded-lg p-3" style={{ background: "var(--soft)" }}><Rich text={q.stimulus} /></div>}
         <div className="text-lg font-medium"><Rich text={q.stem} /></div>
         {q.statements.length > 0 && <ol>{q.statements.map((s, i) => <li key={i}>{ROMAN[i] ?? i + 1}. <Rich text={s} /></li>)}</ol>}
 
         <div className="space-y-2" role="radiogroup">
-          {q.options.map((o, i) => {
+          {order.map((i, shown) => {
+            const o = q.options[i];
             const right = q.key?.correct === i;
             const wrong = q.key && q.selected === i && !right;
             return (
@@ -139,10 +144,10 @@ function Session({ id }: { id: string }) {
                   onClick={() => pick(i)}
                   className={`flex-1 min-w-0 text-left rounded-xl border p-3 flex gap-3 ${chosen === i && !q.key ? "chip-on" : ""} ${!q.key && struck.has(`${q.position}:${i}`) ? "line-through opacity-50" : ""}`}
                   style={right ? { background: "var(--okbg)", borderColor: "var(--ok)" } : wrong ? { background: "var(--badbg)", borderColor: "var(--bad)" } : { borderColor: chosen === i ? "var(--accent)" : "var(--line)" }}>
-                  <b>{L[i]}</b><span className="flex-1"><Rich text={o} /></span>
+                  <b>{L[shown]}</b><span className="flex-1"><Rich text={o} /></span>
                   {right && <span>✓ Correct</span>}{wrong && <span>✗ Your answer</span>}
                 </button>
-                {!locked && <button className="btn !px-0 w-11 muted" aria-label={`Cross out option ${L[i]}`} aria-pressed={struck.has(`${q.position}:${i}`)} onClick={() => strike(i)}>⊘</button>}
+                {!locked && <button className="btn !px-0 w-11 muted" aria-label={`Cross out option ${L[shown]}`} aria-pressed={struck.has(`${q.position}:${i}`)} onClick={() => strike(i)}>⊘</button>}
                 </div>
                 {q.key?.option_explanations[i] && <p className="muted pl-9"><Rich text={q.key.option_explanations[i]} /></p>}
               </div>

@@ -5,8 +5,8 @@ import Shell from "@/shell/Shell";
 import { rpc } from "@/lib/supabase";
 import { chapterLabel, loadTree, type Subject } from "@/lib/curriculum";
 import { subjectTopics } from "@/lib/useBank";
+import type { Count } from "@/lib/stats";
 
-type Count = { topic_id: string; difficulty: string; total: number; unused: number; incorrect: number; bookmarked: number };
 const FILTERS = [["all", "All"], ["unused", "Unused"], ["incorrect", "Incorrect"], ["bookmarked", "Bookmarked"]] as const;
 const LEVELS = ["easy", "medium", "hard"];
 
@@ -19,6 +19,8 @@ function Practice() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>("all");
   const [difficulty, setDifficulty] = useState(LEVELS);
   const [count, setCount] = useState(20);
+  const [boards, setBoards] = useState<string[]>([]);
+  const [years, setYears] = useState<number[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -27,7 +29,8 @@ function Practice() {
   }, []);
 
   const field = filter === "all" ? "total" : filter;
-  const sum = (ids: string[]) => counts.filter((c) => ids.includes(c.topic_id) && difficulty.includes(c.difficulty)).reduce((n, c) => n + c[field], 0);
+  const sum = (ids: string[]) => counts.filter((c) => ids.includes(c.topic_id) && difficulty.includes(c.difficulty)
+    && (!boards.length || boards.includes(c.board ?? "")) && (!years.length || years.includes(c.year ?? 0))).reduce((n, c) => n + c[field], 0);
   const available = sum([...picked]);
 
   function toggle(ids: string[]) {
@@ -57,8 +60,18 @@ function Practice() {
 
   const everything = tree?.flatMap(subjectTopics) ?? [];
   const bank = counts.reduce((n, c) => n + c.total, 0);
-  const create = (topics: string[], f: string, levels: string[], n: number, m: string) =>
-    open(() => rpc<string>("create_session", { p_topics: topics, p_filter: f, p_difficulty: levels, p_count: n, p_mode: m }));
+  const create = (topics: string[], f: string, levels: string[], n: number, m: string, extra: { p_boards?: string[]; p_years?: number[] } = {}) =>
+    open(() => rpc<string>("create_session", { p_topics: topics, p_filter: f, p_difficulty: levels, p_count: n, p_mode: m, ...extra }));
+  const allBoards = [...new Set(counts.flatMap((c) => (c.board ? [c.board] : [])))].sort();
+  const allYears = [...new Set(counts.flatMap((c) => (c.year ? [c.year] : [])))].sort((a, b) => b - a);
+  const chips = <T extends string | number>(title: string, all: T[], on: T[], set: (v: T[]) => void) => all.length > 0 && (
+    <div>
+      <h2 className="font-semibold mb-1">{title} <span className="muted">(none selected means any)</span></h2>
+      <div className="flex flex-wrap gap-2">
+        {all.map((v) => <button key={v} className={`btn ${on.includes(v) ? "chip-on" : ""}`} aria-pressed={on.includes(v)} onClick={() => set(on.includes(v) ? on.filter((x) => x !== v) : [...on, v])}>{v}</button>)}
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -103,6 +116,8 @@ function Practice() {
             ))}
           </div>
         </div>
+        {chips("Board", allBoards, boards, setBoards)}
+        {chips("Year", allYears, years, setYears)}
       </section>
 
       <section className="card">
@@ -129,7 +144,8 @@ function Practice() {
           <input className="input" type="number" min={1} max={100} value={count} onChange={(e) => setCount(Number(e.target.value))} />
         </label>
         <p className="muted">{available} available in your selection.</p>
-        <button className="btn btn-primary w-full" disabled={busy || !available || !difficulty.length || count < 1} onClick={() => create([...picked], filter, difficulty, Math.min(100, Math.max(1, count)), mode)}>Start test</button>
+        <button className="btn btn-primary w-full" disabled={busy || !available || !difficulty.length || count < 1} onClick={() => create([...picked], filter, difficulty, Math.min(100, Math.max(1, count)), mode,
+          { ...(boards.length && { p_boards: boards }), ...(years.length && { p_years: years }) })}>Start test</button>
       </section>
     </>
   );

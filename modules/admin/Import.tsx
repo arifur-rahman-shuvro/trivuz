@@ -3,6 +3,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Shell from "@/shell/Shell";
 import AdminTabs from "./AdminTabs";
+import ImageUpload from "./ImageUpload";
 import TopicPicker, { findPath } from "./TopicPicker";
 import { loadTree, type Subject } from "@/lib/curriculum";
 import { buildPayload, template } from "@/lib/import";
@@ -50,12 +51,13 @@ function Import() {
         <section className="card space-y-2">
           <h2 className="font-semibold">2. JSON format for this topic</h2>
           <p className="muted">
-            Required: question, options (4 to 6), answer (A, B, C, D). Optional: explanation, option_explanations, difficulty (easy, medium, hard), source, statements (for i, ii, iii), stimulus with the same group value (shared stem). Math goes between $ signs.
+            Required: question, options (4 to 6), answer (A, B, C, D). Optional: explanation, option_explanations, difficulty (easy, medium, hard), board, year, source, statements (for i, ii, iii), stimulus with the same group value (shared stem). Math goes between $ signs. Tables: one row per line, like | x | y |.
           </p>
           <pre className="overflow-auto max-h-72 text-sm rounded-lg p-3" style={{ background: "var(--soft)" }}>{template(path)}</pre>
           <button className="btn" onClick={async () => { try { await navigator.clipboard.writeText(template(path)); setCopied(true); } catch { setError("Copy failed. Select the text and copy it."); } }}>{copied ? "Copied ✓" : "Copy format"}</button>
         </section>
       )}
+      <ImageUpload />
       <section className="card space-y-2">
         <h2 className="font-semibold">3. Paste JSON</h2>
         <textarea className="input font-mono text-sm" rows={12} spellCheck={false} value={text} onChange={(e) => { setText(e.target.value); setResult(null); }} aria-label="Question JSON" />
