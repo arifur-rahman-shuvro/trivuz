@@ -18,3 +18,6 @@
 - M2: revision schedule (1, 3, 7, 14, 30 days; rule shown to students), Learning/Reviewing/Mastered, due-today queue, 14-day calendar, repeated and difficult sets, chapter and topic revision, mistake notebook with notes and print/PDF, confidence tap, due reminder on Home.
 - Migrations `revision_system` and `revision_guess_shortens_wait` applied (new column, table and functions); checked in a rolled-back transaction.
 - Still open in M2: reminders outside the app, a separate revision history.
+- M3: admin-made exams (frozen paper, own order per student, duration, marks, negative marking shown before start, window, attempt limit, delayed answers, secret draft-only papers), Exams screen with attempts and comparison, result by subject/chapter/topic and slowest questions. Exam attempts are kept out of practice statistics.
+- Migration `exams` applied (new tables and columns; several functions replaced in place); checked in a rolled-back transaction.
+- Still open in M3: trend charts, OMR-sheet mode. Exam rules (counts, minutes, negative marking) are set per exam by the admin.

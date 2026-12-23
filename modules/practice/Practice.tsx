@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Shell from "@/shell/Shell";
@@ -77,6 +78,7 @@ function Practice() {
     <>
       <h1 className="text-2xl font-bold">Practice</h1>
       {error && <p className="error" role="alert">{error}</p>}
+      <Link href="/exams" className="card block font-semibold">Exams and mock tests →</Link>
       <div className="grid gap-3 sm:grid-cols-2">
         <section className="card space-y-2">
           <h2 className="font-semibold">Quick 10</h2>

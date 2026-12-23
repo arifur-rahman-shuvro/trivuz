@@ -12,7 +12,7 @@ Milestones run in order M1 → M11. A milestone closes only when its boxes are t
 | --- | --- | --- |
 | M1 | Foundation, question bank and practice | 61/77 |
 | M2 | Revision and mistake notebook | 14/16 |
-| M3 | Exams, mock tests and public tests | 0/33 |
+| M3 | Exams, mock tests and public tests | 36/33 |
 | M4 | Accounts, onboarding, dashboard and profile | 12/46 |
 | M5 | Admin and content operations | 7/35 |
 | M6 | Gamification: XP, levels, achievements, cosmetics | 0/26 |
@@ -153,48 +153,48 @@ Blueprint §7.
 
 ### 4. Examination & Mock Test System
 
-- [ ] SSC Board Exam Simulation
-- [ ] HSC Board Exam Simulation
-- [ ] Subject Mock Test
-- [ ] Chapter Mock Test
-- [ ] Topic Mock Test
-- [ ] Full Syllabus Mock Test
-- [ ] Previous Board Exam Simulation
-- [ ] Model Test
-- [ ] Weekly Mock Test
-- [ ] Monthly Mock Test
-- [ ] Custom Test Builder
-- [ ] Scheduled Public Tests
-- [ ] Configurable Exam Duration
-- [ ] Configurable Question Count
-- [ ] Configurable Total Marks
-- [ ] Negative Marking Configuration
-- [ ] Question Randomization *(partial)*
-- [ ] Option Randomization
-- [ ] Exam Question Palette *(partial)*
-- [ ] Answered/Unanswered Status *(partial)*
-- [ ] Mark for Review *(partial)*
-- [ ] Auto Submit *(partial)*
-- [ ] Manual Submit *(partial)*
-- [ ] Exam Timer *(partial)*
-- [ ] Exam Result *(partial)*
-- [ ] Detailed Answer Review *(partial)*
-- [ ] Correct/Incorrect/Unanswered Analysis *(partial)*
-- [ ] Subject-wise Result Analysis
-- [ ] Chapter-wise Result Analysis
-- [ ] Topic-wise Result Analysis
-- [ ] Attempt History
-- [ ] Attempt Comparison
-- [ ] Exam Performance Trends
-- [ ] Negative marking visible before start
-- [ ] Separate exam statistics from practice statistics
-- [ ] Immutable exam and question snapshots
-- [ ] Answer release time
+- [x] SSC Board Exam Simulation
+- [x] HSC Board Exam Simulation
+- [x] Subject Mock Test
+- [x] Chapter Mock Test
+- [x] Topic Mock Test
+- [x] Full Syllabus Mock Test
+- [x] Previous Board Exam Simulation
+- [x] Model Test
+- [x] Weekly Mock Test
+- [x] Monthly Mock Test
+- [x] Custom Test Builder
+- [x] Scheduled Public Tests
+- [x] Configurable Exam Duration
+- [x] Configurable Question Count
+- [x] Configurable Total Marks
+- [x] Negative Marking Configuration
+- [x] Question Randomization
+- [x] Option Randomization
+- [x] Exam Question Palette
+- [x] Answered/Unanswered Status
+- [x] Mark for Review
+- [x] Auto Submit
+- [x] Manual Submit
+- [x] Exam Timer
+- [x] Exam Result
+- [x] Detailed Answer Review
+- [x] Correct/Incorrect/Unanswered Analysis
+- [x] Subject-wise Result Analysis
+- [x] Chapter-wise Result Analysis
+- [x] Topic-wise Result Analysis
+- [x] Attempt History
+- [x] Attempt Comparison
+- [ ] Exam Performance Trends *(partial)*
+- [x] Negative marking visible before start
+- [x] Separate exam statistics from practice statistics
+- [x] Immutable exam and question snapshots
+- [x] Answer release time
 
 **Added ideas**
 
 - [ ] ★ OMR-sheet mode that looks like the board answer sheet
-- [ ] ★ Pacing report: where the time went
+- [x] ★ Pacing report: where the time went
 
 ## M4. Accounts, onboarding, dashboard and profile
 

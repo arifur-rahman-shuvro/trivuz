@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Shell, { useMe } from "@/shell/Shell";
 import Rich from "@/ui/Rich";
 import { optionOrder } from "@/lib/shuffle";
+import { marks } from "@/lib/exam";
 import { rpc, supabase } from "@/lib/supabase";
 
 type Q = {
@@ -13,7 +14,8 @@ type Q = {
   topic: string; chapter: string; subject: string;
   key: { correct: number; explanation: string | null; option_explanations: string[] } | null;
 };
-type Data = { id: string; mode: "tutor" | "timed"; finished: boolean; deadline: string | null; server_now: string; questions: Q[] };
+type ExamRules = { title: string; total_marks: number; negative: number; shuffle: boolean; release_at: string | null };
+type Data = { exam?: ExamRules | null; id: string; mode: "tutor" | "timed"; finished: boolean; deadline: string | null; server_now: string; questions: Q[] };
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const ROMAN = ["i", "ii", "iii", "iv", "v", "vi"];
@@ -90,10 +92,14 @@ function Session({ id }: { id: string }) {
   const L = letters(q);
   const stats = q.key && seen?.position === q.position ? seen.counts : null;
   // order[shown position] = the option's original index; answers are always sent as original indexes.
-  const order = shuffle ? optionOrder(`${id}:${q.position}`, q.options) : q.options.map((_, i) => i);
+  const order = (data.exam ? data.exam.shuffle : shuffle) ? optionOrder(`${id}:${q.position}`, q.options) : q.options.map((_, i) => i);
   const chosen = draft ?? q.selected;
   const answeredCount = data.questions.filter((x) => x.selected !== null).length;
   const score = data.finished ? data.questions.filter((x) => x.key && x.selected === x.key.correct).length : 0;
+  const exam = data.exam;
+  // Answers can be held back until the exam's release time.
+  const hidden = data.finished && !data.questions.some((x) => x.key);
+  const slowest = [...data.questions].filter((x) => x.seconds > 0).sort((a, b) => b.seconds - a.seconds).slice(0, 3);
   const spent = data.questions.reduce((n, x) => n + x.seconds, 0);
   const locked = data.finished || (data.mode === "tutor" && q.selected !== null);
   const answer = (option: number) =>
@@ -126,23 +132,41 @@ function Session({ id }: { id: string }) {
 
   return (
     <>
-      {data.finished && (
+      {data.finished && hidden && (
+        <section className="card space-y-2">
+          <h1 className="text-2xl font-bold">Submitted</h1>
+          <p>You answered {answeredCount} of {data.questions.length}.</p>
+          {exam?.release_at && <p className="muted">Result and answers appear on {new Date(exam.release_at).toLocaleString()}.</p>}
+          <Link href="/exams" className="btn w-full">Back to exams</Link>
+        </section>
+      )}
+      {data.finished && !hidden && (
         <section className="card">
+          {exam && <p className="muted">{exam.title}</p>}
           <h1 className="text-2xl font-bold">{score} / {data.questions.length} correct</h1>
-          <p className="muted">{answeredCount - score} incorrect · {data.questions.length - answeredCount} unanswered</p>
+          {exam && <p className="text-lg font-semibold">Marks: {marks(score, answeredCount - score, data.questions.length, exam.total_marks, exam.negative)} / {exam.total_marks}</p>}
+          <p className="muted">{answeredCount - score} incorrect · {data.questions.length - answeredCount} unanswered{answeredCount > 0 && ` · ${Math.round((100 * score) / answeredCount)}% accuracy`}</p>
           {answeredCount > 0 && <p className="muted">Time {mmss(spent)} · about {Math.round(spent / answeredCount)}s per answered question</p>}
-          <Link href="/practice" className="btn btn-primary w-full my-2">Practise more</Link>
-          <ul className="mt-2">
-            {[...new Set(data.questions.map((x) => x.topic))].map((t) => {
-              const list = data.questions.filter((x) => x.topic === t);
-              return <li key={t} className="flex justify-between"><span>{t}</span><span>{list.filter((x) => x.key && x.selected === x.key.correct).length}/{list.length}</span></li>;
-            })}
-          </ul>
+          {slowest.length > 1 && (
+            <p className="muted">Slowest: {slowest.map((x) => <button key={x.position} className="underline mr-2" onClick={() => setAt(x.position - 1)}>Q{x.position} ({mmss(x.seconds)})</button>)}</p>
+          )}
+          <Link href={exam ? "/exams" : "/practice"} className="btn btn-primary w-full my-2">{exam ? "Back to exams" : "Practise more"}</Link>
+          {(["subject", "chapter", "topic"] as const).map((level) => (
+            <details key={level} open={level === "topic"}>
+              <summary className="cursor-pointer min-h-11 content-center font-semibold">By {level}</summary>
+              <ul>
+                {[...new Set(data.questions.map((x) => x[level]))].map((name) => {
+                  const group = data.questions.filter((x) => x[level] === name);
+                  return <li key={name} className="flex justify-between gap-3"><span>{name}</span><span>{group.filter((x) => x.key && x.selected === x.key.correct).length}/{group.length}</span></li>;
+                })}
+              </ul>
+            </details>
+          ))}
         </section>
       )}
 
       <div className="flex items-center justify-between gap-2">
-        <Link href="/" className="btn" aria-label="Leave the test; your answers are saved">✕</Link>
+        <Link href={exam ? "/exams" : "/"} className="btn" aria-label="Leave the test; your answers are saved">✕</Link>
         <span className="font-semibold flex-1">Question {at + 1} of {data.questions.length}</span>
         {left !== null && <span className="font-mono text-lg" role="timer">{mmss(left)}</span>}
       </div>
@@ -188,7 +212,7 @@ function Session({ id }: { id: string }) {
 
         <div className="flex gap-2">
           {!data.finished && (
-            <button className={`btn flex-1 ${q.flagged ? "chip-on" : ""}`} disabled={busy} onClick={flag}>⚑ {q.flagged ? "Flagged" : "Flag"}</button>
+            <button className={`btn flex-1 ${q.flagged ? "chip-on" : ""}`} disabled={busy} onClick={flag}>⚑ {exam ? (q.flagged ? "Marked" : "Mark for review") : q.flagged ? "Flagged" : "Flag"}</button>
           )}
           <button className={`btn flex-1 ${q.bookmarked ? "chip-on" : ""}`} disabled={busy} onClick={() => run(async () => {
             const res = q.bookmarked
@@ -210,7 +234,7 @@ function Session({ id }: { id: string }) {
         {data.questions.map((x, i) => (
           <button key={x.position} onClick={() => setAt(i)} className="btn !px-0 w-11" aria-label={`Question ${i + 1}${x.selected !== null ? ", answered" : ""}${x.flagged ? ", flagged" : ""}`}
             style={{ borderColor: i === at ? "var(--accent)" : undefined, borderWidth: i === at ? 2 : 1,
-              background: x.key ? (x.selected === x.key.correct ? "var(--okbg)" : "var(--badbg)") : x.selected !== null ? "var(--soft)" : undefined }}>
+              background: x.key ? (x.selected === x.key.correct ? "var(--okbg)" : x.selected === null ? undefined : "var(--badbg)") : x.selected !== null ? "var(--soft)" : undefined }}>
             {i + 1}{x.flagged ? "⚑" : ""}
           </button>
         ))}
