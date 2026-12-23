@@ -1,0 +1,793 @@
+                                                 TRIBHUJ
+                                                  | Full Product & Build Blueprint
+
+
+    A complete implementation specification for any capable AI coding agent or
+                         software development team
+
+
+
+ Product: Bangladesh-focused SSC & HSC MCQ learning, practice, examination and competitive platform
+
+ Scope: MCQ only • No AI product features • No social networking • No chat • No spectator or replay
+
+ Primary experience: Learn better. Perform better. Compete better.
+
+
+
+
+                                        Version 1.0 • 22 December 2026
+ This document is the source of truth for product scope. Do not reintroduce excluded features
+ without explicit approval.
+
+
+
+
+TRIBHUJ • Full Product & Build Blueprint • MCQ-only scope                                             Page 1
+ 0. Document Control & Build Rules
+ This blueprint defines the product, user experience, functional requirements, data model, architecture, security
+ rules, quality standards, release phases and acceptance criteria for TRIBHUJ. It is written to be usable by
+ different AI coding agents, not tied to a single vendor.
+   • Product name: TRIBHUJ (               ).
+   • Target market: Bangladesh; initial academic coverage is SSC and HSC.
+   • Initial content mode: MCQ only. Every practice, test, battle, mission and analytics workflow must be MCQ-based.
+   • AI product features: Excluded for now. Do not add AI tutor, AI question generation, AI grading, AI chatbot or AI
+     recommendations.
+   • Interface: English-first, responsive and mobile-first. Keep architecture localization-ready for Bangla later.
+   • Delivery: Build a production-quality web application first. Keep the architecture suitable for a later native Android
+     client.
+   • Implementation discipline: Inspect any existing repository before changing it. Preserve working functionality. Plan
+     first, report risks and migrations, then implement in approved increments.
+   • Truthfulness: Never claim a feature is live, deployed, secure or tested unless verified.
+
+ NON-NEGOTIABLE: The exclusions in Section 2 are hard scope boundaries, not postponed
+ roadmap items.
+
+
+ 1. Product Vision & Positioning
+ TRIBHUJ is a serious academic preparation platform with the engagement quality of a premium game. It should
+ help students master the SSC/HSC syllabus through high-quality MCQs, deliberate practice, exam simulation,
+ structured revision, measurable progress and fair competition.
+
+ Three product pillars
+   Pillar                Promise                                    Core capabilities
+
+   Learn Better          Understand and master the syllabus.        Curriculum map, reliable question bank, explanations, topic mastery.
+
+   Perform Better        Improve exam readiness through             Practice modes, timed tests, mock exams, revision, analytics.
+                         deliberate practice.
+
+   Compete Better        Measure skill fairly and stay motivated.   Ranked arena, public tournaments, leaderboards, achievements.
+
+
+
+ Product principles
+   • Academic correctness is more important than feature quantity or visual effects.
+   • Gamification must reward learning quality, consistency and improvement—not mindless tapping.
+   • No pay-to-win mechanics. Paid status must never buy XP, rank, rating, tournament advantage or easier
+     questions.
+   • The platform should be fast on ordinary Android phones and unreliable mobile networks.
+   • The user must understand why an answer was wrong and what to revise next.
+   • Competition must be fair, auditable and server-authoritative.
+
+
+
+ 2. Explicit Scope Boundaries
+ Included
+   • SSC and HSC academic structures, subject/paper/chapter/topic organization.
+   • MCQ-only question bank, practice, mock examinations, revision and explanations.
+   • Individual gamification: XP, levels, achievements, titles, cosmetics, streaks and skill progression.
+   • Individual quests, missions and boss challenges.
+   • Public competitive matchmaking: 1v1, 2v2 and Free-for-All formats.
+   • Global, SSC, HSC, subject and chapter leaderboards.
+   • Public tournaments and championships, including national, SSC, HSC, subject and chapter events.
+
+
+
+
+TRIBHUJ • Full Product & Build Blueprint • MCQ-only scope                                                                           Page 2
+   • Personal dashboard, analytics, settings, notifications, offline support and admin tools.
+
+ Explicitly excluded — do not build
+   Excluded area               Specific exclusions
+
+   Social network              Friends, following, friend requests, social feed, social profile sharing, user-to-user communication.
+
+   Communication               Direct messages, private messages, chat rooms, group chat, messaging inbox.
+
+   Communities                 Clans, guilds, communities, study groups, school/college communities, community events, discussion
+                               threads.
+
+   Group social activity       Group quests, group challenges, shared quizzes, community-based missions.
+
+   Social rankings             Friends, school and college leaderboards.
+
+   Restricted tournaments      School tournaments, college tournaments, private tournaments, invitation-only tournaments, private
+                               tournament rooms.
+
+   Watching & replay           Spectator mode, live match watching, match replay, replay sharing.
+
+   Academic format             CQ/creative questions, written-answer questions, answer-writing evaluation, CQ marks distribution.
+
+   AI features                 AI tutor, chatbot, AI-generated questions, AI grading, AI-powered recommendations or AI study assistant.
+
+
+ Important distinction: basic platform safety tools, abuse reporting, account suspension and
+ admin moderation are allowed. They are not community features. They exist to protect
+ platform integrity.
+
+ Do not move excluded items into a 'future', 'coming soon' or hidden menu. They are out of scope unless the
+ product owner explicitly changes the decision.
+
+
+
+ 3. Users, Roles & Permissions
+   Role                    Purpose                       Permissions
+
+   Student                 Primary user.                 Learn, practice, take tests, revise, compete, join public tournaments, view own
+                                                         profile and analytics.
+
+   Content Editor          Prepare academic content.     Create and edit draft subjects, chapters, topics and MCQs; cannot publish
+                                                         without required approval.
+
+   Reviewer                Protect academic quality.     Review, correct, approve, reject and annotate content; record reviewer
+                                                         provenance.
+
+   Exam Manager            Manage assessments.           Create and schedule public tests, configure rules and publish results.
+
+   Tournament              Operate public                Create public tournaments, brackets, schedules, rules and verified results.
+   Manager                 competitions.
+
+   Support Moderator       Protect platform integrity.   Review abuse/security reports and apply permitted account actions.
+
+   Super Admin             Platform owner.               Manage roles, configuration, content workflows, audit and system settings.
+
+   • Enforce role permissions on the server and database—not only in the UI.
+   • Use least privilege. Separate content editing, academic approval and platform administration.
+   • Record sensitive admin actions in an immutable or append-only audit log.
+   • Never allow students to modify XP, rating, score, rank, exam duration or tournament results.
+
+
+
+
+TRIBHUJ • Full Product & Build Blueprint • MCQ-only scope                                                                              Page 3
+ 4. Academic & Curriculum System
+ Academic hierarchy
+ Represent the curriculum as a versioned hierarchy so that content remains traceable when NCTB syllabus
+ structures change.
+
+ Academic Board / Curriculum Version → Level (SSC/HSC) → Class → Group → Subject → Paper
+ (where applicable) → Chapter → Topic → Subtopic
+
+   • Support SSC classes 9–10 and HSC classes 11–12.
+   • Support Science, Humanities and Business Studies groups where applicable.
+   • Support subjects, papers, chapters, topics and optional subjects.
+   • Map content to the relevant NCTB curriculum and syllabus version.
+   • Store academic year/session and effective dates where needed.
+   • Allow subject selection and individual learning targets.
+   • Track completion and mastery separately; opening a chapter must not count as mastery.
+
+ Curriculum integrity
+   • Use stable IDs; do not use chapter names as primary keys.
+   • Retain historical curriculum versions so past attempts remain interpretable.
+   • Do not silently move existing questions when curriculum structure changes.
+   • Support archived/inactive content without deleting historical attempts.
+
+
+
+ 5. MCQ Question Bank
+ Question content model
+   • Question stem with rich text, inline/block mathematics, images, tables and diagrams where necessary.
+   • Four or more configurable options; exactly one correct answer for standard single-answer MCQs.
+   • Optional explanation, solution steps, formula references and misconception notes.
+   • Subject, paper, chapter, topic, subtopic, curriculum version and difficulty.
+   • Source type, board, examination year, source reference and copyright/permission status.
+   • Language field and content status: draft, in review, approved, published, archived.
+   • Creator, reviewer, timestamps, version number and change history.
+
+ Question discovery
+   • Search by keyword and filter by SSC/HSC, class, group, subject, chapter, topic, difficulty, board, year and source.
+   • Filter by unanswered, incorrect, bookmarked and previously attempted.
+   • Provide previous board MCQs and verified model-question sets.
+   • Support duplicate detection using normalized text and similarity checks; human reviewer makes final decision.
+   • Allow users to report an incorrect, ambiguous, duplicated or misclassified question.
+
+ Academic quality workflow
+ Draft → Editorial Review → Academic Review → Approved → Published → Archived
+
+   • Every published question must have a verified correct answer and appropriate explanation or documented reason
+     for omission.
+   • Ambiguous questions must not be used in ranked matches or official public tests.
+   • A correction creates a new version; do not rewrite the historical question snapshot used in a completed attempt.
+   • Store reviewer identity and review timestamp.
+   • Support bulk import via CSV, Excel and JSON with validation preview and error report.
+
+
+
+
+TRIBHUJ • Full Product & Build Blueprint • MCQ-only scope                                                           Page 4
+ 6. Practice Arena
+ Practice modes
+   • Quick Practice; chapter practice; topic practice; subject practice; full-syllabus practice.
+   • Random practice; previous-board-question practice; model-question practice.
+   • Weak-topic practice; mistake-based practice; bookmarked-question practice.
+   • Difficulty practice: Easy, Medium and Hard.
+   • Timed practice and unlimited practice.
+   • Custom practice with selected subjects, chapters, topics, difficulty and question count.
+   • Daily individual practice challenge.
+
+ Practice controls
+   • Configurable question count, timer, shuffle and feedback mode.
+   • Instant feedback or feedback at the end of a session.
+   • Question navigation, answered/unanswered status and flag-for-review.
+   • Save and resume eligible sessions; clearly define which modes allow pausing.
+   • Show answer explanation after submission according to mode rules.
+   • Record time spent, answer changes, correctness and session completion.
+
+ Practice results
+   • Score, accuracy, correct/incorrect/unanswered counts and time per question.
+   • Topic and difficulty breakdown.
+   • Questions to revise and links to the mistake notebook.
+   • Session history and trend comparison.
+
+
+
+ 7. Examination & Mock Test Engine
+ Assessment types
+   • SSC and HSC MCQ board-exam simulations.
+   • Subject, chapter, topic and full-syllabus mock tests.
+   • Previous board MCQ papers and verified model tests.
+   • Weekly and monthly public mock tests.
+   • Custom tests created by authorized exam managers.
+
+ Exam configuration
+   • Duration, question count, total marks and scoring rules.
+   • Negative marking configurable per exam; default must be explicit and visible before start.
+   • Question and option randomization rules.
+   • Availability window, start/end time, attempt limit and eligibility.
+   • Question palette, answered/unanswered state and mark-for-review.
+   • Auto-submit at time expiry and manual submit with confirmation.
+   • Clear handling of refresh, connection loss, duplicate submissions and expired sessions.
+
+ Exam result and review
+   • Score, percentage, accuracy, time used and correct/incorrect/unanswered counts.
+   • Topic/chapter/subject performance breakdown.
+   • Correct answer and explanation review after the configured release time.
+   • Attempt history and comparison across attempts.
+   • Separate practice statistics from formal exam statistics.
+   • Use immutable exam and question snapshots for every attempt.
+
+ The platform is MCQ-only. Do not create CQ sections, written response fields, handwriting
+ uploads, subjective grading or CQ marks.
+
+
+
+
+TRIBHUJ • Full Product & Build Blueprint • MCQ-only scope                                          Page 5
+ 8. Smart Revision & Mistake Notebook
+   • Automatically collect incorrect answers into a personal mistake notebook.
+   • Allow bookmarking and personal notes on questions.
+   • Track repeated mistakes and difficult questions.
+   • Use transparent, rule-based spaced repetition—not AI.
+   • Generate daily and weekly revision queues.
+   • Organize revision by subject, chapter and topic.
+   • Provide revision calendar and reminders.
+   • Support mastery states: New → Learning → Reviewing → Mastered.
+   • Allow a student to mark a question for later, but never let self-marking alone falsely award mastery.
+
+ Suggested rule-based scheduling
+ Use configurable intervals that respond to correctness and confidence. Example: correct on first review moves
+ to a longer interval; incorrect answer resets or shortens the interval. Store the schedule decision and reason so
+ the system is explainable and testable.
+
+
+
+ 9. Gamification & Progression
+ Core mechanics
+   • XP, levels, level thresholds and progression history.
+   • Global and subject-specific progression indicators.
+   • Topic/chapter mastery and skill tree.
+   • Achievements, titles, badges, trophies and profile frames.
+   • Avatar and cosmetic customization.
+   • Daily/weekly streaks and milestone rewards.
+   • Prestige or advanced progression only after the base level system is balanced.
+   • Unlock animations and restrained micro-interactions.
+
+ Fairness rules
+   • Award XP for validated learning activity, not repeated low-effort farming.
+   • Use quality-adjusted XP based on correctness, difficulty, completion and eligible activity.
+   • Define caps and diminishing returns for repetitive actions.
+   • Do not award competitive XP for suspicious, duplicate or invalid attempts.
+   • Never sell XP, ratings, ranks, tournament wins or academic advantages.
+   • Keep cosmetic rewards separate from competitive power.
+
+ Progression data
+ Maintain separate ledgers for XP, competitive rating, tournament results, achievements and academic
+ mastery. These values have different meanings and must never be merged into one score.
+
+
+
+ 10. Quest & Mission Center
+   • Daily, weekly, monthly and seasonal personal missions.
+   • Subject, chapter, topic, revision, accuracy, speed and consistency missions.
+   • Boss missions and achievement missions.
+   • Difficulty tiers and clear completion criteria.
+   • Mission progress, expiry, reward preview and completion history.
+   • Personal-only missions; no group quests, clan quests, community missions or shared challenges.
+
+
+
+
+TRIBHUJ • Full Product & Build Blueprint • MCQ-only scope                                                    Page 6
+ 11. Boss Battle System
+   • Chapter boss, subject boss, weekly boss and grand challenge.
+   • Survival, time attack, accuracy and mixed-topic formats.
+   • Boss health/progress indicator and multi-stage question sets.
+   • Difficulty tiers, medals, rewards and performance analysis.
+   • Boss attempts must use a fixed, auditable ruleset and validated question selection.
+   • No spectator or replay functionality.
+
+
+
+ 12. Competitive Arena
+ Supported formats
+   Mode                     Description                                                        Availability
+
+   1v1 Quick Match          Fast public match with eligible opponents.                         Core
+
+   1v1 Ranked Match         Rating-based public competitive match.                             Core
+
+   2v2 Team Match           Two-player sides; matchmaking assigns teams.                       Planned P2
+
+   Free-for-All             Multiple players compete in one public match.                      Planned P2
+
+   Subject/Chapter          Match limited to selected academic content.                        Core
+   Battle
+
+   Speed Battle             Performance emphasizes speed under fair constraints.               Core
+
+   Accuracy Battle          Performance emphasizes correct answers.                            Core
+
+   Survival Battle          Continue until the mode's elimination/termination rule.            Planned P2
+
+
+
+ Match lifecycle
+ Queue → Eligibility & Matchmaking → Match Room → Server-authoritative Questions → Answer
+ Validation → Final Score → Rating Update → Match History
+
+   • Public matchmaking only; no private rooms, invite-only matches or friend challenges.
+   • Use server-issued question sets and server-side timing/validation.
+   • Define disconnect grace period, reconnect behavior, timeout and forfeit rules.
+   • Prevent answer leakage, client-side score manipulation and duplicate answer submission.
+   • Store match participants, question snapshot, answer events, score calculation and rating changes.
+   • Provide match history and rematch where allowed by fair-play rules.
+   • No spectator mode, live match watching, replay, replay sharing or post-match playback.
+
+ Rating system
+ Use a well-defined rating algorithm (for example, an Elo-family approach) with placement matches, uncertainty
+ handling if needed, season boundaries and anti-abuse checks. Publish understandable rank tiers and rating
+ movement explanations. Do not expose private opponent data.
+
+
+
+ 13. Leaderboards
+   • Global, SSC, HSC, subject and chapter leaderboards.
+   • Daily, weekly, monthly and seasonal periods.
+   • Separate XP, accuracy and competitive-rating boards where meaningful.
+   • Use eligibility thresholds and anti-farming rules.
+   • Explain ranking criteria and tie-breakers.
+   • Do not create friends, school or college leaderboards.
+   • Avoid presenting tiny sample sizes as definitive skill rankings.
+
+
+
+
+TRIBHUJ • Full Product & Build Blueprint • MCQ-only scope                                                     Page 7
+ 14. Public Tournaments & Championships
+ Included competition types
+   • Public tournaments open to eligible students.
+   • National-level championships.
+   • SSC and HSC championships.
+   • Subject and chapter championships.
+   • Daily, weekly, monthly and seasonal events.
+   • Knockout, league and Swiss tournament formats.
+
+ Tournament lifecycle
+ Draft → Scheduled → Registration Open → Registration Closed → In Progress → Completed →
+ Results Verified → Archived
+
+   • Public rules, eligibility, dates, format, scoring and reward policy.
+   • Public registration; no private/invitation-only tournaments.
+   • Tournament bracket/standings and schedule.
+   • Server-authoritative match results and dispute/report path for integrity issues.
+   • Clear no-show, disconnect, tie and disqualification rules.
+   • No school/college tournaments, private rooms, invitation system, spectator mode or replay.
+
+
+
+ 15. Student Dashboard, Profile & Analytics
+ Dashboard widgets
+   • Today's study/practice summary and personal targets.
+   • Total questions solved, total study time and overall accuracy.
+   • Current level, XP progress, streak and recent achievements.
+   • Subject/chapter/topic mastery overview.
+   • Weak and strong topics based on actual attempt data.
+   • Upcoming public tests/tournaments and personal mission progress.
+   • Recent practice sessions and exam results.
+
+ Analytics
+   • Subject, chapter, topic and difficulty accuracy.
+   • Question speed and time-per-question trends.
+   • Practice vs exam performance—kept separate.
+   • Revision backlog, due items and mastery progression.
+   • Daily activity heatmap and weekly/monthly trends.
+   • Performance radar and knowledge map when supported by sufficient data.
+   • Attempt comparison and improvement trends.
+
+ Student profile
+   • Name, profile image, academic level/group and selected subjects.
+   • Own XP, level, rank, achievements, trophies and learning statistics.
+   • Personal goals and privacy settings.
+   • No friends, followers, messaging, social feed or profile-sharing features.
+
+
+
+ 16. Notifications & Reminders
+   • Study, revision and streak reminders.
+   • Personal mission and achievement notifications.
+   • Exam, public test and public tournament announcements/reminders.
+
+
+
+
+TRIBHUJ • Full Product & Build Blueprint • MCQ-only scope                                         Page 8
+   • Result and system notifications.
+   • User-configurable preferences, quiet hours and delivery channels.
+   • No messaging, chat or social notifications.
+
+
+
+ 17. Offline, Performance & Reliability
+   • Cache selected question content for offline access.
+   • Support offline practice, bookmarks and eligible revision flows.
+   • Persist local attempts safely and sync when connectivity returns.
+   • Use idempotent sync operations and conflict resolution.
+   • Offline attempts must not enter ranked matches or affect competitive rating until validated; ranked play should
+     require a trusted live connection.
+   • Low-data mode, image optimization, lazy loading and efficient caching.
+   • Graceful recovery from refresh, app close and temporary network loss.
+   • Optimize for low- and mid-range Android devices and common mobile browsers.
+
+
+
+ 18. Admin & Content Operations
+ Academic administration
+   • Manage curriculum versions, classes, groups, subjects, papers, chapters and topics.
+   • Create/edit/import/export MCQs and attach sources, explanations and media.
+   • Run validation, duplicate checks, review, approval, publish and archive workflows.
+   • View question performance and reports for potentially incorrect content.
+
+ Assessment and competition administration
+   • Build, schedule and configure MCQ tests.
+   • Create and operate public tournaments/championships.
+   • Configure scoring, XP, levels, achievements, missions and boss events.
+   • Review suspicious match/test activity and apply documented integrity actions.
+
+ Platform administration
+   • User lookup, role management, account suspension and support workflows.
+   • Abuse/security reports and platform announcements.
+   • Feature flags, operational analytics, audit logs and configuration.
+   • No community management, clan management or social moderation console.
+
+
+
+ 19. UX, Visual System & Accessibility
+   • Premium, polished education-meets-competitive-gaming visual identity.
+   • Distinct visual language for learning, examination and competition; exam screens should remain calm and
+     distraction-free.
+   • Dark, light and AMOLED themes.
+   • Restrained violet accent with carefully used supporting colors; do not overuse gradients or glow effects.
+   • Responsive mobile-first layout, tablet support and desktop layouts.
+   • Clear typography, touch-friendly controls, readable math and diagrams.
+   • Reduced motion, keyboard navigation, screen-reader labels and sufficient contrast.
+   • Sound/haptic controls with quiet defaults; never make audio necessary to use the product.
+   • English-first interface with localization-ready text resources for Bangla later.
+
+
+
+
+TRIBHUJ • Full Product & Build Blueprint • MCQ-only scope                                                        Page 9
+ 20. Technical Architecture
+ Recommended baseline
+   Layer                     Recommended approach
+
+   Frontend                  Next.js + TypeScript; responsive, accessible component system.
+
+   Backend                   Typed server-side application services; modular monolith initially.
+
+   Database                  PostgreSQL, with Supabase as a practical managed option.
+
+   Authentication            Secure managed auth or equivalent; email verification and recovery.
+
+   Authorization             Server-side RBAC plus database Row Level Security where applicable.
+
+   Realtime                  Use only where required for public matchmaking and live match state.
+
+   Storage                   Object storage for approved question media and profile images.
+
+   Caching/queues            Introduce Redis or a queue only when real workload requires it.
+
+   Observability             Structured logs, error tracking, metrics and audit events.
+
+   Testing                   Unit, integration, end-to-end, security and load tests.
+
+
+
+ Suggested domain modules
+   • Identity & Access; Academic Curriculum; Question Bank; Practice; Assessment; Revision.
+   • Gamification; Missions; Boss Challenges; Matchmaking; Competitive Matches; Ratings.
+   • Leaderboards; Tournaments; Student Profile; Analytics; Notifications; Offline Sync.
+   • Admin & Content Operations; Audit & Security; Billing only if later approved.
+
+ Architecture rules
+   • Keep business logic out of UI components.
+   • Use explicit service boundaries and typed domain models.
+   • Validate all client input on the server.
+   • Use database transactions for score, XP, rating and result updates.
+   • Use idempotency keys for submissions and sync.
+   • Do not use client clocks as authoritative exam or match clocks.
+   • Keep secrets server-side; never expose service-role keys to clients.
+   • Avoid premature microservices. A modular monolith is preferred at launch.
+
+
+
+ 21. Core Data Model (Logical)
+ The following is a logical model, not a command to create every table exactly as named. The implementation
+ agent must inspect the repository and produce a migration plan before schema changes.
+
+   Domain                    Core entities / records
+
+   Identity                  users, profiles, roles, permissions, user_preferences, sessions
+
+   Curriculum                curriculum_versions, academic_levels, classes, groups, subjects, papers, chapters, topics
+
+   Questions                 questions, question_options, question_media, question_sources, question_versions, question_reviews,
+                             question_reports
+
+   Practice                  practice_sessions, practice_session_questions, practice_answers, bookmarks, personal_notes
+
+   Assessment                exams, exam_versions, exam_questions, exam_attempts, exam_attempt_answers, exam_results
+
+   Revision                  mistake_items, revision_items, revision_events, revision_schedules
+
+
+
+
+TRIBHUJ • Full Product & Build Blueprint • MCQ-only scope                                                                    Page 10
+   Domain                    Core entities / records
+
+   Gamification              xp_ledger, level_definitions, achievements, user_achievements, titles, cosmetics, streaks
+
+   Missions                  mission_definitions, mission_instances, user_mission_progress
+
+   Boss                      boss_definitions, boss_attempts, boss_attempt_questions, boss_results
+
+   Competition               match_queue, matches, match_participants, match_questions, match_answers, rating_events
+
+   Rankings                  leaderboard_periods, leaderboard_snapshots or computed ranking views
+
+   Tournaments               tournaments, tournament_registrations, tournament_rounds, tournament_matches, tournament_results
+
+   Analytics                 aggregates, daily_activity, subject_progress, topic_mastery
+
+   Operations                notifications, reports, admin_audit_logs, feature_flags, sync_events
+
+
+
+ Critical data integrity requirements
+   • Immutable snapshots for published exam questions and completed attempts.
+   • Append-only XP and rating event ledgers; corrections must be explicit compensating events.
+   • Separate practice, formal exam and competitive match metrics.
+   • Unique constraints/idempotency for answer submission, result processing, XP awards and rating updates.
+   • Every published question must be traceable to source, author and reviewer.
+   • All tournament results and competitive rating changes must be auditable.
+   • Store timestamps in UTC; render in the user's local timezone.
+
+
+
+ 22. Security, Privacy & Fair Competition
+   • Apply least-privilege access and verify ownership for every student-owned record.
+   • Use RLS or equivalent database enforcement for sensitive user data.
+   • Rate-limit authentication, question reports, answer submissions and matchmaking requests.
+   • Protect exam question sets from unauthorized pre-exam access.
+   • Validate answer correctness and score calculations on the server.
+   • Use server-authoritative timers for exams and matches.
+   • Detect suspicious answer timing, repeated patterns, automated requests and impossible score changes.
+   • Provide transparent account suspension/appeal handling.
+   • Collect only necessary personal data and explain retention.
+   • Support account deletion and data export where legally/operationally appropriate.
+   • Back up the database and periodically test restoration.
+
+
+
+ 23. Quality Assurance & Testing
+ Required test categories
+   • Unit tests for scoring, XP, level thresholds, rating, revision scheduling and eligibility.
+   • Integration tests for authentication, RLS, database transactions and sync.
+   • End-to-end tests for signup, onboarding, practice, exam, revision and tournament flows.
+   • Concurrency tests for simultaneous answers, match completion and tournament bracket updates.
+   • Security tests for IDOR, privilege escalation, injection, rate limits and secret exposure.
+   • Responsive tests across common Android sizes, tablet and desktop.
+   • Accessibility checks for contrast, focus, labels, keyboard and reduced motion.
+   • Performance tests for question loading, dashboard queries and exam submission.
+
+ Release gates
+   • No critical or high-severity security issues.
+   • No known incorrect score, XP, rating or tournament-result calculations.
+
+
+
+
+TRIBHUJ • Full Product & Build Blueprint • MCQ-only scope                                                                Page 11
+   • No data loss on refresh, disconnect or retry in supported flows.
+   • Question content has passed the configured review process.
+   • Core flows pass on low/mid-range Android devices and mobile networks.
+   • Monitoring, backups and rollback procedures are ready.
+
+
+
+ 24. Product Analytics & Success Metrics
+   Area                    Useful metrics
+
+   Learning                Questions attempted, explanation views, topic mastery improvement, revision completion.
+
+   Practice                Sessions per active student, completion rate, accuracy trend, time-per-question trend.
+
+   Exams                   Mock-test completion, attempt frequency, score improvement, topic-level weakness.
+
+   Retention               D1/D7/D30 retention, active study days, streak quality—not streak length alone.
+
+   Competition             Match completion, matchmaking wait, disconnect rate, rating integrity, tournament completion.
+
+   Quality                 Question report rate, reviewer correction rate, duplicate rate, content approval time.
+
+   Reliability             Crash-free sessions, sync success, API latency, exam submission success.
+
+
+ Do not optimize only for daily screen time. The north-star outcome should reflect measurable academic
+ improvement and reliable exam readiness.
+
+
+
+ 25. Monetization Readiness
+ The initial product scope does not require a finalized payment model. Keep the architecture capable of
+ supporting freemium later without building intrusive paywalls prematurely.
+   • Do not gate essential academic correctness, basic learning or fair competition behind payment.
+   • Never sell XP, rating, ranks, exam answers, tournament advantage or matchmaking advantage.
+   • If subscriptions are introduced later, separate entitlement checks from academic scoring logic.
+   • Do not add payment integration until pricing, tax, refund and operational requirements are approved.
+
+
+
+ 26. Phased Delivery Roadmap
+   Phase                 Deliverables                                                            Exit condition
+
+   P0 — Foundation       Auth, curriculum, MCQ bank, review workflow, practice, MCQ exams,       A student can learn, practice, take an
+                         revision, basic dashboard, admin, security, basic XP/levels.            MCQ test, review mistakes and see
+                                                                                                 accurate progress.
+
+   P1 — Engagement       Advanced achievements, skill tree, personal quests, boss                Gamification is balanced, transparent
+                         challenges, advanced analytics, leaderboards.                           and does not reward farming.
+
+   P2 — Competition      Public matchmaking, 1v1 ranked, 2v2, FFA, ratings, public               Competitive results are
+                         tournaments and championships, anti-cheat.                              server-validated, auditable and stable
+                                                                                                 under concurrency.
+
+   P3 — Optimization     Offline expansion, performance improvements, accessibility, polish,     Reliable experience across target
+                         operational hardening.                                                  devices and mobile networks.
+
+
+ Do not start by implementing every feature in one giant change. Deliver vertical slices, verify
+ each slice, and keep the application deployable.
+
+
+ 27. Required Build Workflow for Any AI Agent
+   • Step 1 — Inspect: Read the repository, framework, package scripts, existing routes, database schema, auth,
+     design system, tests and deployment setup.
+
+
+
+
+TRIBHUJ • Full Product & Build Blueprint • MCQ-only scope                                                                       Page 12
+   • Step 2 — Audit: Identify what already exists, what is incomplete, bugs, technical debt and risks. Do not duplicate
+     existing systems.
+   • Step 3 — Plan: Produce architecture, route map, component map, schema changes, migration plan, security plan
+     and phased task breakdown.
+   • Step 4 — Confirm: If the environment or task requires product-owner approval before destructive changes,
+     migrations, billing or deployment, stop and request it.
+   • Step 5 — Implement: Work in small, coherent increments. Preserve existing behavior unless the specification
+     requires a change.
+   • Step 6 — Verify: Run lint, typecheck, unit, integration and relevant end-to-end tests. Fix failures rather than
+     hiding them.
+   • Step 7 — Review: Check responsive UI, accessibility, security, loading/error/empty states and database integrity.
+   • Step 8 — Report: List files changed, migrations, tests run and results, known limitations, deployment steps and
+     anything not completed.
+   • Step 9 — Deploy only when authorized: Verify the target project/account/environment before deployment. Never
+     guess credentials or deploy to an assumed account.
+
+ AI agent operating rules
+   • Treat this PDF as the authoritative product specification.
+   • Do not invent external integrations, credentials, production URLs or deployment targets.
+   • Do not claim that code was pushed, deployed or live unless the tool confirms it.
+   • Never weaken security rules to make a demo work.
+   • Never fabricate academic questions, board provenance, official endorsements or performance metrics.
+   • When information is missing, state assumptions and ask only for decisions that block safe implementation.
+   • Keep an implementation checklist and update it after each phase.
+   • Do not reintroduce any excluded feature, including CQ, AI features, social features, private/school tournaments,
+     spectator or replay.
+
+
+
+ 28. Definition of Done
+   • All P0 flows work end-to-end with real persistence.
+   • MCQ is the only supported question and assessment format.
+   • Student data is correctly isolated and protected.
+   • Question review and publication provenance are operational.
+   • Practice, exams and competitive scores are calculated server-side.
+   • XP, rating and achievement events are auditable and idempotent.
+   • Dashboard analytics are based on validated data and clearly defined calculations.
+   • Core UI is responsive, accessible and usable on mobile.
+   • Offline behavior is explicit and does not corrupt ranked or exam results.
+   • Automated tests cover critical business rules.
+   • Backups, monitoring, error handling and deployment rollback are documented.
+   • All excluded features remain absent.
+
+
+
+
+TRIBHUJ • Full Product & Build Blueprint • MCQ-only scope                                                              Page 13
+ 29. Final Product Scope Checklist
+   Feature group                                                       Decision
+
+   SSC & HSC curriculum                                                IN
+
+   MCQ Question Bank & explanations                                    IN
+
+   MCQ Practice & mock exams                                           IN
+
+   CQ / creative / written questions                                   OUT
+
+   Mistake notebook & spaced revision                                  IN
+
+   XP, levels, achievements, skill tree                                IN
+
+   Individual quests & boss battles                                    IN
+
+   Public 1v1 / 2v2 / FFA competitive arena                            IN
+
+   Public matchmaking & rating                                         IN
+
+   Global / SSC / HSC / subject / chapter leaderboards                 IN
+
+   Public tournaments & championships                                  IN
+
+   School / college / private tournaments                              OUT
+
+   Friends, clans, guilds, communities, chat                           OUT
+
+   Spectator mode & match replay                                       OUT
+
+   AI tutor, chatbot, AI question generation                           OUT
+
+   Analytics, offline support, admin, security                         IN
+
+
+
+ End of specification. Product owner approval is required for any material change to this scope.
+
+
+
+
+TRIBHUJ • Full Product & Build Blueprint • MCQ-only scope                                  Page 14
+

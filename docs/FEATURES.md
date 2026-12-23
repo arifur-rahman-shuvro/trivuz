@@ -1,0 +1,588 @@
+TRIBHUJ (ত্রিভুজ) — COMPLETE FEATURE LIST
+
+1. ACADEMIC & CURRICULUM SYSTEM
+- SSC (Class 9–10)
+- HSC (Class 11–12)
+- Science Group
+- Humanities Group
+- Business Studies Group
+- Subject Management
+- Paper Management
+- Chapter Management
+- Topic Management
+- Subtopic Management
+- NCTB Curriculum Mapping
+- Board Syllabus Mapping
+- Curriculum Versioning
+- Academic Year Management
+- Optional Subject Support
+- Study Targets
+- Subject-wise Progress
+- Chapter Completion Tracking
+
+2. MCQ QUESTION BANK
+- MCQ Question Bank
+- Board Question Bank
+- Previous Year Questions
+- Board-wise Questions
+- Year-wise Questions
+- Subject-wise Questions
+- Paper-wise Questions
+- Chapter-wise Questions
+- Topic-wise Questions
+- Subtopic-wise Questions
+- Difficulty Levels
+- Question Sources & References
+- Detailed Answer Explanations
+- Step-by-step Solutions
+- Mathematical Formula Support
+- Image-based Questions
+- Diagram-based Questions
+- Table-based Questions
+- Question Search
+- Advanced Filters
+- Question Bookmarking
+- Question Reporting
+- Duplicate Question Detection
+- Question Version History
+- Question Review System
+- Question Approval System
+- Question Import (CSV/Excel/JSON)
+- Question Export
+
+3. PRACTICE ARENA
+- Quick Practice
+- Chapter Practice
+- Topic Practice
+- Subject Practice
+- Full Syllabus Practice
+- Random Practice
+- Previous Board Question Practice
+- Model Question Practice
+- Weak Topic Practice
+- Mistake-based Practice
+- Bookmarked Question Practice
+- Easy Practice
+- Medium Practice
+- Hard Practice
+- Timed Practice
+- Unlimited Practice
+- Custom Practice
+- Daily Practice Challenge
+- Question Shuffle
+- Option Shuffle
+- Instant Feedback
+- End-of-session Feedback
+- Question Navigation
+- Flag for Review
+- Save & Resume Practice
+- Practice History
+- Practice Results
+- Accuracy Tracking
+- Speed Tracking
+- Topic-wise Performance
+- Difficulty-wise Performance
+
+4. EXAMINATION & MOCK TEST SYSTEM
+- SSC Board Exam Simulation
+- HSC Board Exam Simulation
+- Subject Mock Test
+- Chapter Mock Test
+- Topic Mock Test
+- Full Syllabus Mock Test
+- Previous Board Exam Simulation
+- Model Test
+- Weekly Mock Test
+- Monthly Mock Test
+- Custom Test Builder
+- Scheduled Public Tests
+- Configurable Exam Duration
+- Configurable Question Count
+- Configurable Total Marks
+- Negative Marking Configuration
+- Question Randomization
+- Option Randomization
+- Exam Question Palette
+- Answered/Unanswered Status
+- Mark for Review
+- Auto Submit
+- Manual Submit
+- Exam Timer
+- Exam Result
+- Detailed Answer Review
+- Correct/Incorrect/Unanswered Analysis
+- Subject-wise Result Analysis
+- Chapter-wise Result Analysis
+- Topic-wise Result Analysis
+- Attempt History
+- Attempt Comparison
+- Exam Performance Trends
+
+5. SMART REVISION SYSTEM
+- Automatic Wrong Answer Collection
+- Personal Mistake Notebook
+- Bookmarked Questions
+- Difficult Question Collection
+- Repeated Mistake Detection
+- Spaced Repetition
+- Daily Revision Queue
+- Weekly Revision Plan
+- Revision Calendar
+- Subject-wise Revision
+- Chapter-wise Revision
+- Topic-wise Revision
+- Revision Reminders
+- Revision History
+- Mastery Tracking
+- New → Learning → Reviewing → Mastered Lifecycle
+
+6. GAMIFICATION SYSTEM
+- XP (Experience Points)
+- Student Levels
+- Level Progression
+- Global XP
+- Subject-wise XP
+- Chapter Mastery
+- Topic Mastery
+- Skill Tree
+- Achievements
+- 100+ Achievement Types
+- Titles
+- Badges
+- Trophies
+- Avatar Customization
+- Avatar Accessories
+- Profile Frames
+- Prestige System
+- Daily Streaks
+- Weekly Streaks
+- Milestone Rewards
+- Level-up Animations
+- Achievement Unlock Animations
+- XP Multipliers (Earned Through Gameplay)
+- Quality-adjusted XP
+- Anti-XP Farming
+- Non-pay-to-win Progression
+
+7. QUEST & MISSION CENTER
+- Daily Missions
+- Weekly Missions
+- Monthly Missions
+- Seasonal Missions
+- Subject Missions
+- Chapter Missions
+- Topic Missions
+- Revision Missions
+- Accuracy Missions
+- Speed Missions
+- Boss Missions
+- Achievement Missions
+- Mission Difficulty Levels
+- Mission Progress Tracking
+- Mission Rewards
+- Mission Completion History
+- Personal Quest Progress
+
+8. BOSS BATTLE SYSTEM
+- Chapter Boss Battle
+- Subject Boss Battle
+- Weekly Boss
+- Grand Challenge
+- Survival Challenge
+- Time Attack
+- Accuracy Challenge
+- Mixed Topic Battle
+- Boss HP Bar
+- Player Progress Bar
+- Multi-stage Boss Challenges
+- Boss Difficulty Levels
+- Medal System
+- Boss Rewards
+- Boss Performance Analysis
+
+9. COMPETITIVE ARENA
+- 1v1 Quick Match
+- 1v1 Ranked Match
+- 2v2 Team Match
+- Free-for-All
+- Public Matchmaking
+- Subject-based Battles
+- Chapter-based Battles
+- Topic-based Battles
+- Speed Battle
+- Accuracy Battle
+- Survival Battle
+- Mixed Question Battle
+- Competitive Rating System
+- Placement Matches
+- Rank Progression
+- Match History
+- Rematch
+- Match Result Verification
+- Server-side Score Validation
+- Server-authoritative Questions
+- Server-authoritative Timer
+- Disconnect Handling
+- Reconnection Handling
+- Anti-cheat Protection
+- Suspicious Activity Detection
+
+10. LEADERBOARD SYSTEM
+- Global Leaderboard
+- SSC Leaderboard
+- HSC Leaderboard
+- Subject Leaderboard
+- Chapter Leaderboard
+- Daily Leaderboard
+- Weekly Leaderboard
+- Monthly Leaderboard
+- Seasonal Leaderboard
+- XP Leaderboard
+- Accuracy Leaderboard
+- Competitive Rating Leaderboard
+- Achievement Leaderboard
+- Ranking Eligibility Rules
+- Ranking Tie-breaker Rules
+
+11. PUBLIC TOURNAMENT & CHAMPIONSHIP
+- Public Tournaments
+- National-level Championships
+- SSC Championship
+- HSC Championship
+- Subject Championships
+- Chapter Championships
+- Daily Tournaments
+- Weekly Tournaments
+- Monthly Tournaments
+- Seasonal Championships
+- Knockout Tournament
+- League Tournament
+- Swiss Tournament
+- Public Tournament Registration
+- Tournament Schedule
+- Tournament Brackets
+- Tournament Standings
+- Tournament Rules
+- Tournament Results
+- Tournament Rewards
+- Tournament History
+- Result Verification
+- Dispute Reporting for Integrity Issues
+
+12. STUDENT DASHBOARD
+- Personal Dashboard
+- Today's Study Summary
+- Daily Study Target
+- Total Questions Solved
+- Total Study Time
+- Overall Accuracy
+- Subject-wise Accuracy
+- Chapter-wise Accuracy
+- Topic-wise Accuracy
+- Current Level
+- XP Progress
+- Current Streak
+- Recent Achievements
+- Subject Mastery Overview
+- Chapter Mastery Overview
+- Weak Topic Identification
+- Strong Topic Identification
+- Upcoming Public Tests
+- Upcoming Public Tournaments
+- Mission Progress
+- Recent Practice Sessions
+- Recent Exam Results
+
+13. STUDENT PROFILE
+- Student Name
+- Profile Picture
+- Academic Class
+- Academic Group
+- Selected Subjects
+- Personal Statistics
+- XP Display
+- Level Display
+- Rank Display
+- Achievement Showcase
+- Trophy Showcase
+- Learning Goals
+- Profile Privacy Settings
+
+14. ANALYTICS & PERFORMANCE TRACKING
+- Overall Performance Analytics
+- Subject-wise Analytics
+- Chapter-wise Analytics
+- Topic-wise Analytics
+- Difficulty-wise Analytics
+- Accuracy Analysis
+- Speed Analysis
+- Time-per-question Analysis
+- Practice Performance
+- Exam Performance
+- Revision Performance
+- Competitive Performance
+- Weak Topic Analysis
+- Strong Topic Analysis
+- Daily Activity Heatmap
+- Weekly Progress
+- Monthly Progress
+- Performance Trends
+- Subject Performance Radar
+- Knowledge Mastery Map
+- Attempt Comparison
+- Improvement Tracking
+- Revision Backlog Analysis
+
+15. NOTIFICATION & REMINDER SYSTEM
+- Daily Study Reminder
+- Revision Reminder
+- Streak Reminder
+- Mission Reminder
+- Achievement Notification
+- Level-up Notification
+- Exam Reminder
+- Public Test Announcement
+- Tournament Announcement
+- Tournament Schedule Reminder
+- Exam Result Notification
+- System Announcements
+- Notification Preferences
+- Quiet Hours
+- Push Notifications
+- In-app Notifications
+
+16. OFFLINE & PERFORMANCE SYSTEM
+- Offline Question Caching
+- Offline Practice
+- Offline Bookmark Access
+- Offline Revision
+- Local Attempt Storage
+- Background Sync
+- Automatic Sync Retry
+- Conflict Resolution
+- Low Data Mode
+- Optimized Image Loading
+- Lazy Loading
+- Fast Page Loading
+- Crash Recovery
+- Network Failure Recovery
+- Mobile Performance Optimization
+- Low-end Device Optimization
+
+17. ADMIN DASHBOARD
+- Admin Dashboard
+- User Management
+- Role Management
+- Account Suspension
+- Academic Curriculum Management
+- Subject Management
+- Chapter Management
+- Topic Management
+- MCQ Management
+- Question Import
+- Question Export
+- Question Review Workflow
+- Question Approval System
+- Duplicate Detection
+- Question Version History
+- Question Source Management
+- Exam Builder
+- Exam Scheduling
+- Exam Rules Configuration
+- Public Tournament Management
+- Tournament Scheduling
+- Tournament Results Management
+- Leaderboard Management
+- XP Configuration
+- Level Configuration
+- Achievement Configuration
+- Mission Configuration
+- Boss Configuration
+- User Reports
+- Abuse Reports
+- Platform Announcements
+- Notification Management
+- Analytics Dashboard
+- Feature Flags
+- Audit Logs
+
+18. AUTHENTICATION & ACCOUNT SYSTEM
+- User Registration
+- Login
+- Logout
+- Email Verification
+- Password Recovery
+- Secure Session Management
+- Profile Management
+- Account Settings
+- Account Deletion
+- Personal Data Export
+- Role-based Access Control
+
+19. SECURITY & FAIR PLAY
+- Database Row Level Security
+- Server-side Authorization
+- Server-side Score Validation
+- Server-side XP Validation
+- Server-side Rating Validation
+- Server-side Tournament Result Validation
+- Rate Limiting
+- Anti-cheat Protection
+- Duplicate Submission Prevention
+- Idempotent Transactions
+- Question Data Protection
+- Secure File Upload
+- Suspicious Activity Detection
+- Admin Audit Logs
+- Database Backup
+- Error Monitoring
+- Privacy Controls
+- Abuse Prevention
+
+20. UI/UX & VISUAL EXPERIENCE
+- Premium Gaming-inspired Interface
+- Modern Dashboard
+- Mobile-first Design
+- Responsive Layout
+- Tablet Support
+- Desktop Support
+- Light Mode
+- Dark Mode
+- AMOLED Black Mode
+- Custom Accent Colors
+- Smooth Animations
+- Micro-interactions
+- Achievement Animations
+- Level-up Effects
+- XP Gain Animations
+- Interactive Charts
+- Progress Bars
+- Visual Knowledge Map
+- Accessible Typography
+- Math & Diagram Rendering
+- Reduced Motion Support
+- Keyboard Navigation
+- Screen Reader Support
+- Sound Controls
+- Haptic Controls
+- English Interface
+- Future Bangla Localization
+
+21. TECHNICAL & SYSTEM ARCHITECTURE
+- Next.js
+- TypeScript
+- PostgreSQL
+- Supabase-compatible Architecture
+- Modular Monolith
+- Reusable Component System
+- Domain-based Architecture
+- Secure API Layer
+- Server-side Business Logic
+- Database Transactions
+- Real-time Matchmaking
+- Object Storage
+- Caching
+- Background Jobs
+- Structured Logging
+- Error Tracking
+- Performance Monitoring
+- Automated Backups
+- Unit Testing
+- Integration Testing
+- End-to-end Testing
+- Security Testing
+- Load Testing
+
+22. CORE DATA MANAGEMENT
+- User Data
+- Academic Curriculum Data
+- Question Data
+- Question Options
+- Question Sources
+- Question Versions
+- Question Review Records
+- Practice Sessions
+- Practice Answers
+- Exam Records
+- Exam Attempts
+- Exam Answer Records
+- Revision Records
+- Mistake Notebook Records
+- XP Ledger
+- Achievement Records
+- Mission Records
+- Boss Battle Records
+- Match Records
+- Match Participants
+- Match Answers
+- Rating Records
+- Leaderboard Records
+- Tournament Records
+- Tournament Registrations
+- Tournament Results
+- Analytics Records
+- Notification Records
+- Admin Audit Records
+- Offline Sync Records
+
+23. DEVELOPMENT & RELEASE REQUIREMENTS
+- Repository Inspection
+- Existing Feature Audit
+- Architecture Planning
+- Database Schema Planning
+- Migration Planning
+- Security Planning
+- Modular Implementation
+- Incremental Development
+- Automated Testing
+- Responsive UI Testing
+- Accessibility Testing
+- Performance Testing
+- Bug Fixing
+- Deployment Verification
+- Rollback Planning
+- Production Monitoring
+- Implementation Documentation
+- Release Checklist
+
+EXPLICITLY EXCLUDED
+- CQ / Creative Questions
+- Written-answer Questions
+- CQ Evaluation
+- AI Tutor
+- AI Chatbot
+- AI Question Generation
+- AI Grading
+- AI Recommendations
+- Friends System
+- Follow System
+- Friend Requests
+- Direct Messaging
+- Private Messaging
+- Chat Rooms
+- Clans
+- Guilds
+- Communities
+- Social Feed
+- Study Groups
+- School Communities
+- College Communities
+- Group Challenges
+- Shared Quizzes
+- Community Events
+- Community Discussions
+- Friends Leaderboard
+- School Leaderboard
+- College Leaderboard
+- School Tournaments
+- College Tournaments
+- Private Tournaments
+- Invitation-only Tournaments
+- Private Tournament Rooms
+- Spectator Mode
+- Live Match Watching
+- Match Replay
+- Replay Sharing
+- Community-based Quests
+- Group Quests
+- Social Profile Sharing

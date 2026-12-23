@@ -2,6 +2,18 @@
 
 SSC and HSC MCQ practice platform. English UI; question content can be Bangla or English.
 
+## Structure
+
+    app/       routes only, one line each
+    shell/     frame, bottom navigation, tab registry
+    modules/   one folder per feature (home, qbank, session, revise, progress, me, admin)
+    ui/        shared display components
+    lib/       data access and pure logic
+    supabase/  migrations
+    docs/      ROADMAP.md, FEATURES.md, BLUEPRINT.txt, DEVLOG.md
+
+A push to `main` deploys to production.
+
 ## Run locally
 
     npm install
@@ -51,8 +63,6 @@ Sign up in the app, then run in the Supabase SQL editor:
 
 ## Status
 
-Done: email accounts, subject/chapter/topic management, JSON question import with validation and duplicate detection, question editing with versions, QBank test builder, tutor and timed modes, results, bookmarks.
+See [docs/ROADMAP.md](docs/ROADMAP.md).
 
-Not done yet: subtopics, images, onboarding (class and group), formal exams and public tests, revision schedule, XP, analytics, competition, offline, rate limits beyond test creation.
-
-Difference from the first plan: the app talks to Supabase from the browser (session in local storage, not HTTP-only cookies) and scoring lives in Postgres functions.
+The app talks to Supabase from the browser (session in local storage) and scoring lives in Postgres functions.
