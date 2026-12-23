@@ -16,6 +16,7 @@ function History() {
   return (
     <>
       <h1 className="text-2xl font-bold">History</h1>
+      <Link href="/exams" className="muted underline block">Exam attempts are under Exams</Link>
       <div className="flex gap-2">
         {FILTERS.map((f) => <button key={f} className={`btn flex-1 ${filter === f ? "chip-on" : ""}`} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</button>)}
       </div>

@@ -4,7 +4,7 @@ export type Tab = { href: string; label: string; icon: "home" | "revise" | "prac
 export const TABS: readonly Tab[] = [
   { href: "/", label: "Home", icon: "home" },
   { href: "/revise", label: "Revise", icon: "revise" },
-  { href: "/practice", label: "Practice", icon: "practice", also: ["/session"] },
+  { href: "/practice", label: "Practice", icon: "practice", also: ["/session", "/exams"] },
   { href: "/history", label: "History", icon: "history" },
   { href: "/progress", label: "Progress", icon: "progress" },
 ];
