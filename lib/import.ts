@@ -1,3 +1,5 @@
+import { looksLikeTable, tableQuestions } from "./csv.ts";
+
 export type TopicPath = { level: string; subject: string; paper: number | null; chapter: string; topic: string };
 
 /** The JSON shape shown to the admin, filled in with the chosen topic. */
@@ -35,7 +37,11 @@ export function template(path: TopicPath) {
 /** Accepts the full format, a bare list of questions, or an object without the topic path. */
 export function buildPayload(text: string, path: TopicPath | null): unknown {
   const clean = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-  if (!clean) throw new Error("Paste the JSON first.");
+  if (!clean) throw new Error("Paste the questions first.");
+  if (looksLikeTable(clean)) {
+    if (!path) throw new Error("Choose a topic above before pasting a table.");
+    return { ...path, questions: tableQuestions(clean) };
+  }
   let data: unknown;
   try {
     data = JSON.parse(clean);

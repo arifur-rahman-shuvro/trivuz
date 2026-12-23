@@ -59,8 +59,14 @@ function Import() {
       )}
       <ImageUpload />
       <section className="card space-y-2">
-        <h2 className="font-semibold">3. Paste JSON</h2>
-        <textarea className="input font-mono text-sm" rows={12} spellCheck={false} value={text} onChange={(e) => { setText(e.target.value); setResult(null); }} aria-label="Question JSON" />
+        <h2 className="font-semibold">3. Paste JSON or a table</h2>
+        <p className="muted">A table can be a CSV file or cells copied from Excel or Google Sheets. First row: question, A, B, C, D, answer, then any of explanation, difficulty, board, year, source, stimulus, group, statements (split with |).</p>
+        <input type="file" accept=".csv,.tsv,.json,.txt" aria-label="Open a CSV or JSON file" onChange={async (e) => {
+          const file = e.target.files?.[0];
+          if (file) { setText(await file.text()); setResult(null); }
+          e.target.value = "";
+        }} />
+        <textarea className="input font-mono text-sm" rows={12} spellCheck={false} value={text} onChange={(e) => { setText(e.target.value); setResult(null); }} aria-label="Questions" />
         <label className="flex items-center gap-2 min-h-11">
           <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} />
           Publish now (turn off to save as draft and review first)

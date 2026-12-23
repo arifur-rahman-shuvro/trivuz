@@ -20,6 +20,8 @@ function Questions() {
   const [rows, setRows] = useState<Row[]>([]);
   const [editing, setEditing] = useState<{ id: string; json: string } | null>(null);
   const [error, setError] = useState("");
+  const [status, setFilter] = useState("all");
+  const [history, setHistory] = useState<{ id: string; list: (Version & { id: string; version: number; created_at: string })[] } | null>(null);
   useEffect(() => { loadTree().then(setTree, (e) => setError(e.message)); }, []);
 
   const load = useCallback(async () => {
@@ -47,9 +49,33 @@ function Questions() {
     }
   }
   const needle = search.trim().toLowerCase();
-  const shown = needle ? rows.filter((r) => [r.id, r.v.stem, r.v.stimulus, ...r.v.options, ...r.v.statements].join("\n").toLowerCase().includes(needle)) : rows;
+  const shown = rows.filter((r) => (status === "all" || r.status === status)
+    && (!needle || [r.id, r.v.stem, r.v.stimulus, ...r.v.options, ...r.v.statements].join("\n").toLowerCase().includes(needle)));
+  const drafts = shown.filter((r) => r.status === "draft");
   const asJson = ({ v }: Row) => JSON.stringify({ stimulus: v.stimulus ?? "", question: v.stem, statements: v.statements, options: v.options, answer: L[v.correct], explanation: v.explanation ?? "", option_explanations: v.option_explanations, difficulty: v.difficulty, source: v.source ?? "", board: v.board ?? "", year: v.year ?? "" }, null, 2);
 
+  async function publishDrafts() {
+    if (!confirm(`Publish ${drafts.length} drafts? Students will see them.`)) return;
+    const { error } = await supabase.from("questions").update({ status: "published" }).in("id", drafts.map((r) => r.id));
+    setError(error?.message ?? "");
+    load();
+  }
+  async function showHistory(id: string) {
+    if (history?.id === id) return setHistory(null);
+    const { data, error } = await supabase.from("question_versions").select("*").eq("question_id", id).order("version", { ascending: false });
+    if (error) setError(error.message);
+    else setHistory({ id, list: data });
+  }
+  async function restore(id: string, v: Version) {
+    if (!confirm("Use this old version again? It is saved as a new version.")) return;
+    try {
+      await rpc("admin_update_question", { p_question: id, p_item: JSON.parse(asJson({ v } as Row)) });
+      setHistory(null);
+      load();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
   /** Saves the chosen topic in the same shape that "Add questions" accepts. */
   function download() {
     const path = findPath(tree, topic)!;
@@ -67,6 +93,10 @@ function Questions() {
       <TopicPicker tree={tree} value={topic} onChange={(v) => { setTopic(v); setEditing(null); }} />
       {error && <p className="error" role="alert">{error}</p>}
       <input className="input" type="search" placeholder="Search question or option text" aria-label="Search questions" value={search} onChange={(e) => setSearch(e.target.value)} />
+      <select className="input" aria-label="Status" value={status} onChange={(e) => setFilter(e.target.value)}>
+        <option value="all">All statuses</option><option value="draft">Drafts</option><option value="published">Published</option><option value="archived">Archived</option>
+      </select>
+      {drafts.length > 0 && <button className="btn btn-primary" onClick={publishDrafts}>Publish {drafts.length} drafts shown</button>}
       <p className="muted">{shown.length} questions{!topic && " (searching the latest 500)"}</p>
       {topic && rows.length > 0 && <button className="btn" onClick={download}>Download this topic (JSON)</button>}
       {shown.map((r) => (
@@ -87,7 +117,20 @@ function Questions() {
               {r.status !== "published" && <button className="btn" onClick={() => setStatus(r.id, "published")}>Publish</button>}
               {r.status === "published" && <button className="btn" onClick={() => setStatus(r.id, "draft")}>Unpublish</button>}
               {r.status !== "archived" && <button className="btn" onClick={() => setStatus(r.id, "archived")}>Archive</button>}
+              <button className="btn" aria-expanded={history?.id === r.id} onClick={() => showHistory(r.id)}>Versions</button>
             </div>
+          )}
+          {history?.id === r.id && (
+            <ol className="space-y-2">
+              {history.list.map((v, i) => (
+                <li key={v.id} className="border-t pt-2" style={{ borderColor: "var(--line)" }}>
+                  <p className="muted">Version {v.version} · {new Date(v.created_at).toLocaleString()} · answer {L[v.correct]}{i === 0 && " · current"}</p>
+                  <p><Rich text={v.stem} /></p>
+                  <p className="muted">{v.options.map((o, n) => `${L[n]}. ${o}`).join("   ")}</p>
+                  {i > 0 && <button className="btn" onClick={() => restore(r.id, v)}>Restore</button>}
+                </li>
+              ))}
+            </ol>
           )}
         </article>
       ))}
