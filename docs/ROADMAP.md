@@ -10,18 +10,18 @@ Milestones run in order M1 → M11. A milestone closes only when its boxes are t
 
 | Milestone | Scope | Done |
 | --- | --- | --- |
-| M1 | Foundation, question bank and practice | 44/77 |
+| M1 | Foundation, question bank and practice | 56/77 |
 | M2 | Revision and mistake notebook | 3/16 |
 | M3 | Exams, mock tests and public tests | 0/33 |
 | M4 | Accounts, onboarding, dashboard and profile | 12/46 |
-| M5 | Admin and content operations | 5/35 |
+| M5 | Admin and content operations | 6/35 |
 | M6 | Gamification: XP, levels, achievements, cosmetics | 0/26 |
 | M7 | Quests and boss battles | 0/32 |
 | M8 | Analytics, leaderboards and notifications | 0/54 |
 | M9 | Competitive arena | 0/25 |
 | M10 | Public tournaments and championships | 0/23 |
 | M11 | Offline, performance and release hardening | 0/16 |
-| Always | Checked in every milestone | 20/116 |
+| Always | Checked in every milestone | 21/116 |
 
 ## M1. Foundation, question bank and practice
 
@@ -51,25 +51,25 @@ Blueprint §0–6.
 ### 2. Mcq Question Bank
 
 - [x] MCQ Question Bank
-- [ ] Board Question Bank *(partial)*
-- [ ] Previous Year Questions *(partial)*
-- [ ] Board-wise Questions
-- [ ] Year-wise Questions
+- [x] Board Question Bank
+- [x] Previous Year Questions
+- [x] Board-wise Questions
+- [x] Year-wise Questions
 - [x] Subject-wise Questions
 - [ ] Paper-wise Questions *(partial)*
 - [x] Chapter-wise Questions
 - [x] Topic-wise Questions
 - [ ] Subtopic-wise Questions
 - [x] Difficulty Levels
-- [ ] Question Sources & References *(partial)*
+- [x] Question Sources & References
 - [x] Detailed Answer Explanations
 - [ ] Step-by-step Solutions *(partial)*
 - [x] Mathematical Formula Support
-- [ ] Image-based Questions
-- [ ] Diagram-based Questions
-- [ ] Table-based Questions
+- [x] Image-based Questions
+- [x] Diagram-based Questions
+- [x] Table-based Questions
 - [ ] Question Search *(partial)*
-- [ ] Advanced Filters *(partial)*
+- [x] Advanced Filters
 - [x] Question Bookmarking
 - [x] Question Reporting
 - [ ] Duplicate Question Detection *(partial)*
@@ -77,7 +77,7 @@ Blueprint §0–6.
 - [ ] Question Review System *(partial)*
 - [ ] Question Approval System *(partial)*
 - [ ] Question Import (CSV/Excel/JSON) *(partial)*
-- [ ] Question Export
+- [x] Question Export
 
 ### 3. Practice Arena
 
@@ -87,7 +87,7 @@ Blueprint §0–6.
 - [x] Subject Practice
 - [ ] Full Syllabus Practice *(partial)*
 - [x] Random Practice
-- [ ] Previous Board Question Practice
+- [x] Previous Board Question Practice
 - [ ] Model Question Practice
 - [x] Weak Topic Practice
 - [x] Mistake-based Practice
@@ -100,7 +100,7 @@ Blueprint §0–6.
 - [x] Custom Practice
 - [x] Daily Practice Challenge
 - [x] Question Shuffle
-- [ ] Option Shuffle
+- [x] Option Shuffle
 - [x] Instant Feedback
 - [x] End-of-session Feedback
 - [x] Question Navigation
@@ -279,7 +279,7 @@ Blueprint §18.
 - [x] Topic Management
 - [x] MCQ Management
 - [x] Question Import
-- [ ] Question Export
+- [x] Question Export
 - [ ] Question Review Workflow *(partial)*
 - [ ] Question Approval System *(partial)*
 - [ ] Duplicate Detection *(partial)*
@@ -593,7 +593,7 @@ Blueprint §19–23, §27–28.
 - [ ] Duplicate Submission Prevention
 - [ ] Idempotent Transactions *(partial)*
 - [x] Question Data Protection
-- [ ] Secure File Upload
+- [x] Secure File Upload
 - [ ] Suspicious Activity Detection
 - [ ] Admin Audit Logs
 - [ ] Database Backup

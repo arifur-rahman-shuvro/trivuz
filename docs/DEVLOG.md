@@ -9,3 +9,6 @@
 - Added: Quick 10, Daily challenge, History, difficulty-wise performance, question reporting with an admin Reports screen, admin question search, strike-out options, keyboard shortcuts (A–F or 1–6, Enter, arrows, M to flag).
 - Migration `reports_daily_challenge_stats` applied to the live database; checked in a rolled-back transaction.
 - Known limits: admin search covers the latest 500 questions; History shows the latest 30 tests; leaked-password protection is off in Supabase Auth.
+- Board and year on questions, with filters in Practice. Pictures (admin upload, 1 MB, public bucket `question-images`) and pipe tables in question text. Optional option shuffle (per device). Topic export as JSON.
+- Migration `board_year_and_question_images` applied; checked in a rolled-back transaction (import, filters, counts, upload permissions). Security advisors: no new kinds of findings.
+- Known limits: pictures cannot be deleted from the app; a picture address is public to anyone who has it.

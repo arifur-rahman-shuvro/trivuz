@@ -42,3 +42,6 @@ input[type=checkbox], input[type=radio] { width:18px; height:18px; accent-color:
 .bar { height:8px; border-radius:99px; background:var(--soft); overflow:hidden; }
 .bar > i { display:block; height:100%; background:var(--accent); }
 @media (prefers-reduced-motion: reduce) { .nav-slot { transition:none; } }
+.rich-table { border-collapse:collapse; white-space:normal; }
+.rich-table td { border:1px solid var(--line); padding:4px 10px; }
+.rich-table tr:first-child td { font-weight:600; background:var(--soft); }

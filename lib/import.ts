@@ -13,7 +13,8 @@ export function template(path: TopicPath) {
           explanation: "Speed is distance divided by time.",
           option_explanations: ["Unit of length", "Correct", "Unit of acceleration", "Unit of mass"],
           difficulty: "easy",
-          source: "Dhaka Board 2025",
+          board: "Dhaka",
+          year: 2025,
         },
         {
           stimulus: "A car covers $20\\,m$ in $4\\,s$.",
