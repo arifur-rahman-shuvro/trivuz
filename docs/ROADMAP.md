@@ -11,7 +11,7 @@ Milestones run in order M1 → M11. A milestone closes only when its boxes are t
 | Milestone | Scope | Done |
 | --- | --- | --- |
 | M1 | Foundation, question bank and practice | 61/77 |
-| M2 | Revision and mistake notebook | 3/16 |
+| M2 | Revision and mistake notebook | 14/16 |
 | M3 | Exams, mock tests and public tests | 0/33 |
 | M4 | Accounts, onboarding, dashboard and profile | 12/46 |
 | M5 | Admin and content operations | 7/35 |
@@ -126,26 +126,26 @@ Blueprint §8.
 ### 5. Smart Revision System
 
 - [x] Automatic Wrong Answer Collection
-- [ ] Personal Mistake Notebook *(partial)*
+- [x] Personal Mistake Notebook
 - [x] Bookmarked Questions
-- [ ] Difficult Question Collection
-- [ ] Repeated Mistake Detection
-- [ ] Spaced Repetition
-- [ ] Daily Revision Queue
-- [ ] Weekly Revision Plan
-- [ ] Revision Calendar
+- [x] Difficult Question Collection
+- [x] Repeated Mistake Detection
+- [x] Spaced Repetition
+- [x] Daily Revision Queue
+- [x] Weekly Revision Plan
+- [x] Revision Calendar
 - [x] Subject-wise Revision
-- [ ] Chapter-wise Revision *(partial)*
-- [ ] Topic-wise Revision *(partial)*
-- [ ] Revision Reminders
+- [x] Chapter-wise Revision
+- [x] Topic-wise Revision
+- [ ] Revision Reminders *(partial)*
 - [ ] Revision History
-- [ ] Mastery Tracking
-- [ ] New → Learning → Reviewing → Mastered Lifecycle
+- [x] Mastery Tracking
+- [x] New → Learning → Reviewing → Mastered Lifecycle
 
 **Added ideas**
 
-- [ ] ★ Confidence tap (sure, unsure, guess) that feeds the revision schedule
-- [ ] ★ Printable mistake sheet (PDF)
+- [x] ★ Confidence tap (sure, unsure, guess) that feeds the revision schedule
+- [x] ★ Printable mistake sheet (PDF)
 
 ## M3. Exams, mock tests and public tests
 

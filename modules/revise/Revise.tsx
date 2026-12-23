@@ -1,60 +1,105 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Shell from "@/shell/Shell";
 import { rpc } from "@/lib/supabase";
+import { chapterLabel } from "@/lib/curriculum";
 import { stat } from "@/lib/stats";
+import { summarize, type Rev } from "@/lib/revision";
 import { subjectTopics, useBank } from "@/lib/useBank";
 
 function Revise() {
   const router = useRouter();
   const { data, error } = useBank();
+  const [rows, setRows] = useState<Rev[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState("");
+  useEffect(() => { rpc<Rev[]>("my_revision").then(setRows, (e) => setFailed(e.message)); }, []);
 
-  if (!data) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>;
+  if (!data || !rows) return error || failed ? <p className="error">{error || failed}</p> : <p className="muted">Loading…</p>;
   const all = data.tree.flatMap(subjectTopics);
   const s = stat(data.counts, all);
-  const weak = data.tree
-    .flatMap((su) => su.chapters.flatMap((c) => c.topics.map((t) => ({ ...t, where: `${su.name} · ${c.name}`, ...stat(data.counts, [t.id]) }))))
-    .filter((t) => t.incorrect > 0)
-    .sort((a, b) => a.accuracy! - b.accuracy!)
-    .slice(0, 8);
+  const sum = summarize(rows);
 
-  async function start(topics: string[], filter: "incorrect" | "bookmarked") {
+  async function open(fn: () => Promise<string>) {
     setBusy(true);
     setFailed("");
     try {
-      const id = await rpc<string>("create_session", { p_topics: topics, p_filter: filter, p_difficulty: ["easy", "medium", "hard"], p_count: 20, p_mode: "tutor" });
-      router.push(`/session?id=${id}`);
+      router.push(`/session?id=${await fn()}`);
     } catch (e) {
       setFailed((e as Error).message);
       setBusy(false);
     }
   }
+  const revise = (kind: string, topics: string[] | null = null) => open(() => rpc<string>("create_revision_session", { p_kind: kind, p_topics: topics, p_count: 20 }));
+
+  const chapters = data.tree.flatMap((su) => su.chapters.map((c) => {
+    const topics = c.topics.map((t) => ({ ...t, list: rows.filter((r) => r.topic_id === t.id) })).filter((t) => t.list.length);
+    const list = topics.flatMap((t) => t.list);
+    return { id: c.id, name: `${su.level} · ${su.name} · ${chapterLabel(c)}`, topics, list };
+  })).filter((c) => c.list.length);
+  const line = (list: Rev[]) => `${summarize(list).due} due · ${list.filter((r) => r.state === "mastered").length}/${list.length} mastered`;
 
   return (
     <>
       <h1 className="text-2xl font-bold">Revise</h1>
       {failed && <p className="error" role="alert">{failed}</p>}
-      <div className="grid gap-3 sm:grid-cols-2">
-        {([["Mistakes", s.incorrect, "incorrect", "Questions you last got wrong."], ["Bookmarks", s.bookmarked, "bookmarked", "Questions you saved."]] as const).map(([title, n, filter, note]) => (
-          <section key={filter} className="card space-y-2">
-            <h2 className="font-semibold">{title}</h2>
-            <div className="text-3xl font-bold">{n}</div>
-            <p className="muted">{note}</p>
-            <button className="btn btn-primary w-full" disabled={busy || !n} onClick={() => start(all, filter)}>Practise {title.toLowerCase()}</button>
-          </section>
+
+      <section className="card space-y-2">
+        <h2 className="font-semibold">Due today</h2>
+        <div className="text-3xl font-bold">{sum.due}</div>
+        <p className="muted">{sum.week} due in the next 7 days.</p>
+        <button className="btn btn-primary w-full" disabled={busy || !sum.due} onClick={() => revise("due")}>Start today’s revision</button>
+      </section>
+
+      <div className="grid grid-cols-3 gap-3">
+        {([["Learning", sum.states.learning], ["Reviewing", sum.states.reviewing], ["Mastered", sum.states.mastered]] as const).map(([k, v]) => (
+          <div key={k} className="card"><div className="muted">{k}</div><div className="text-2xl font-bold">{v}</div></div>
         ))}
       </div>
-      <section className="card space-y-2">
-        <h2 className="font-semibold">Weakest topics</h2>
-        {!weak.length && <p className="muted">Nothing here yet. Topics appear after you get a question wrong.</p>}
-        {weak.map((t) => (
-          <div key={t.id} className="flex items-center gap-3">
-            <div className="flex-1">{t.name}<div className="muted">{t.where} · {t.accuracy}% correct</div></div>
-            <button className="btn" disabled={busy} onClick={() => start([t.id], "incorrect")}>Practise</button>
-          </div>
+      <details className="muted">
+        <summary className="cursor-pointer min-h-11 content-center">How is this scheduled?</summary>
+        A question joins when you get it wrong or mark it as a guess. Each later day you answer it correctly, the wait grows: 1, 3, 7, 14, then 30 days.
+        A wrong answer starts again. “Unsure” or “Guess” halves the wait, and a guess does not count. Two such days means Reviewing; four means Mastered.
+      </details>
+
+      <div className="grid grid-cols-2 gap-3">
+        <button className="btn" disabled={busy || !rows.length} onClick={() => revise("all")}>All mistakes ({rows.length})</button>
+        <button className="btn" disabled={busy || !sum.repeated} onClick={() => revise("repeated")}>Repeated ({sum.repeated})</button>
+        <button className="btn" disabled={busy || !sum.hard} onClick={() => revise("hard")}>Difficult ({sum.hard})</button>
+        <button className="btn" disabled={busy || !s.bookmarked} onClick={() => open(() => rpc<string>("create_session", { p_topics: all, p_filter: "bookmarked", p_difficulty: ["easy", "medium", "hard"], p_count: 20, p_mode: "tutor" }))}>Bookmarks ({s.bookmarked})</button>
+      </div>
+      <Link href="/revise/notebook" className="btn w-full">Open mistake notebook</Link>
+
+      {sum.upcoming.length > 0 && (
+        <section className="card">
+          <h2 className="font-semibold mb-2">Next 14 days</h2>
+          <ol className="grid grid-cols-7 gap-1 text-center">
+            {sum.upcoming.map((d) => (
+              <li key={d.day} className={`rounded-lg py-1 border ${d.count ? "chip-on" : ""}`} style={d.count ? undefined : { borderColor: "var(--line)" }} aria-label={`${d.day}: ${d.count} questions`}>
+                <div className="muted">{new Date(d.day + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</div>
+                <b>{d.count}</b>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <section className="card space-y-1">
+        <h2 className="font-semibold">By chapter and topic</h2>
+        {!chapters.length && <p className="muted">Nothing here yet. Questions appear after you get one wrong or mark it as a guess.</p>}
+        {chapters.map((c) => (
+          <details key={c.id} className="border-t pt-1" style={{ borderColor: "var(--line)" }}>
+            <summary className="cursor-pointer min-h-11">{c.name}<span className="muted block">{line(c.list)}</span></summary>
+            <button className="btn w-full my-1" disabled={busy} onClick={() => revise("all", c.topics.map((t) => t.id))}>Practise this chapter</button>
+            {c.topics.map((t) => (
+              <div key={t.id} className="flex items-center gap-3 py-1">
+                <div className="flex-1">{t.name}<div className="muted">{line(t.list)}</div></div>
+                <button className="btn" disabled={busy} onClick={() => revise("all", [t.id])}>Practise</button>
+              </div>
+            ))}
+          </details>
         ))}
       </section>
     </>
