@@ -1,0 +1,80 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import Shell from "@/shell/Shell";
+import Rich from "@/ui/Rich";
+import TopicPicker from "./TopicPicker";
+import { loadTree, type Subject } from "@/lib/curriculum";
+import { rpc, supabase } from "@/lib/supabase";
+
+type Version = { stem: string; stimulus: string | null; statements: string[]; options: string[]; correct: number; explanation: string | null; option_explanations: string[]; difficulty: string; source: string | null };
+type Row = { id: string; status: string; v: Version };
+const L = "ABCDEF";
+
+function Questions() {
+  const [tree, setTree] = useState<Subject[]>([]);
+  const [topic, setTopic] = useState("");
+  const [rows, setRows] = useState<Row[]>([]);
+  const [editing, setEditing] = useState<{ id: string; json: string } | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => { loadTree().then(setTree, (e) => setError(e.message)); }, []);
+
+  const load = useCallback(async () => {
+    if (!topic) return setRows([]);
+    const { data, error } = await supabase.from("questions").select("id,status,v:question_versions!questions_current_version_id_fkey(*)").eq("topic_id", topic).order("created_at").limit(500);
+    if (error) setError(error.message);
+    else setRows(data as unknown as Row[]);
+  }, [topic]);
+  useEffect(() => { load(); }, [load]);
+
+  async function setStatus(id: string, status: string) {
+    const { error } = await supabase.from("questions").update({ status }).eq("id", id);
+    setError(error?.message ?? "");
+    load();
+  }
+  async function save() {
+    try {
+      await rpc("admin_update_question", { p_question: editing!.id, p_item: JSON.parse(editing!.json) });
+      setEditing(null);
+      setError("");
+      load();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+  const asJson = ({ v }: Row) => JSON.stringify({ stimulus: v.stimulus ?? "", question: v.stem, statements: v.statements, options: v.options, answer: L[v.correct], explanation: v.explanation ?? "", option_explanations: v.option_explanations, difficulty: v.difficulty, source: v.source ?? "" }, null, 2);
+
+  return (
+    <>
+      <h1 className="text-2xl font-bold">Questions</h1>
+      <TopicPicker tree={tree} value={topic} onChange={(v) => { setTopic(v); setEditing(null); }} />
+      {error && <p className="error" role="alert">{error}</p>}
+      {topic && <p className="muted">{rows.length} questions</p>}
+      {rows.map((r) => (
+        <article key={r.id} className="card space-y-2">
+          <p className="muted">{r.status} · {r.v.difficulty}</p>
+          {r.v.stimulus && <p><Rich text={r.v.stimulus} /></p>}
+          <p className="font-medium"><Rich text={r.v.stem} /></p>
+          {r.v.statements.map((s, i) => <p key={i}>{["i", "ii", "iii", "iv", "v", "vi"][i]}. <Rich text={s} /></p>)}
+          <ul>{r.v.options.map((o, i) => <li key={i}>{L[i]}. <Rich text={o} /> {i === r.v.correct && <b>✓</b>}</li>)}</ul>
+          {editing?.id === r.id ? (
+            <>
+              <textarea className="input font-mono text-sm" rows={14} value={editing.json} onChange={(e) => setEditing({ id: r.id, json: e.target.value })} aria-label="Edit question JSON" />
+              <div className="flex gap-2"><button className="btn btn-primary" onClick={save}>Save new version</button><button className="btn" onClick={() => setEditing(null)}>Cancel</button></div>
+            </>
+          ) : (
+            <div className="flex gap-2 flex-wrap">
+              <button className="btn" onClick={() => setEditing({ id: r.id, json: asJson(r) })}>Edit</button>
+              {r.status !== "published" && <button className="btn" onClick={() => setStatus(r.id, "published")}>Publish</button>}
+              {r.status === "published" && <button className="btn" onClick={() => setStatus(r.id, "draft")}>Unpublish</button>}
+              {r.status !== "archived" && <button className="btn" onClick={() => setStatus(r.id, "archived")}>Archive</button>}
+            </div>
+          )}
+        </article>
+      ))}
+    </>
+  );
+}
+
+export default function Page() {
+  return <Shell admin><Questions /></Shell>;
+}
