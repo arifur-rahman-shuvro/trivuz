@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Shell from "@/shell/Shell";
+import Shell, { useMe } from "@/shell/Shell";
+import { mySubjects } from "@/lib/profile";
 import { rpc } from "@/lib/supabase";
 import { chapterLabel, loadTree, type Subject } from "@/lib/curriculum";
 import { subjectTopics } from "@/lib/useBank";
@@ -13,6 +14,8 @@ const LEVELS = ["easy", "medium", "hard"];
 
 function Practice() {
   const router = useRouter();
+  const me = useMe();
+  const [everySubject, setEverySubject] = useState(false);
   const [tree, setTree] = useState<Subject[] | null>(null);
   const [counts, setCounts] = useState<Count[]>([]);
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -59,8 +62,9 @@ function Practice() {
     }
   }
 
-  const everything = tree?.flatMap(subjectTopics) ?? [];
-  const bank = counts.reduce((n, c) => n + c.total, 0);
+  const subjects = tree && (everySubject ? tree : mySubjects(tree, me));
+  const everything = subjects?.flatMap(subjectTopics) ?? [];
+  const bank = counts.filter((c) => everything.includes(c.topic_id)).reduce((n, c) => n + c.total, 0);
   const create = (topics: string[], f: string, levels: string[], n: number, m: string, extra: { p_boards?: string[]; p_years?: number[] } = {}) =>
     open(() => rpc<string>("create_session", { p_topics: topics, p_filter: f, p_difficulty: levels, p_count: n, p_mode: m, ...extra }));
   const allBoards = [...new Set(counts.flatMap((c) => (c.board ? [c.board] : [])))].sort();
@@ -82,17 +86,17 @@ function Practice() {
       <div className="grid gap-3 sm:grid-cols-2">
         <section className="card space-y-2">
           <h2 className="font-semibold">Quick 10</h2>
-          <p className="muted">10 random questions from every subject.</p>
+          <p className="muted">10 random questions from your subjects.</p>
           <button className="btn btn-primary w-full" disabled={busy || !bank} onClick={() => create(everything, "all", LEVELS, 10, "tutor")}>Start quick practice</button>
         </section>
         <section className="card space-y-2">
           <h2 className="font-semibold">Daily challenge</h2>
-          <p className="muted">The same 10 questions for everyone today.</p>
+          <p className="muted">The same 10 questions for everyone in your class today.</p>
           <button className="btn w-full" disabled={busy || !bank} onClick={() => open(() => rpc<string>("start_daily_challenge"))}>Open today’s challenge</button>
         </section>
       </div>
-      {[...new Set(tree?.map((s) => s.level))].map((level) => {
-        const ids = tree!.filter((s) => s.level === level).flatMap(subjectTopics);
+      {[...new Set(subjects?.map((s) => s.level))].map((level) => {
+        const ids = subjects!.filter((s) => s.level === level).flatMap(subjectTopics);
         return (
           <button key={level} className="btn w-full" disabled={busy || !counts.some((c) => ids.includes(c.topic_id))} onClick={() => create(ids, "all", LEVELS, 50, "timed")}>
             Full {level} syllabus · 50 questions, timed
@@ -132,9 +136,12 @@ function Practice() {
 
       <section className="card">
         <h2 className="font-semibold">Subjects, chapters and topics</h2>
+        {tree && tree.length > mySubjects(tree, me).length && (
+          <label className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={everySubject} onChange={(e) => { setEverySubject(e.target.checked); setPicked(new Set()); }} />Show all subjects</label>
+        )}
         {!tree && !error && <p className="muted">Loading…</p>}
         {tree?.length === 0 && <p className="muted">No subjects yet. An admin needs to add them.</p>}
-        {tree?.map((s) => (
+        {subjects?.map((s) => (
           <div key={s.id} className="border-t mt-2 pt-1" style={{ borderColor: "var(--line)" }}>
             <div className="flex font-semibold">{box(s.chapters.flatMap((c) => c.topics.map((t) => t.id)), `${s.level} · ${s.name}`)}</div>
             {s.chapters.map((c) => (

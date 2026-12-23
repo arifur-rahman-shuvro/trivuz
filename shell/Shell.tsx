@@ -4,8 +4,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import BottomNav from "./BottomNav";
+import { PROFILE_COLUMNS, type Profile } from "@/lib/profile";
 
-export type Me = { id: string; display_name: string; role: "student" | "admin" };
+export type Me = Profile;
 const MeContext = createContext<Me | null>(null);
 export const useMe = () => useContext(MeContext)!;
 
@@ -20,10 +21,11 @@ export default function Shell({ children, admin }: { children: React.ReactNode; 
     (async () => {
       const { data } = await supabase.auth.getSession();
       if (!data.session) return router.replace("/login");
-      const { data: p, error } = await supabase.from("profiles").select("id,display_name,role").eq("id", data.session.user.id).single();
+      const { data: p, error } = await supabase.from("profiles").select(PROFILE_COLUMNS).eq("id", data.session.user.id).single();
       if (!live) return;
       if (error) setError(error.message);
-      else setMe(p as Me);
+      else if (!(p as unknown as Me).level && (p as unknown as Me).role !== "admin" && location.pathname !== "/onboarding") router.replace("/onboarding");
+      else setMe(p as unknown as Me);
     })();
     return () => { live = false; };
   }, [router]);
@@ -32,8 +34,8 @@ export default function Shell({ children, admin }: { children: React.ReactNode; 
   if (!me) return <p className="muted p-6">Loading…</p>;
 
   // During a test the phone screen belongs to the question.
-  const focus = path === "/session";
-  const avatar = <span className="avatar" aria-hidden="true">{[...me.display_name.trim()][0]?.toUpperCase() ?? "?"}</span>;
+  const focus = path === "/session" || path === "/onboarding";
+  const avatar = <span className="avatar" aria-hidden="true">{me.avatar ?? [...me.display_name.trim()][0]?.toUpperCase() ?? "?"}</span>;
 
   return (
     <MeContext.Provider value={me}>

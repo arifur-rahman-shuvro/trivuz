@@ -13,7 +13,7 @@ Milestones run in order M1 → M11. A milestone closes only when its boxes are t
 | M1 | Foundation, question bank and practice | 61/77 |
 | M2 | Revision and mistake notebook | 14/16 |
 | M3 | Exams, mock tests and public tests | 36/37 |
-| M4 | Accounts, onboarding, dashboard and profile | 12/50 |
+| M4 | Accounts, onboarding, dashboard and profile | 30/50 |
 | M5 | Admin and content operations | 7/35 |
 | M6 | Gamification: XP, levels, achievements, cosmetics | 0/26 |
 | M7 | Quests and boss battles | 0/32 |
@@ -206,62 +206,62 @@ Blueprint §3, §15.
 - [x] Login
 - [x] Logout
 - [ ] Email Verification *(partial)*
-- [ ] Password Recovery
+- [ ] Password Recovery *(partial)*
 - [x] Secure Session Management
-- [ ] Profile Management *(partial)*
-- [ ] Account Settings *(partial)*
-- [ ] Account Deletion
-- [ ] Personal Data Export
+- [x] Profile Management
+- [x] Account Settings
+- [x] Account Deletion
+- [x] Personal Data Export
 - [ ] Role-based Access Control
 
 ### 12. Student Dashboard
 
 - [x] Personal Dashboard
-- [ ] Today's Study Summary
-- [ ] Daily Study Target
+- [x] Today's Study Summary
+- [x] Daily Study Target
 - [x] Total Questions Solved
-- [ ] Total Study Time
+- [x] Total Study Time
 - [x] Overall Accuracy
 - [x] Subject-wise Accuracy
-- [ ] Chapter-wise Accuracy *(partial)*
-- [ ] Topic-wise Accuracy *(partial)*
+- [x] Chapter-wise Accuracy
+- [x] Topic-wise Accuracy
 - [ ] Current Level
 - [ ] XP Progress
-- [ ] Current Streak
+- [x] Current Streak
 - [ ] Recent Achievements
-- [ ] Subject Mastery Overview
-- [ ] Chapter Mastery Overview
+- [ ] Subject Mastery Overview *(partial)*
+- [ ] Chapter Mastery Overview *(partial)*
 - [x] Weak Topic Identification
 - [x] Strong Topic Identification
-- [ ] Upcoming Public Tests
+- [x] Upcoming Public Tests
 - [ ] Upcoming Public Tournaments
 - [ ] Mission Progress
 - [x] Recent Practice Sessions
-- [ ] Recent Exam Results
+- [x] Recent Exam Results
 
 ### 13. Student Profile
 
 - [x] Student Name
-- [ ] Profile Picture
-- [ ] Academic Class
-- [ ] Academic Group
-- [ ] Selected Subjects
-- [ ] Personal Statistics
+- [ ] Profile Picture *(partial)*
+- [x] Academic Class
+- [x] Academic Group
+- [x] Selected Subjects
+- [x] Personal Statistics
 - [ ] XP Display
 - [ ] Level Display
 - [ ] Rank Display
 - [ ] Achievement Showcase
 - [ ] Trophy Showcase
-- [ ] Learning Goals
+- [x] Learning Goals
 - [ ] Profile Privacy Settings
 - [ ] Seven roles: Student, Content Editor, Reviewer, Exam Manager, Tournament Manager, Support Moderator, Super Admin
-- [ ] Password recovery
-- [ ] Guardian consent record for under-18 students
-- [ ] Onboarding: class, group, subjects
+- [ ] Password recovery *(partial)*
+- [ ] Guardian consent record for under-18 students *(partial)*
+- [x] Onboarding: class, group, subjects
 
 **Added ideas**
 
-- [ ] ★ Exam countdown with a rule-based daily plan
+- [x] ★ Exam countdown with a rule-based daily plan
 
 ## M5. Admin and content operations
 

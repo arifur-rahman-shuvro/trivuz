@@ -53,7 +53,12 @@ function Progress() {
           <div className="font-semibold"><Meter label={`${su.level} · ${su.name}`} s={stat(data.counts, subjectTopics(su))} /></div>
           <details>
             <summary className="cursor-pointer min-h-11 content-center muted">Chapters</summary>
-            {su.chapters.map((c) => <Meter key={c.id} label={chapterLabel(c)} s={stat(data.counts, c.topics.map((t) => t.id))} />)}
+            {su.chapters.map((c) => (
+              <div key={c.id}>
+                <Meter label={chapterLabel(c)} s={stat(data.counts, c.topics.map((t) => t.id))} />
+                <div className="pl-4 muted">{c.topics.map((t) => <Meter key={t.id} label={t.name} s={stat(data.counts, [t.id])} />)}</div>
+              </div>
+            ))}
           </details>
         </section>
       ))}

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Shell from "@/shell/Shell";
+import Shell, { useMe } from "@/shell/Shell";
 import { rpc, supabase } from "@/lib/supabase";
 import { KINDS, percent, windowState, type Attempt, type Exam } from "@/lib/exam";
 
@@ -10,6 +10,7 @@ const when = (iso: string) => new Date(iso).toLocaleString();
 
 function Exams() {
   const router = useRouter();
+  const me = useMe();
   const [exams, setExams] = useState<Exam[] | null>(null);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [error, setError] = useState("");
@@ -40,7 +41,7 @@ function Exams() {
       {error && <p className="error" role="alert">{error}</p>}
       {!exams && !error && <p className="muted">Loading…</p>}
       {exams?.length === 0 && <p className="muted">No exams yet. You can still build a timed test in <Link href="/practice" className="underline">Practice</Link>.</p>}
-      {exams?.map((e) => {
+      {exams?.filter((e) => !me.level || me.role === "admin" || e.level === me.level).map((e) => {
         const state = windowState(e);
         const mine = attempts.filter((a) => a.exam_id === e.id);
         const running = mine.find((a) => !a.finished);
