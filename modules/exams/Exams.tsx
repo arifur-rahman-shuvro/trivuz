@@ -41,7 +41,7 @@ function Exams() {
       {error && <p className="error" role="alert">{error}</p>}
       {!exams && !error && <p className="muted">Loading…</p>}
       {exams?.length === 0 && <p className="muted">No exams yet. You can still build a timed test in <Link href="/practice" className="underline">Practice</Link>.</p>}
-      {exams?.filter((e) => !me.level || me.role === "admin" || e.level === me.level).map((e) => {
+      {exams?.filter((e) => !me.level || me.role !== "student" || e.level === me.level).map((e) => {
         const state = windowState(e);
         const mine = attempts.filter((a) => a.exam_id === e.id);
         const running = mine.find((a) => !a.finished);

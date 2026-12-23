@@ -1,8 +1,10 @@
+import type { Role } from "./roles.ts";
+
 export type Profile = {
-  id: string; display_name: string; role: "student" | "admin";
+  id: string; display_name: string; role: Role; suspended_at: string | null; suspended_reason: string | null;
   level: "SSC" | "HSC" | null; group_name: string | null; subject_ids: string[]; daily_target: number; exam_date: string | null; avatar: string | null;
 };
-export const PROFILE_COLUMNS = "id,display_name,role,level,group_name,subject_ids,daily_target,exam_date,avatar";
+export const PROFILE_COLUMNS = "id,display_name,role,level,group_name,subject_ids,daily_target,exam_date,avatar,suspended_at,suspended_reason";
 export const AVATARS = ["🦊", "🐯", "🐼", "🦉", "🐬", "🚀", "⚡", "🌟"];
 
 type Pickable = { id: string; level: string; group_name: string | null };

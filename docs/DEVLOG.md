@@ -25,3 +25,7 @@
 - Migrations `student_profile_dashboard` and `delete_own_account` applied; checked in rolled-back transactions.
 - Needs a setting in Supabase Auth: Site URL https://trivuz.official-trivuz.workers.dev and redirect URL .../reset, or password links will not return to the app.
 - Known limits: preset pictures only; consent is self-declared, not verified.
+- M5: separate admin environment (own colour, header, navigation) with a Student view / Admin panel switch on the avatar; dashboard, review queue (approve, send back with a note), users and roles (editor, reviewer, exam manager, support, super admin), suspension, announcements, audit log written by database triggers, feature switches.
+- Migrations `admin_environment` and `duplicate_check_keeps_bangla_marks` applied; role permissions checked in a rolled-back transaction. Security advisors: only the known kinds of notice.
+- Permissions live in `public.can()`; `lib/roles.ts` mirrors it for the screens. Change both together.
+- Still open in M5: question source management, abuse reports, notification management, and settings for the gamification, tournament and leaderboard features that do not exist yet.

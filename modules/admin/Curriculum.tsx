@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import Shell from "@/shell/Shell";
-import AdminTabs from "./AdminTabs";
+import AdminShell from "@/shell/AdminShell";
+import { useMe } from "@/shell/Shell";
 import { supabase } from "@/lib/supabase";
 import { chapterLabel, loadTree, type Subject } from "@/lib/curriculum";
 
@@ -17,6 +17,7 @@ function AddName({ placeholder, onAdd }: { placeholder: string; onAdd: (name: st
 }
 
 function Curriculum() {
+  const me = useMe();
   const [tree, setTree] = useState<Subject[]>([]);
   const [level, setLevel] = useState("SSC");
   const [group, setGroup] = useState("Science");
@@ -35,13 +36,12 @@ function Curriculum() {
   const tools = (table: string, id: string, name: string) => (
     <span className="flex gap-1">
       <button className="btn" aria-label={`Rename ${name}`} onClick={() => { const n = prompt("New name", name)?.trim(); if (n) run(supabase.from(table).update({ name: n }).eq("id", id)); }}>✎</button>
-      <button className="btn" aria-label={`Delete ${name}`} onClick={() => { if (confirm(`Delete "${name}" and everything inside it?`)) run(supabase.from(table).delete().eq("id", id)); }}>✕</button>
+      {me.role === "admin" && <button className="btn" aria-label={`Delete ${name}`} onClick={() => { if (confirm(`Delete "${name}" and everything inside it?`)) run(supabase.from(table).delete().eq("id", id)); }}>✕</button>}
     </span>
   );
 
   return (
     <>
-      <AdminTabs />
       <h1 className="text-2xl font-bold">Curriculum</h1>
       <p className="muted">Create a subject, then its chapters, then their topics.</p>
       {error && <p className="error" role="alert">{error}</p>}
@@ -92,5 +92,5 @@ function Curriculum() {
 }
 
 export default function Page() {
-  return <Shell admin><Curriculum /></Shell>;
+  return <AdminShell perm="content"><Curriculum /></AdminShell>;
 }

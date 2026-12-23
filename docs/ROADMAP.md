@@ -14,7 +14,7 @@ Milestones run in order M1 → M11. A milestone closes only when its boxes are t
 | M2 | Revision and mistake notebook | 14/16 |
 | M3 | Exams, mock tests and public tests | 36/37 |
 | M4 | Accounts, onboarding, dashboard and profile | 30/50 |
-| M5 | Admin and content operations | 7/35 |
+| M5 | Admin and content operations | 23/35 |
 | M6 | Gamification: XP, levels, achievements, cosmetics | 0/26 |
 | M7 | Quests and boss battles | 0/32 |
 | M8 | Analytics, leaderboards and notifications | 0/55 |
@@ -269,25 +269,25 @@ Blueprint §18.
 
 ### 17. Admin Dashboard
 
-- [ ] Admin Dashboard *(partial)*
-- [ ] User Management
-- [ ] Role Management
-- [ ] Account Suspension
-- [ ] Academic Curriculum Management *(partial)*
+- [x] Admin Dashboard
+- [x] User Management
+- [x] Role Management
+- [x] Account Suspension
+- [x] Academic Curriculum Management
 - [x] Subject Management
 - [x] Chapter Management
 - [x] Topic Management
 - [x] MCQ Management
 - [x] Question Import
 - [x] Question Export
-- [ ] Question Review Workflow *(partial)*
-- [ ] Question Approval System *(partial)*
-- [ ] Duplicate Detection *(partial)*
+- [x] Question Review Workflow
+- [x] Question Approval System
+- [x] Duplicate Detection
 - [x] Question Version History
 - [ ] Question Source Management
-- [ ] Exam Builder
-- [ ] Exam Scheduling
-- [ ] Exam Rules Configuration
+- [x] Exam Builder
+- [x] Exam Scheduling
+- [x] Exam Rules Configuration
 - [ ] Public Tournament Management
 - [ ] Tournament Scheduling
 - [ ] Tournament Results Management
@@ -297,18 +297,19 @@ Blueprint §18.
 - [ ] Achievement Configuration
 - [ ] Mission Configuration
 - [ ] Boss Configuration
-- [ ] User Reports *(partial)*
+- [x] User Reports
 - [ ] Abuse Reports
-- [ ] Platform Announcements
+- [x] Platform Announcements
 - [ ] Notification Management
-- [ ] Analytics Dashboard
-- [ ] Feature Flags
-- [ ] Audit Logs
+- [x] Analytics Dashboard
+- [x] Feature Flags
+- [x] Audit Logs
 
 **Added ideas**
 
-- [ ] ★ Upload a .json file as well as pasting
-- [ ] ★ Flag questions whose answer statistics suggest a wrong key
+- [x] ★ Upload a .json file as well as pasting
+- [x] ★ Flag questions whose answer statistics suggest a wrong key
+- [x] ★ Separate admin environment with a Student view / Admin panel switch
 
 ## M6. Gamification: XP, levels, achievements, cosmetics
 
