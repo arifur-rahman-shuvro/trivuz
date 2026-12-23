@@ -12,12 +12,12 @@ Milestones run in order M1 → M11. A milestone closes only when its boxes are t
 | --- | --- | --- |
 | M1 | Foundation, question bank and practice | 61/77 |
 | M2 | Revision and mistake notebook | 14/16 |
-| M3 | Exams, mock tests and public tests | 36/33 |
-| M4 | Accounts, onboarding, dashboard and profile | 12/46 |
+| M3 | Exams, mock tests and public tests | 36/37 |
+| M4 | Accounts, onboarding, dashboard and profile | 12/50 |
 | M5 | Admin and content operations | 7/35 |
 | M6 | Gamification: XP, levels, achievements, cosmetics | 0/26 |
 | M7 | Quests and boss battles | 0/32 |
-| M8 | Analytics, leaderboards and notifications | 0/54 |
+| M8 | Analytics, leaderboards and notifications | 0/55 |
 | M9 | Competitive arena | 0/25 |
 | M10 | Public tournaments and championships | 0/23 |
 | M11 | Offline, performance and release hardening | 0/16 |
