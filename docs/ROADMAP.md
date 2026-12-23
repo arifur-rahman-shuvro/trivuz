@@ -10,11 +10,11 @@ Milestones run in order M1 → M11. A milestone closes only when its boxes are t
 
 | Milestone | Scope | Done |
 | --- | --- | --- |
-| M1 | Foundation, question bank and practice | 56/77 |
+| M1 | Foundation, question bank and practice | 61/77 |
 | M2 | Revision and mistake notebook | 3/16 |
 | M3 | Exams, mock tests and public tests | 0/33 |
 | M4 | Accounts, onboarding, dashboard and profile | 12/46 |
-| M5 | Admin and content operations | 6/35 |
+| M5 | Admin and content operations | 7/35 |
 | M6 | Gamification: XP, levels, achievements, cosmetics | 0/26 |
 | M7 | Quests and boss battles | 0/32 |
 | M8 | Analytics, leaderboards and notifications | 0/54 |
@@ -46,7 +46,7 @@ Blueprint §0–6.
 - [ ] Optional Subject Support
 - [ ] Study Targets
 - [x] Subject-wise Progress
-- [ ] Chapter Completion Tracking *(partial)*
+- [x] Chapter Completion Tracking
 
 ### 2. Mcq Question Bank
 
@@ -73,7 +73,7 @@ Blueprint §0–6.
 - [x] Question Bookmarking
 - [x] Question Reporting
 - [ ] Duplicate Question Detection *(partial)*
-- [ ] Question Version History *(partial)*
+- [x] Question Version History
 - [ ] Question Review System *(partial)*
 - [ ] Question Approval System *(partial)*
 - [ ] Question Import (CSV/Excel/JSON) *(partial)*
@@ -85,7 +85,7 @@ Blueprint §0–6.
 - [x] Chapter Practice
 - [x] Topic Practice
 - [x] Subject Practice
-- [ ] Full Syllabus Practice *(partial)*
+- [x] Full Syllabus Practice
 - [x] Random Practice
 - [x] Previous Board Question Practice
 - [ ] Model Question Practice
@@ -96,7 +96,7 @@ Blueprint §0–6.
 - [x] Medium Practice
 - [x] Hard Practice
 - [x] Timed Practice
-- [ ] Unlimited Practice *(partial)*
+- [x] Unlimited Practice
 - [x] Custom Practice
 - [x] Daily Practice Challenge
 - [x] Question Shuffle
@@ -109,7 +109,7 @@ Blueprint §0–6.
 - [x] Practice History
 - [x] Practice Results
 - [x] Accuracy Tracking
-- [ ] Speed Tracking *(partial)*
+- [x] Speed Tracking
 - [x] Topic-wise Performance
 - [x] Difficulty-wise Performance
 
@@ -117,7 +117,7 @@ Blueprint §0–6.
 
 - [x] ★ Strike out options you have ruled out
 - [x] ★ Keyboard shortcuts 1–4, Enter and arrows
-- [ ] ★ Share of students who chose each option, after answering (anonymous totals)
+- [x] ★ Share of students who chose each option, after answering (anonymous totals)
 
 ## M2. Revision and mistake notebook
 
@@ -283,7 +283,7 @@ Blueprint §18.
 - [ ] Question Review Workflow *(partial)*
 - [ ] Question Approval System *(partial)*
 - [ ] Duplicate Detection *(partial)*
-- [ ] Question Version History *(partial)*
+- [x] Question Version History
 - [ ] Question Source Management
 - [ ] Exam Builder
 - [ ] Exam Scheduling

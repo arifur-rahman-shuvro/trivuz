@@ -15,6 +15,7 @@ type Q = {
 };
 type Data = { id: string; mode: "tutor" | "timed"; finished: boolean; deadline: string | null; server_now: string; questions: Q[] };
 
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const ROMAN = ["i", "ii", "iii", "iv", "v", "vi"];
 const letters = (q: Q) => (/[\u0980-\u09FF]/.test(q.stem + q.options.join("")) ? ["ক", "খ", "গ", "ঘ", "ঙ", "চ"] : ["A", "B", "C", "D", "E", "F"]);
 
@@ -65,6 +66,17 @@ function Session({ id }: { id: string }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  const current = data?.questions[at];
+  const revealed = current?.key ? current.position : null;
+  const [seen, setSeen] = useState<{ position: number; counts: number[] } | null>(null);
+  useEffect(() => {
+    if (revealed === null) return;
+    let live = true;
+    // Extra information only, so a failure here stays silent.
+    rpc<number[] | null>("option_stats", { p_session: id, p_position: revealed }).then((counts) => { if (live && counts) setSeen({ position: revealed, counts }); }, () => {});
+    return () => { live = false; };
+  }, [id, revealed]);
+
   async function run(fn: () => Promise<unknown>) {
     setBusy(true);
     try { await fn(); await load(); } catch (e) { setError((e as Error).message); }
@@ -75,11 +87,13 @@ function Session({ id }: { id: string }) {
 
   const q = data.questions[at];
   const L = letters(q);
+  const stats = q.key && seen?.position === q.position ? seen.counts : null;
   // order[shown position] = the option's original index; answers are always sent as original indexes.
   const order = shuffle ? optionOrder(`${id}:${q.position}`, q.options) : q.options.map((_, i) => i);
   const chosen = draft ?? q.selected;
   const answeredCount = data.questions.filter((x) => x.selected !== null).length;
   const score = data.finished ? data.questions.filter((x) => x.key && x.selected === x.key.correct).length : 0;
+  const spent = data.questions.reduce((n, x) => n + x.seconds, 0);
   const locked = data.finished || (data.mode === "tutor" && q.selected !== null);
   const answer = (option: number) =>
     run(() => rpc("answer_question", { p_session: id, p_position: q.position, p_selected: option, p_seconds: q.seconds + Math.round((Date.now() - shownAt.current) / 1000) }));
@@ -111,6 +125,8 @@ function Session({ id }: { id: string }) {
         <section className="card">
           <h1 className="text-2xl font-bold">{score} / {data.questions.length} correct</h1>
           <p className="muted">{answeredCount - score} incorrect · {data.questions.length - answeredCount} unanswered</p>
+          {answeredCount > 0 && <p className="muted">Time {mmss(spent)} · about {Math.round(spent / answeredCount)}s per answered question</p>}
+          <Link href="/practice" className="btn btn-primary w-full my-2">Practise more</Link>
           <ul className="mt-2">
             {[...new Set(data.questions.map((x) => x.topic))].map((t) => {
               const list = data.questions.filter((x) => x.topic === t);
@@ -123,7 +139,7 @@ function Session({ id }: { id: string }) {
       <div className="flex items-center justify-between gap-2">
         <Link href="/" className="btn" aria-label="Leave the test; your answers are saved">✕</Link>
         <span className="font-semibold flex-1">Question {at + 1} of {data.questions.length}</span>
-        {left !== null && <span className="font-mono text-lg" role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span>}
+        {left !== null && <span className="font-mono text-lg" role="timer">{mmss(left)}</span>}
       </div>
 
       <article className="card space-y-3">
@@ -149,6 +165,7 @@ function Session({ id }: { id: string }) {
                 </button>
                 {!locked && <button className="btn !px-0 w-11 muted" aria-label={`Cross out option ${L[shown]}`} aria-pressed={struck.has(`${q.position}:${i}`)} onClick={() => strike(i)}>⊘</button>}
                 </div>
+                {stats && <p className="muted pl-9">{Math.round((100 * stats[i]) / stats.reduce((a, b) => a + b, 0))}% of students chose this</p>}
                 {q.key?.option_explanations[i] && <p className="muted pl-9"><Rich text={q.key.option_explanations[i]} /></p>}
               </div>
             );

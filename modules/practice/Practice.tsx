@@ -89,6 +89,14 @@ function Practice() {
           <button className="btn w-full" disabled={busy || !bank} onClick={() => open(() => rpc<string>("start_daily_challenge"))}>Open today’s challenge</button>
         </section>
       </div>
+      {[...new Set(tree?.map((s) => s.level))].map((level) => {
+        const ids = tree!.filter((s) => s.level === level).flatMap(subjectTopics);
+        return (
+          <button key={level} className="btn w-full" disabled={busy || !counts.some((c) => ids.includes(c.topic_id))} onClick={() => create(ids, "all", LEVELS, 50, "timed")}>
+            Full {level} syllabus · 50 questions, timed
+          </button>
+        );
+      })}
       <h2 className="font-semibold text-lg">Build your own test</h2>
       <section className="card space-y-3">
         <div>
