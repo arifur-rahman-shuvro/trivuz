@@ -43,6 +43,13 @@ export default function Login() {
         </label>
         {msg && <p className={msg.ok ? "success" : "error"} role="alert">{msg.text}</p>}
         <button className="btn btn-primary w-full" disabled={busy}>{signup ? "Create account" : "Log in"}</button>
+        {!signup && (
+          <button type="button" className="muted underline w-full min-h-11" onClick={async () => {
+            if (!email) return setMsg({ text: "Type your email first." });
+            const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/reset` });
+            setMsg(error ? { text: error.message } : { ok: true, text: "If that email has an account, a password link is on its way." });
+          }}>Forgot password?</button>
+        )}
         <button type="button" className="btn w-full" onClick={() => { setSignup(!signup); setMsg(null); }}>
           {signup ? "I already have an account" : "Create a new account"}
         </button>

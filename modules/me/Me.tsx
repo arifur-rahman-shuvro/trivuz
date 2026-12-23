@@ -3,7 +3,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Shell, { useMe } from "@/shell/Shell";
-import { supabase } from "@/lib/supabase";
+import { rpc, supabase } from "@/lib/supabase";
+import ProfileFields, { type Draft } from "@/ui/ProfileFields";
+import { studyTime } from "@/lib/profile";
 
 const THEMES = [["light", "Light"], ["dark", "Dark"], ["amoled", "AMOLED"]] as const;
 
@@ -13,6 +15,12 @@ function Me() {
   const [name, setName] = useState(me.display_name);
   const [theme, setTheme] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [study, setStudy] = useState<Draft>({ level: me.level, group_name: me.group_name, subject_ids: me.subject_ids, daily_target: me.daily_target, exam_date: me.exam_date, avatar: me.avatar });
+  const [stats, setStats] = useState<{ total_answered: number; total_correct: number; total_checked: number; total_seconds: number; study_days: number } | null>(null);
+  const [password, setPassword] = useState("");
+  const [word, setWord] = useState("");
+  const [account, setAccount] = useState<{ ok: boolean; text: string } | null>(null);
+  useEffect(() => { rpc<NonNullable<typeof stats>>("my_dashboard").then(setStats, () => {}); }, []);
   const [shuffle, setShuffle] = useState(false);
   useEffect(() => {
     setTheme(document.documentElement.dataset.theme ?? "light");
@@ -30,13 +38,21 @@ function Me() {
       <h1 className="text-2xl font-bold">My profile</h1>
       <form className="card space-y-2" onSubmit={async (e) => {
         e.preventDefault();
-        const { error } = await supabase.from("profiles").update({ display_name: name.trim() }).eq("id", me.id);
-        setMsg(error ? { ok: false, text: error.message } : { ok: true, text: "Name saved." });
+        const { error } = await supabase.from("profiles").update({ display_name: name.trim(), ...study }).eq("id", me.id);
+        setMsg(error ? { ok: false, text: error.message } : { ok: true, text: "Profile saved." });
       }}>
         <label className="block">Display name<input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required /></label>
+        <ProfileFields value={study} onChange={(v) => { setStudy(v); setMsg(null); }} />
         {msg && <p className={msg.ok ? "success" : "error"} role="status">{msg.text}</p>}
-        <button className="btn">Save</button>
+        <button className="btn btn-primary w-full">Save profile</button>
       </form>
+      {stats && (
+        <section className="card">
+          <h2 className="font-semibold">My numbers</h2>
+          <p>{stats.total_answered} answered · {stats.total_checked ? Math.round((100 * stats.total_correct) / stats.total_checked) : 0}% correct</p>
+          <p className="muted">{studyTime(stats.total_seconds)} on questions across {stats.study_days} {stats.study_days === 1 ? "day" : "days"}</p>
+        </section>
+      )}
       <section className="card space-y-2">
         <h2 className="font-semibold">Theme</h2>
         <div className="flex gap-2">
@@ -53,6 +69,46 @@ function Me() {
           <Link className="btn w-full" href="/admin">Question bank</Link>
         </section>
       )}
+      <details className="card">
+        <summary className="cursor-pointer min-h-11 content-center font-semibold">Account</summary>
+        <div className="space-y-3">
+          <form className="space-y-2" onSubmit={async (e) => {
+            e.preventDefault();
+            const { error } = await supabase.auth.updateUser({ password });
+            setAccount(error ? { ok: false, text: error.message } : { ok: true, text: "Password changed." });
+            if (!error) setPassword("");
+          }}>
+            <label className="block">New password<input className="input" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+            <button className="btn">Change password</button>
+          </form>
+          <button className="btn w-full" onClick={async () => {
+            try {
+              const url = URL.createObjectURL(new Blob([JSON.stringify(await rpc("my_export"), null, 2)], { type: "application/json" }));
+              Object.assign(document.createElement("a"), { href: url, download: "trivuz my data.json" }).click();
+              URL.revokeObjectURL(url);
+            } catch (e) {
+              setAccount({ ok: false, text: (e as Error).message });
+            }
+          }}>Download my data</button>
+          {me.role !== "admin" && (
+            <form className="space-y-2 border-t pt-3" style={{ borderColor: "var(--line)" }} onSubmit={async (e) => {
+              e.preventDefault();
+              try {
+                await rpc("delete_my_account", { p_confirm: word });
+                await supabase.auth.signOut({ scope: "local" });
+                router.replace("/login");
+              } catch (err) {
+                setAccount({ ok: false, text: (err as Error).message });
+              }
+            }}>
+              <p className="muted">Deleting your account removes your tests, bookmarks and notes for good.</p>
+              <label className="block">Type DELETE to confirm<input className="input" value={word} onChange={(e) => setWord(e.target.value)} autoComplete="off" /></label>
+              <button className="btn w-full error" disabled={word !== "DELETE"}>Delete my account</button>
+            </form>
+          )}
+          {account && <p className={account.ok ? "success" : "error"} role="status">{account.text}</p>}
+        </div>
+      </details>
       <button className="btn w-full" onClick={async () => { await supabase.auth.signOut(); router.replace("/login"); }}>Log out</button>
     </>
   );

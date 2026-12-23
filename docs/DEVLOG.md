@@ -21,3 +21,7 @@
 - M3: admin-made exams (frozen paper, own order per student, duration, marks, negative marking shown before start, window, attempt limit, delayed answers, secret draft-only papers), Exams screen with attempts and comparison, result by subject/chapter/topic and slowest questions. Exam attempts are kept out of practice statistics.
 - Migration `exams` applied (new tables and columns; several functions replaced in place); checked in a rolled-back transaction.
 - Still open in M3: trend charts, OMR-sheet mode. Exam rules (counts, minutes, negative marking) are set per exam by the admin.
+- M4: onboarding (class, group, subjects, target, exam date, guardian consent tick), dashboard (today, streak, study time, countdown, scheduled exams, results), profile settings, password reset and change, data export, account deletion (not for admins), topic accuracy. Practice, Exams and the daily challenge follow the student's class.
+- Migrations `student_profile_dashboard` and `delete_own_account` applied; checked in rolled-back transactions.
+- Needs a setting in Supabase Auth: Site URL https://trivuz.official-trivuz.workers.dev and redirect URL .../reset, or password links will not return to the app.
+- Known limits: preset pictures only; consent is self-declared, not verified.
