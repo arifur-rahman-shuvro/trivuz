@@ -1,15 +1,15 @@
 /** The navigation reads this list, so a new feature means one new entry. */
-export type Tab = { href: string; label: string; icon: "home" | "qbank" | "revise" | "progress" | "me"; also?: string[] };
+export type Tab = { href: string; label: string; icon: "home" | "revise" | "practice" | "history" | "progress"; also?: string[] };
 
 export const TABS: readonly Tab[] = [
   { href: "/", label: "Home", icon: "home" },
-  { href: "/qbank", label: "QBank", icon: "qbank", also: ["/session"] },
   { href: "/revise", label: "Revise", icon: "revise" },
+  { href: "/practice", label: "Practice", icon: "practice", also: ["/session"] },
+  { href: "/history", label: "History", icon: "history" },
   { href: "/progress", label: "Progress", icon: "progress" },
-  { href: "/me", label: "Me", icon: "me", also: ["/admin"] },
 ];
 
+/** -1 means the page is not under any tab (profile, admin). */
 export function activeTab(path: string): number {
-  const i = TABS.findIndex((t) => [t.href, ...(t.also ?? [])].some((h) => path === h || (h !== "/" && path.startsWith(h + "/"))));
-  return i < 0 ? 0 : i;
+  return TABS.findIndex((t) => [t.href, ...(t.also ?? [])].some((h) => path === h || (h !== "/" && path.startsWith(h + "/"))));
 }

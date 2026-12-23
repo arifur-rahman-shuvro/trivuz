@@ -10,7 +10,7 @@ Milestones run in order M1 → M11. A milestone closes only when its boxes are t
 
 | Milestone | Scope | Done |
 | --- | --- | --- |
-| M1 | Foundation, question bank and practice | 40/77 |
+| M1 | Foundation, question bank and practice | 44/77 |
 | M2 | Revision and mistake notebook | 3/16 |
 | M3 | Exams, mock tests and public tests | 0/33 |
 | M4 | Accounts, onboarding, dashboard and profile | 12/46 |
@@ -68,10 +68,10 @@ Blueprint §0–6.
 - [ ] Image-based Questions
 - [ ] Diagram-based Questions
 - [ ] Table-based Questions
-- [ ] Question Search
+- [ ] Question Search *(partial)*
 - [ ] Advanced Filters *(partial)*
 - [x] Question Bookmarking
-- [ ] Question Reporting
+- [x] Question Reporting
 - [ ] Duplicate Question Detection *(partial)*
 - [ ] Question Version History *(partial)*
 - [ ] Question Review System *(partial)*
@@ -81,7 +81,7 @@ Blueprint §0–6.
 
 ### 3. Practice Arena
 
-- [ ] Quick Practice *(partial)*
+- [x] Quick Practice
 - [x] Chapter Practice
 - [x] Topic Practice
 - [x] Subject Practice
@@ -98,7 +98,7 @@ Blueprint §0–6.
 - [x] Timed Practice
 - [ ] Unlimited Practice *(partial)*
 - [x] Custom Practice
-- [ ] Daily Practice Challenge
+- [x] Daily Practice Challenge
 - [x] Question Shuffle
 - [ ] Option Shuffle
 - [x] Instant Feedback
@@ -111,12 +111,12 @@ Blueprint §0–6.
 - [x] Accuracy Tracking
 - [ ] Speed Tracking *(partial)*
 - [x] Topic-wise Performance
-- [ ] Difficulty-wise Performance
+- [x] Difficulty-wise Performance
 
 **Added ideas**
 
-- [ ] ★ Strike out options you have ruled out
-- [ ] ★ Keyboard shortcuts 1–4, Enter and arrows
+- [x] ★ Strike out options you have ruled out
+- [x] ★ Keyboard shortcuts 1–4, Enter and arrows
 - [ ] ★ Share of students who chose each option, after answering (anonymous totals)
 
 ## M2. Revision and mistake notebook
@@ -297,7 +297,7 @@ Blueprint §18.
 - [ ] Achievement Configuration
 - [ ] Mission Configuration
 - [ ] Boss Configuration
-- [ ] User Reports
+- [ ] User Reports *(partial)*
 - [ ] Abuse Reports
 - [ ] Platform Announcements
 - [ ] Notification Management

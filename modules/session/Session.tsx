@@ -25,6 +25,8 @@ function Session({ id }: { id: string }) {
   const [left, setLeft] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [struck, setStruck] = useState<Set<string>>(new Set());
+  const keys = useRef<(e: KeyboardEvent) => void>(() => {});
   const shownAt = useRef(Date.now());
   const offset = useRef(0);
 
@@ -55,6 +57,12 @@ function Session({ id }: { id: string }) {
     return () => clearInterval(t);
   }, [data?.deadline, data?.finished, load]);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => keys.current(e);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   async function run(fn: () => Promise<unknown>) {
     setBusy(true);
     try { await fn(); await load(); } catch (e) { setError((e as Error).message); }
@@ -71,6 +79,27 @@ function Session({ id }: { id: string }) {
   const locked = data.finished || (data.mode === "tutor" && q.selected !== null);
   const answer = (option: number) =>
     run(() => rpc("answer_question", { p_session: id, p_position: q.position, p_selected: option, p_seconds: q.seconds + Math.round((Date.now() - shownAt.current) / 1000) }));
+
+  const pick = (i: number) => (data.mode === "tutor" ? setDraft(i) : answer(i));
+  const flag = () => run(() => rpc("set_flag", { p_session: id, p_position: q.position, p_flagged: !q.flagged }));
+  const strike = (i: number) => {
+    const key = `${q.position}:${i}`;
+    const next = new Set(struck);
+    if (!next.delete(key)) next.add(key);
+    setStruck(next);
+  };
+  // Keyboard: A–F or 1–6 choose, Enter submits, arrows move, M marks (flags).
+  keys.current = (e) => {
+    const el = e.target as HTMLElement;
+    if (e.ctrlKey || e.metaKey || e.altKey || el.closest("input, textarea, select")) return;
+    const k = e.key.toLowerCase();
+    const option = "abcdef".includes(k) && k.length === 1 ? "abcdef".indexOf(k) : Number(k) - 1;
+    if (k === "arrowleft" && at > 0) setAt(at - 1);
+    else if (k === "arrowright" && at < data.questions.length - 1) setAt(at + 1);
+    else if (k === "enter" && !el.closest("button, a") && data.mode === "tutor" && !locked && draft !== null && !busy) answer(draft);
+    else if (k === "m" && !data.finished && !busy) flag();
+    else if (option >= 0 && option < q.options.length && !locked && !busy) pick(option);
+  };
 
   return (
     <>
@@ -104,14 +133,17 @@ function Session({ id }: { id: string }) {
             const right = q.key?.correct === i;
             const wrong = q.key && q.selected === i && !right;
             return (
-              <div key={i}>
+              <div key={`${q.position}:${i}`}>
+                <div className="flex gap-2">
                 <button role="radio" aria-checked={chosen === i} disabled={busy || locked}
-                  onClick={() => (data.mode === "tutor" ? setDraft(i) : answer(i))}
-                  className={`w-full text-left rounded-xl border p-3 flex gap-3 ${chosen === i && !q.key ? "chip-on" : ""}`}
+                  onClick={() => pick(i)}
+                  className={`flex-1 min-w-0 text-left rounded-xl border p-3 flex gap-3 ${chosen === i && !q.key ? "chip-on" : ""} ${!q.key && struck.has(`${q.position}:${i}`) ? "line-through opacity-50" : ""}`}
                   style={right ? { background: "var(--okbg)", borderColor: "var(--ok)" } : wrong ? { background: "var(--badbg)", borderColor: "var(--bad)" } : { borderColor: chosen === i ? "var(--accent)" : "var(--line)" }}>
                   <b>{L[i]}</b><span className="flex-1"><Rich text={o} /></span>
                   {right && <span>✓ Correct</span>}{wrong && <span>✗ Your answer</span>}
                 </button>
+                {!locked && <button className="btn !px-0 w-11 muted" aria-label={`Cross out option ${L[i]}`} aria-pressed={struck.has(`${q.position}:${i}`)} onClick={() => strike(i)}>⊘</button>}
+                </div>
                 {q.key?.option_explanations[i] && <p className="muted pl-9"><Rich text={q.key.option_explanations[i]} /></p>}
               </div>
             );
@@ -123,7 +155,7 @@ function Session({ id }: { id: string }) {
 
         <div className="flex gap-2">
           {!data.finished && (
-            <button className={`btn flex-1 ${q.flagged ? "chip-on" : ""}`} disabled={busy} onClick={() => run(() => rpc("set_flag", { p_session: id, p_position: q.position, p_flagged: !q.flagged }))}>⚑ {q.flagged ? "Flagged" : "Flag"}</button>
+            <button className={`btn flex-1 ${q.flagged ? "chip-on" : ""}`} disabled={busy} onClick={flag}>⚑ {q.flagged ? "Flagged" : "Flag"}</button>
           )}
           <button className={`btn flex-1 ${q.bookmarked ? "chip-on" : ""}`} disabled={busy} onClick={() => run(async () => {
             const res = q.bookmarked
@@ -132,6 +164,7 @@ function Session({ id }: { id: string }) {
             if (res.error) throw new Error(res.error.message);
           })}>★ {q.bookmarked ? "Saved" : "Bookmark"}</button>
         </div>
+        <Report key={q.question_id} question={q.question_id} />
       </article>
 
       {error && <p className="error" role="alert">{error}</p>}
@@ -157,6 +190,39 @@ function Session({ id }: { id: string }) {
         }}>Finish test</button>
       )}
     </>
+  );
+}
+
+function Report({ question }: { question: string }) {
+  const [reason, setReason] = useState("wrong_answer");
+  const [note, setNote] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  return (
+    <details>
+      <summary className="cursor-pointer muted min-h-11 content-center">Report a problem</summary>
+      <form className="space-y-2" onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        try {
+          await rpc("report_question", { p_question: question, p_reason: reason, p_note: note });
+          setMsg({ ok: true, text: "Report sent. Thank you." });
+        } catch (err) {
+          setMsg({ ok: false, text: (err as Error).message });
+        }
+        setBusy(false);
+      }}>
+        <select className="input" aria-label="Problem" value={reason} onChange={(e) => setReason(e.target.value)}>
+          <option value="wrong_answer">The answer is wrong</option>
+          <option value="typo">Typo or formatting</option>
+          <option value="unclear">The question is unclear</option>
+          <option value="other">Something else</option>
+        </select>
+        <textarea className="input" rows={2} maxLength={500} placeholder="Details (optional)" aria-label="Details" value={note} onChange={(e) => setNote(e.target.value)} />
+        {msg && <p className={msg.ok ? "success" : "error"} role="status">{msg.text}</p>}
+        <button className="btn" disabled={busy}>Send report</button>
+      </form>
+    </details>
   );
 }
 

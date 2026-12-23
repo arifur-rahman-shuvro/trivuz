@@ -23,7 +23,7 @@ function Me() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Me</h1>
+      <h1 className="text-2xl font-bold">My profile</h1>
       <form className="card space-y-2" onSubmit={async (e) => {
         e.preventDefault();
         const { error } = await supabase.from("profiles").update({ display_name: name.trim() }).eq("id", me.id);
@@ -42,9 +42,7 @@ function Me() {
       {me.role === "admin" && (
         <section className="card space-y-2">
           <h2 className="font-semibold">Admin</h2>
-          <Link className="btn w-full" href="/admin">Curriculum</Link>
-          <Link className="btn w-full" href="/admin/import">Add questions</Link>
-          <Link className="btn w-full" href="/admin/questions">Questions</Link>
+          <Link className="btn w-full" href="/admin">Question bank</Link>
         </section>
       )}
       <button className="btn w-full" onClick={async () => { await supabase.auth.signOut(); router.replace("/login"); }}>Log out</button>

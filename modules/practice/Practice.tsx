@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 import Shell from "@/shell/Shell";
 import { rpc } from "@/lib/supabase";
 import { chapterLabel, loadTree, type Subject } from "@/lib/curriculum";
+import { subjectTopics } from "@/lib/useBank";
 
 type Count = { topic_id: string; difficulty: string; total: number; unused: number; incorrect: number; bookmarked: number };
 const FILTERS = [["all", "All"], ["unused", "Unused"], ["incorrect", "Incorrect"], ["bookmarked", "Bookmarked"]] as const;
 const LEVELS = ["easy", "medium", "hard"];
 
-function QBank() {
+function Practice() {
   const router = useRouter();
   const [tree, setTree] = useState<Subject[] | null>(null);
   const [counts, setCounts] = useState<Count[]>([]);
@@ -43,21 +44,39 @@ function QBank() {
     </label>
   );
 
-  async function start() {
+  async function open(fn: () => Promise<string>) {
     setBusy(true);
     setError("");
     try {
-      const id = await rpc<string>("create_session", { p_topics: [...picked], p_filter: filter, p_difficulty: difficulty, p_count: Math.min(100, Math.max(1, count)), p_mode: mode });
-      router.push(`/session?id=${id}`);
+      router.push(`/session?id=${await fn()}`);
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
     }
   }
 
+  const everything = tree?.flatMap(subjectTopics) ?? [];
+  const bank = counts.reduce((n, c) => n + c.total, 0);
+  const create = (topics: string[], f: string, levels: string[], n: number, m: string) =>
+    open(() => rpc<string>("create_session", { p_topics: topics, p_filter: f, p_difficulty: levels, p_count: n, p_mode: m }));
+
   return (
     <>
-      <h1 className="text-2xl font-bold">Create test</h1>
+      <h1 className="text-2xl font-bold">Practice</h1>
+      {error && <p className="error" role="alert">{error}</p>}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <section className="card space-y-2">
+          <h2 className="font-semibold">Quick 10</h2>
+          <p className="muted">10 random questions from every subject.</p>
+          <button className="btn btn-primary w-full" disabled={busy || !bank} onClick={() => create(everything, "all", LEVELS, 10, "tutor")}>Start quick practice</button>
+        </section>
+        <section className="card space-y-2">
+          <h2 className="font-semibold">Daily challenge</h2>
+          <p className="muted">The same 10 questions for everyone today.</p>
+          <button className="btn w-full" disabled={busy || !bank} onClick={() => open(() => rpc<string>("start_daily_challenge"))}>Open today’s challenge</button>
+        </section>
+      </div>
+      <h2 className="font-semibold text-lg">Build your own test</h2>
       <section className="card space-y-3">
         <div>
           <h2 className="font-semibold mb-1">Mode</h2>
@@ -110,13 +129,12 @@ function QBank() {
           <input className="input" type="number" min={1} max={100} value={count} onChange={(e) => setCount(Number(e.target.value))} />
         </label>
         <p className="muted">{available} available in your selection.</p>
-        {error && <p className="error" role="alert">{error}</p>}
-        <button className="btn btn-primary w-full" disabled={busy || !available || !difficulty.length || count < 1} onClick={start}>Start test</button>
+        <button className="btn btn-primary w-full" disabled={busy || !available || !difficulty.length || count < 1} onClick={() => create([...picked], filter, difficulty, Math.min(100, Math.max(1, count)), mode)}>Start test</button>
       </section>
     </>
   );
 }
 
 export default function Page() {
-  return <Shell><QBank /></Shell>;
+  return <Shell><Practice /></Shell>;
 }

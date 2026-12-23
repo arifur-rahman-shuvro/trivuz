@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { rpc } from "@/lib/supabase";
 import Shell from "@/shell/Shell";
 import { chapterLabel } from "@/lib/curriculum";
 import { stat, type Stat } from "@/lib/stats";
@@ -14,6 +16,27 @@ function Meter({ label, s }: { label: string; s: Stat }) {
   );
 }
 
+type Level = { difficulty: string; answered: number; correct: number; avg_seconds: number };
+
+function ByDifficulty() {
+  const [rows, setRows] = useState<Level[]>([]);
+  const [error, setError] = useState("");
+  useEffect(() => { rpc<Level[]>("my_difficulty_stats").then(setRows, (e) => setError(e.message)); }, []);
+  if (error) return <p className="error">{error}</p>;
+  if (!rows.length) return null;
+  return (
+    <section className="card">
+      <h2 className="font-semibold">By difficulty</h2>
+      {["easy", "medium", "hard"].map((d) => rows.find((r) => r.difficulty === d)).filter((r) => r !== undefined).map((r) => (
+        <div key={r.difficulty} className="flex justify-between gap-3 py-1">
+          <span className="capitalize">{r.difficulty}</span>
+          <span className="muted">{Math.round((100 * r.correct) / r.answered)}% correct · {r.answered} answered{r.avg_seconds > 0 && ` · ${r.avg_seconds}s each`}</span>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 function Progress() {
   const { data, error } = useBank();
   if (!data) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>;
@@ -22,7 +45,8 @@ function Progress() {
     <>
       <h1 className="text-2xl font-bold">Progress</h1>
       <section className="card"><Meter label="All subjects" s={all} /><p className="muted">Accuracy uses your latest answer to each question.</p></section>
-      {!all.total && <Link href="/qbank" className="btn w-full">No questions yet</Link>}
+      {!all.total && <Link href="/practice" className="btn w-full">No questions yet</Link>}
+      <ByDifficulty />
       {data.tree.map((su) => (
         <section key={su.id} className="card">
           <div className="font-semibold"><Meter label={`${su.level} · ${su.name}`} s={stat(data.counts, subjectTopics(su))} /></div>

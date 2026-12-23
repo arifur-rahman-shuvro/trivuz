@@ -3,8 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Shell, { useMe } from "@/shell/Shell";
 import { rpc } from "@/lib/supabase";
-
-type Row = { id: string; mode: string; created_at: string; finished: boolean; total: number; answered: number; correct: number | null };
+import SessionList, { type SessionRow as Row } from "@/ui/SessionList";
 
 function Home() {
   const me = useMe();
@@ -29,25 +28,16 @@ function Home() {
         <Link href={`/session?id=${rows.find((r) => !r.finished)!.id}`} className="btn btn-primary w-full">Continue your last test</Link>
       )}
       <div className="grid grid-cols-2 gap-3">
-        <Link href="/qbank" className="btn">New test</Link>
+        <Link href="/practice" className="btn">New test</Link>
         <Link href="/revise" className="btn">Revise mistakes</Link>
       </div>
-      <h2 className="font-semibold">Recent tests</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="font-semibold">Recent tests</h2>
+        {!!rows?.length && <Link href="/history" className="muted underline min-h-11 content-center">See all</Link>}
+      </div>
       {error && <p className="error">{error}</p>}
       {rows && rows.length === 0 && <p className="muted">No tests yet.</p>}
-      <ul className="space-y-2">
-        {rows?.map((r) => (
-          <li key={r.id}>
-            <Link href={`/session?id=${r.id}`} className="card flex justify-between gap-3">
-              <span>
-                <b>{r.mode === "tutor" ? "Tutor" : "Timed"}</b> · {r.total} questions
-                <span className="muted block">{new Date(r.created_at).toLocaleString()}</span>
-              </span>
-              <span className="text-right">{r.finished ? `${r.correct}/${r.total}` : "Resume"}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <SessionList rows={rows?.slice(0, 3) ?? []} />
     </>
   );
 }

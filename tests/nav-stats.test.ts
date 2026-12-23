@@ -5,8 +5,12 @@ import { stat } from "../lib/stats.ts";
 
 test("sub-pages light their parent tab", () => {
   assert.equal(activeTab("/"), 0);
-  assert.equal(activeTab("/session"), 1);
-  assert.equal(activeTab("/admin/import"), 4);
+  assert.equal(activeTab("/session"), 2);
+  assert.equal(activeTab("/history"), 3);
+});
+test("profile and admin pages light no tab", () => {
+  assert.equal(activeTab("/me"), -1);
+  assert.equal(activeTab("/admin/import"), -1);
 });
 test("accuracy counts attempted questions only", () => {
   const counts = [{ topic_id: "a", difficulty: "easy", total: 10, unused: 6, incorrect: 1, bookmarked: 2 }];
