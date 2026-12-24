@@ -1,4 +1,7 @@
+"use client";
+import { useEffect, useState } from "react";
 import katex from "katex";
+import { lowData } from "@/lib/lowData";
 import { blocks } from "@/lib/blocks";
 
 function Inline({ text }: { text: string }) {
@@ -9,13 +12,24 @@ function Inline({ text }: { text: string }) {
   );
 }
 
+function Picture({ src, alt }: { src: string; alt: string }) {
+  // Decided after mounting, so the server and the browser draw the same thing first.
+  const [load, setLoad] = useState<boolean | null>(null);
+  useEffect(() => { setLoad(!lowData()); }, []);
+  if (load) return <img src={src} alt={alt} loading="lazy" decoding="async" className="block max-w-full rounded-lg my-2" />;
+  // A span, not a button: pictures can sit inside an answer button.
+  return load === false
+    ? <span role="button" tabIndex={0} className="btn my-2" onClick={(e) => { e.stopPropagation(); e.preventDefault(); setLoad(true); }} onKeyDown={(e) => e.key === "Enter" && setLoad(true)}>Load picture</span>
+    : null;
+}
+
 /** Text with $math$, images and tables. Text is escaped by React; KaTeX runs with trust off. */
 export default function Rich({ text }: { text: string }) {
   return (
     <span className="whitespace-pre-wrap">
       {blocks(text).map((b, i) =>
         b.type === "text" ? <Inline key={i} text={b.text} />
-          : b.type === "image" ? <img key={i} src={b.src} alt={b.alt} loading="lazy" className="block max-w-full rounded-lg my-2" />
+          : b.type === "image" ? <Picture key={i} src={b.src} alt={b.alt} />
           : (
             <span key={i} className="block overflow-x-auto my-2">
               <table className="rich-table">

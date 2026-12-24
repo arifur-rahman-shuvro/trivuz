@@ -1,4 +1,5 @@
 import "./globals.css";
+import OfflineSync from "@/ui/OfflineSync";
 import type { Metadata, Viewport } from "next";
 
 export const metadata: Metadata = { title: "ত্রিভুজ", description: "SSC and HSC MCQ practice", icons: { icon: "/icon-192.png", apple: "/icon-192.png" }, appleWebApp: { capable: true, title: "ত্রিভুজ" } };
@@ -12,7 +13,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /><script dangerouslySetInnerHTML={{ __html: pwaScript }} /></head>
-      <body>{children}</body>
+      <body><OfflineSync />{children}</body>
     </html>
   );
 }

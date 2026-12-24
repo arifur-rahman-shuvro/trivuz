@@ -64,9 +64,10 @@ function Home() {
 
       {open && <Link href={`/session?id=${open.id}`} className="btn btn-primary w-full">Continue your last test</Link>}
       {due > 0 && <Link href="/revise" className="card block chip-on"><b>{due} {due === 1 ? "question" : "questions"} due for revision today →</b></Link>}
-      <div className="grid grid-cols-2 gap-3">
-        <Link href="/practice" className="btn">New test</Link>
-        <Link href="/exams" className="btn">Exams</Link>
+      <div className="grid grid-cols-3 gap-3">
+        <Link href="/practice" className="btn !px-1">New test</Link>
+        <Link href="/exams" className="btn !px-1">Exams</Link>
+        <Link href="/offline" className="btn !px-1">Offline</Link>
       </div>
 
       <div className="grid grid-cols-3 gap-3">

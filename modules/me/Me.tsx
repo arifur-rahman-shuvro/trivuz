@@ -10,6 +10,7 @@ import { can } from "@/lib/roles";
 import { rememberSpace } from "@/shell/SpaceSwitcher";
 import { signOut } from "@/lib/push";
 import InstallCard from "@/ui/InstallCard";
+import { lowData } from "@/lib/lowData";
 
 const THEMES = [["light", "Light"], ["dark", "Dark"], ["amoled", "AMOLED"]] as const;
 
@@ -26,6 +27,8 @@ function Me() {
   const [account, setAccount] = useState<{ ok: boolean; text: string } | null>(null);
   useEffect(() => { rpc<NonNullable<typeof stats>>("my_dashboard").then(setStats, () => {}); }, []);
   const [shuffle, setShuffle] = useState(false);
+  const [saveData, setSaveData] = useState(false);
+  useEffect(() => { setSaveData(lowData()); }, []);
   useEffect(() => {
     setTheme(document.documentElement.dataset.theme ?? "light");
     try { setShuffle(localStorage.getItem("shuffle") === "1"); } catch {}
@@ -69,6 +72,11 @@ function Me() {
         <input type="checkbox" checked={shuffle} onChange={(e) => { setShuffle(e.target.checked); try { localStorage.setItem("shuffle", e.target.checked ? "1" : "0"); } catch {} }} />
         <span>Shuffle answer options<span className="muted block">Saved on this device.</span></span>
       </label>
+      <label className="card flex items-center gap-3 cursor-pointer">
+        <input type="checkbox" checked={saveData} onChange={(e) => { setSaveData(e.target.checked); try { localStorage.setItem("lowData", e.target.checked ? "1" : "0"); } catch {} }} />
+        <span>Low data mode<span className="muted block">Pictures load only when you tap them. Saved on this device.</span></span>
+      </label>
+      <Link href="/offline" className="btn w-full">Offline practice</Link>
       {can(me.role, "staff") && (
         <button className="btn w-full" onClick={() => { rememberSpace("admin"); router.push("/admin"); }}>⇄ Switch to Admin panel</button>
       )}
