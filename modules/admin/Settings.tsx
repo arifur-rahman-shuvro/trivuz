@@ -7,6 +7,7 @@ const LABELS: Record<string, [string, string]> = {
   exams: ["Exams and mock tests", "Off: no new exam attempts can start."],
   daily_challenge: ["Daily challenge", "Off: the daily challenge cannot be opened."],
   arena: ["Arena matches", "Off: no new matches can start."],
+  tournaments: ["Tournament registration", "Off: nobody can register. Running tournaments continue."],
 };
 
 function Settings() {

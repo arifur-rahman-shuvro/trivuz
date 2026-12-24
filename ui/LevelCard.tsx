@@ -41,6 +41,7 @@ export default function LevelCard() {
         <Link href="/quests" className="btn !px-1 text-center whitespace-nowrap">🎯 Quests {daily.length > 0 && `${daily.filter((m) => m.done).length}/${daily.length}`}</Link>
         <Link href="/quests?tab=bosses" className="btn !px-1 text-center">🐉 Boss</Link>
         <Link href="/ranks" className="btn !px-1 text-center">🏆 Ranks</Link>
+        <Link href="/tournaments" className="btn col-span-2">🥇 Tournaments</Link>
       </div>
       <Celebrate data={p} missions={q?.new} />
     </>

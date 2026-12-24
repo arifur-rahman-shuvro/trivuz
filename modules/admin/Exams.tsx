@@ -20,7 +20,7 @@ function AdminExams() {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from("exams").select("*").order("created_at", { ascending: false }).limit(100);
+    const { data, error } = await supabase.from("exams").select("*").is("tournament_id", null).order("created_at", { ascending: false }).limit(100);
     if (error) setMsg({ ok: false, text: error.message });
     else setExams(data as Exam[]);
   }, []);

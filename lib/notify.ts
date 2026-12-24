@@ -3,7 +3,7 @@ export type Inbox = { unread: number; items: { id: number; kind: string; title: 
 
 export const KINDS: Record<string, string> = {
   study: "Daily study reminder", streak: "Streak reminder", revision: "Revision reminder", mission: "Mission reminder", badge: "New badges", level: "Level up",
-  exam: "Exam reminder", test: "New tests", result: "Exam results", announce: "Announcements",
+  exam: "Exam reminder", test: "New tests", result: "Exam results", announce: "Announcements", tournament: "Tournament news", schedule: "Tournament round reminder",
 };
 
 /** Quiet hours may run past midnight. */

@@ -17,7 +17,7 @@ function Exams() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    supabase.from("exams").select("*").eq("status", "published").order("created_at", { ascending: false }).limit(100)
+    supabase.from("exams").select("*").eq("status", "published").is("tournament_id", null).order("created_at", { ascending: false }).limit(100)
       .then(({ data, error }) => (error ? setError(error.message) : setExams(data as Exam[])));
     rpc<Attempt[]>("my_exam_attempts").then(setAttempts, (e) => setError(e.message));
   }, []);
