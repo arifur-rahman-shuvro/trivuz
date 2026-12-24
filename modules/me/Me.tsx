@@ -9,6 +9,7 @@ import { studyTime } from "@/lib/profile";
 import { can } from "@/lib/roles";
 import { rememberSpace } from "@/shell/SpaceSwitcher";
 import { signOut } from "@/lib/push";
+import InstallCard from "@/ui/InstallCard";
 
 const THEMES = [["light", "Light"], ["dark", "Dark"], ["amoled", "AMOLED"]] as const;
 
@@ -39,6 +40,7 @@ function Me() {
   return (
     <>
       <h1 className="text-2xl font-bold">My profile</h1>
+      <InstallCard always />
       <form className="card space-y-2" onSubmit={async (e) => {
         e.preventDefault();
         const { error } = await supabase.from("profiles").update({ display_name: name.trim(), ...study }).eq("id", me.id);
