@@ -36,3 +36,7 @@
 - M7: daily, weekly, monthly and season missions (subject, chapter and topic missions pick the weakest area); eight boss battles with three tiers, boss HP, lives, timer, stages, medals and history; admin settings for both.
 - Migration `quests_and_bosses` applied (new tables, column and functions; the XP ledger's allowed kinds widened); checked in a rolled-back transaction: lives are enforced on the server, a boss pays once a week, students cannot write results.
 - Missions and finished battles are settled when the student next opens Home, Quests or a result.
+- M8: Progress has an Analysis tab (accuracy, speed, activity heatmap, weekly and monthly, weak and strong topics, radar, knowledge map, revision backlog, attempt comparison, board frequency); leaderboard (XP, accuracy, badges; by period, class, subject, chapter); notification bell and inbox with per-kind switches, reminder hour and quiet hours.
+- Leaderboard is off for every student until they turn it on; only display name, picture, class and score are shown; staff are never listed.
+- Migrations `analytics_leaderboards_notifications` and `notifications_fix_ambiguous_date` applied; checked in a rolled-back transaction.
+- Still open in M8: push notifications (needs keys and a scheduled sender), so quiet hours only silence the bell; tournament notices (M10); competitive rating and its board (M9).

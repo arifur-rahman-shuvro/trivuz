@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Analysis from "./Analysis";
 import { rpc } from "@/lib/supabase";
 import Shell from "@/shell/Shell";
 import { chapterLabel } from "@/lib/curriculum";
@@ -39,12 +40,17 @@ function ByDifficulty() {
 
 function Progress() {
   const { data, error } = useBank();
+  const [tab, setTab] = useState<"overview" | "analysis">("overview");
   if (!data) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>;
   const all = stat(data.counts, data.tree.flatMap(subjectTopics));
   const chapters = data.tree.flatMap((s) => s.chapters).map((c) => stat(data.counts, c.topics.map((t) => t.id))).filter((s) => s.total > 0);
   return (
     <>
       <h1 className="text-2xl font-bold">Progress</h1>
+      <div className="flex gap-2" role="tablist">
+        {(["overview", "analysis"] as const).map((t) => <button key={t} role="tab" aria-selected={tab === t} className={`btn flex-1 capitalize ${tab === t ? "chip-on" : ""}`} onClick={() => setTab(t)}>{t}</button>)}
+      </div>
+      {tab === "analysis" ? <Analysis tree={data.tree} counts={data.counts} /> : <>
       <section className="card"><Meter label="All subjects" s={all} /><p className="muted">Accuracy uses your latest answer to each question.</p><p className="muted">✓ Chapters completed: {chapters.filter((s) => s.attempted === s.total).length} of {chapters.length}</p></section>
       {!all.total && <Link href="/practice" className="btn w-full">No questions yet</Link>}
       <ByDifficulty />
@@ -62,6 +68,7 @@ function Progress() {
           </details>
         </section>
       ))}
+      </>}
     </>
   );
 }

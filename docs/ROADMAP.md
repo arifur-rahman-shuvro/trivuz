@@ -17,7 +17,7 @@ Milestones run in order M1 → M11. A milestone closes only when its boxes are t
 | M5 | Admin and content operations | 28/35 |
 | M6 | Gamification: XP, levels, achievements, cosmetics | 26/26 |
 | M7 | Quests and boss battles | 32/32 |
-| M8 | Analytics, leaderboards and notifications | 0/55 |
+| M8 | Analytics, leaderboards and notifications | 49/55 |
 | M9 | Competitive arena | 0/25 |
 | M10 | Public tournaments and championships | 0/23 |
 | M11 | Offline, performance and release hardening | 0/16 |
@@ -392,71 +392,71 @@ Blueprint §13, §16, §24.
 
 ### 14. Analytics & Performance Tracking
 
-- [ ] Overall Performance Analytics
-- [ ] Subject-wise Analytics
-- [ ] Chapter-wise Analytics
-- [ ] Topic-wise Analytics
-- [ ] Difficulty-wise Analytics
-- [ ] Accuracy Analysis
-- [ ] Speed Analysis
-- [ ] Time-per-question Analysis
-- [ ] Practice Performance
-- [ ] Exam Performance
-- [ ] Revision Performance
+- [x] Overall Performance Analytics
+- [x] Subject-wise Analytics
+- [x] Chapter-wise Analytics
+- [x] Topic-wise Analytics
+- [x] Difficulty-wise Analytics
+- [x] Accuracy Analysis
+- [x] Speed Analysis
+- [x] Time-per-question Analysis
+- [x] Practice Performance
+- [x] Exam Performance
+- [x] Revision Performance
 - [ ] Competitive Performance
-- [ ] Weak Topic Analysis
-- [ ] Strong Topic Analysis
-- [ ] Daily Activity Heatmap
-- [ ] Weekly Progress
-- [ ] Monthly Progress
-- [ ] Performance Trends
-- [ ] Subject Performance Radar
-- [ ] Knowledge Mastery Map
-- [ ] Attempt Comparison
-- [ ] Improvement Tracking
-- [ ] Revision Backlog Analysis
+- [x] Weak Topic Analysis
+- [x] Strong Topic Analysis
+- [x] Daily Activity Heatmap
+- [x] Weekly Progress
+- [x] Monthly Progress
+- [x] Performance Trends
+- [x] Subject Performance Radar
+- [x] Knowledge Mastery Map
+- [x] Attempt Comparison
+- [x] Improvement Tracking
+- [x] Revision Backlog Analysis
 
 ### 10. Leaderboard System
 
-- [ ] Global Leaderboard
-- [ ] SSC Leaderboard
-- [ ] HSC Leaderboard
-- [ ] Subject Leaderboard
-- [ ] Chapter Leaderboard
-- [ ] Daily Leaderboard
-- [ ] Weekly Leaderboard
-- [ ] Monthly Leaderboard
-- [ ] Seasonal Leaderboard
-- [ ] XP Leaderboard
-- [ ] Accuracy Leaderboard
+- [x] Global Leaderboard
+- [x] SSC Leaderboard
+- [x] HSC Leaderboard
+- [x] Subject Leaderboard
+- [x] Chapter Leaderboard
+- [x] Daily Leaderboard
+- [x] Weekly Leaderboard
+- [x] Monthly Leaderboard
+- [x] Seasonal Leaderboard
+- [x] XP Leaderboard
+- [x] Accuracy Leaderboard
 - [ ] Competitive Rating Leaderboard
-- [ ] Achievement Leaderboard
-- [ ] Ranking Eligibility Rules
-- [ ] Ranking Tie-breaker Rules
+- [x] Achievement Leaderboard
+- [x] Ranking Eligibility Rules
+- [x] Ranking Tie-breaker Rules
 
 ### 15. Notification & Reminder System
 
-- [ ] Daily Study Reminder
-- [ ] Revision Reminder
-- [ ] Streak Reminder
-- [ ] Mission Reminder
-- [ ] Achievement Notification
-- [ ] Level-up Notification
-- [ ] Exam Reminder
-- [ ] Public Test Announcement
+- [x] Daily Study Reminder
+- [x] Revision Reminder
+- [x] Streak Reminder
+- [x] Mission Reminder
+- [x] Achievement Notification
+- [x] Level-up Notification
+- [x] Exam Reminder
+- [x] Public Test Announcement
 - [ ] Tournament Announcement
 - [ ] Tournament Schedule Reminder
-- [ ] Exam Result Notification
-- [ ] System Announcements
-- [ ] Notification Preferences
-- [ ] Quiet Hours
+- [x] Exam Result Notification
+- [x] System Announcements
+- [x] Notification Preferences
+- [ ] Quiet Hours *(partial)*
 - [ ] Push Notifications
-- [ ] In-app Notifications
-- [ ] Ranking criteria explained to students; no definitive rank from tiny samples
+- [x] In-app Notifications
+- [x] Ranking criteria explained to students; no definitive rank from tiny samples
 
 **Added ideas**
 
-- [ ] ★ Board-frequency map: which topics appear most often across board years
+- [x] ★ Board-frequency map: which topics appear most often across board years
 
 ## M9. Competitive arena
 

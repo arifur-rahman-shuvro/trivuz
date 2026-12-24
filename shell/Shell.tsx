@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import BottomNav from "./BottomNav";
+import Bell from "./Bell";
 import SpaceSwitcher from "./SpaceSwitcher";
 import Avatar from "@/ui/Avatar";
 import Suspended from "./Suspended";
@@ -19,6 +20,14 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const path = usePathname();
   const { me, error } = useProfile();
+  const [wide, setWide] = useState<boolean | null>(null);
+  useEffect(() => {
+    const q = window.matchMedia("(min-width: 1024px)");
+    const set = () => setWide(q.matches);
+    set();
+    q.addEventListener("change", set);
+    return () => q.removeEventListener("change", set);
+  }, []);
   const staff = !!me && can(me.role, "staff");
 
   // Staff who were last in the admin panel reopen there.
@@ -50,13 +59,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <div className={`fixed inset-x-0 bottom-0 z-20 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:p-0 ${focus ? "max-lg:hidden" : ""}`}>
             <BottomNav />
           </div>
-          <div className="hidden lg:block mt-auto">{account(true)}</div>
+          <div className="hidden lg:block mt-auto">{wide && <Bell prefs={me.notify} wide />}{account(true)}</div>
         </aside>
         <div className={`min-w-0 ${focus ? "pb-6" : "pb-28 lg:pb-8"}`}>
           {!focus && (
             <header className="lg:hidden px-4 pt-3 flex items-center justify-between">
               <Link href="/" className="text-2xl font-bold" style={{ color: "var(--accent)" }}>ত্রিভুজ</Link>
-              {account(false)}
+              <div className="flex items-center gap-2">{wide === false && <Bell prefs={me.notify} />}{account(false)}</div>
             </header>
           )}
           <main className="p-4 space-y-4">{children}</main>
