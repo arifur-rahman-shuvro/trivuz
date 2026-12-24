@@ -7,7 +7,7 @@ export type Progression = {
 };
 
 export const TIERS = ["Bronze", "Silver", "Gold", "Platinum", "Diamond"];
-export const KINDS: Record<string, string> = { first: "Correct answer", review: "Spaced review", exam: "Exam answer", test: "Test finished", target: "Daily target", streak: "Streak milestone", badge: "Badge reward", quest: "Mission complete", boss: "Boss defeated" };
+export const KINDS: Record<string, string> = { first: "Correct answer", review: "Spaced review", exam: "Exam answer", test: "Test finished", target: "Daily target", streak: "Streak milestone", badge: "Badge reward", quest: "Mission complete", boss: "Boss defeated", match: "Arena match" };
 /** Every 50 levels is one prestige star. */
 export const prestige = (level: number) => Math.floor((level - 1) / 50);
 

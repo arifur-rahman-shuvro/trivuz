@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
-import { supabase } from "@/lib/supabase";
+import { signOut } from "@/lib/push";
 import { ROLE_LABELS } from "@/lib/roles";
 import type { Profile } from "@/lib/profile";
 
@@ -48,7 +48,7 @@ export default function SpaceSwitcher({ me, space, wide }: { me: Profile; space:
           {choice("student", me.display_name, "Student view", initial(me))}
           {choice("admin", "ত্রিভুজ Admin", ROLE_LABELS[me.role], "▲")}
           <Link href="/me" className="btn w-full" onClick={() => rememberSpace("student")}>My profile</Link>
-          <button className="btn w-full" onClick={async () => { await supabase.auth.signOut(); router.replace("/login"); }}>Log out</button>
+          <button className="btn w-full" onClick={async () => { await signOut(); router.replace("/login"); }}>Log out</button>
           <button className="btn w-full" onClick={() => dialog.current?.close()}>Close</button>
         </div>
       </dialog>

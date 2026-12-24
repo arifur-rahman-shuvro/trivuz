@@ -86,7 +86,7 @@ export default function Analysis({ tree, counts }: { tree: Subject[]; counts: Co
   const dueNow = open.filter((r) => r.due === r.today).length;
   const soon = open.filter((r) => r.due > r.today && r.due <= addDays(r.today, 7)).length;
   const radar = bySubject.filter((s) => s.accuracy !== null).slice(0, 8).map((s) => ({ name: s.name, value: s.accuracy! }));
-  const SOURCES = { practice: "Practice", revision: "Revision", exam: "Exams", battle: "Boss battles" };
+  const SOURCES = { practice: "Practice", revision: "Revision", exam: "Exams", battle: "Boss battles", arena: "Arena matches" };
 
   // Topics that appear most in board questions.
   const boards = new Map<string, { total: number; years: Set<number> }>();

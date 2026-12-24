@@ -1,4 +1,4 @@
-export type Source = "practice" | "revision" | "exam" | "battle";
+export type Source = "practice" | "revision" | "exam" | "battle" | "arena";
 export type Row = { day: string; topic_id: string; difficulty: string; source: Source; n: number; correct: number; checked: number; seconds: number };
 export type Attempt = { id: string; at: string; name: string; total: number; correct: number; seconds: number };
 export type Analytics = { today: string; rows: Row[]; attempts: Attempt[] };

@@ -8,6 +8,7 @@ import ProfileFields, { type Draft } from "@/ui/ProfileFields";
 import { studyTime } from "@/lib/profile";
 import { can } from "@/lib/roles";
 import { rememberSpace } from "@/shell/SpaceSwitcher";
+import { signOut } from "@/lib/push";
 
 const THEMES = [["light", "Light"], ["dark", "Dark"], ["amoled", "AMOLED"]] as const;
 
@@ -95,7 +96,7 @@ function Me() {
               e.preventDefault();
               try {
                 await rpc("delete_my_account", { p_confirm: word });
-                await supabase.auth.signOut({ scope: "local" });
+                await signOut({ scope: "local" });
                 router.replace("/login");
               } catch (err) {
                 setAccount({ ok: false, text: (err as Error).message });
@@ -109,7 +110,7 @@ function Me() {
           {account && <p className={account.ok ? "success" : "error"} role="status">{account.text}</p>}
         </div>
       </details>
-      <button className="btn w-full" onClick={async () => { await supabase.auth.signOut(); router.replace("/login"); }}>Log out</button>
+      <button className="btn w-full" onClick={async () => { await signOut(); router.replace("/login"); }}>Log out</button>
     </>
   );
 }

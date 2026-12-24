@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Shell, { useMe } from "@/shell/Shell";
 import { rpc, supabase } from "@/lib/supabase";
 import { KINDS, type Inbox as Data, type Notify } from "@/lib/notify";
+import { disablePush, enablePush, pushEnabled, pushSupported } from "@/lib/push";
 
 function Inbox() {
   const me = useMe();
@@ -33,6 +34,7 @@ function Inbox() {
     <>
       <h1 className="text-2xl font-bold">Notifications</h1>
       {error && <p className="error" role="alert">{error}</p>}
+      <PushToggle />
       {!data && !error && <p className="muted">Loading…</p>}
       {data && !data.items.length && <p className="card">Nothing new.</p>}
       {data?.items.map((n) => (
@@ -52,9 +54,37 @@ function Inbox() {
           {hours("Quiet from", prefs.quiet_from, "quiet_from", "Off")}
           {hours("Quiet until", prefs.quiet_to, "quiet_to", "Off")}
         </div>
-        <p className="muted text-xs mt-2">Times are Bangladesh time. In quiet hours the bell stays silent.</p>
+        <p className="muted text-xs mt-2">Times are Bangladesh time. In quiet hours the bell stays silent and no push is sent.</p>
       </details>
     </>
+  );
+}
+
+function PushToggle() {
+  const [supported, setSupported] = useState<boolean | null>(null);
+  const [on, setOn] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    setSupported(pushSupported());
+    pushEnabled().then(setOn, () => {});
+  }, []);
+  if (supported === null) return null;
+  if (!supported) return <p className="card muted">This browser cannot receive push notifications. On iPhone, add the site to your Home Screen first, then open it from there.</p>;
+  return (
+    <div className="card">
+      <label className="flex items-center gap-3 min-h-11 cursor-pointer">
+        <input type="checkbox" checked={on} disabled={busy} onChange={async (e) => {
+          const want = e.target.checked;
+          setBusy(true);
+          setError("");
+          try { await (want ? enablePush() : disablePush()); setOn(want); } catch (err) { setError((err as Error).message); }
+          setBusy(false);
+        }} />
+        <span>Push on this device<span className="muted block">Reminders arrive even when the app is closed. Checked every 30 minutes.</span></span>
+      </label>
+      {error && <p className="error" role="alert">{error}</p>}
+    </div>
   );
 }
 
