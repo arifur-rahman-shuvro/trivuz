@@ -55,6 +55,7 @@ function Me() {
           <p className="muted">{studyTime(stats.total_seconds)} on questions across {stats.study_days} {stats.study_days === 1 ? "day" : "days"}</p>
         </section>
       )}
+      <Link href="/rewards" className="btn w-full">🏆 Level, badges and style</Link>
       <section className="card space-y-2">
         <h2 className="font-semibold">Theme</h2>
         <div className="flex gap-2">
@@ -82,7 +83,7 @@ function Me() {
           </form>
           <button className="btn w-full" onClick={async () => {
             try {
-              const url = URL.createObjectURL(new Blob([JSON.stringify(await rpc("my_export"), null, 2)], { type: "application/json" }));
+              const url = URL.createObjectURL(new Blob([JSON.stringify({ ...(await rpc<object>("my_export")), progression: await rpc("my_progression") }, null, 2)], { type: "application/json" }));
               Object.assign(document.createElement("a"), { href: url, download: "trivuz my data.json" }).click();
               URL.revokeObjectURL(url);
             } catch (e) {

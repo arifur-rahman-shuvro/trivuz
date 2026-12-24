@@ -3,7 +3,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect } from "react";
 import BottomNav from "./BottomNav";
-import SpaceSwitcher, { initial } from "./SpaceSwitcher";
+import SpaceSwitcher from "./SpaceSwitcher";
+import Avatar from "@/ui/Avatar";
 import Suspended from "./Suspended";
 import { useProfile } from "./useProfile";
 import { can } from "@/lib/roles";
@@ -37,7 +38,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const focus = path === "/session" || path === "/onboarding";
   const account = (wide: boolean) => staff ? <SpaceSwitcher me={me} space="student" wide={wide} /> : (
     <Link href="/me" aria-label="My profile" className={wide ? "flex items-center gap-3 px-3 py-2" : ""} aria-current={path === "/me" ? "page" : undefined}>
-      <span className="avatar" aria-hidden="true">{initial(me)}</span>{wide && <span className="truncate">{me.display_name}</span>}
+      <Avatar me={me} />{wide && <span className="truncate">{me.display_name}</span>}
     </Link>
   );
 

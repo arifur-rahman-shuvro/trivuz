@@ -14,8 +14,8 @@ Milestones run in order M1 → M11. A milestone closes only when its boxes are t
 | M2 | Revision and mistake notebook | 14/16 |
 | M3 | Exams, mock tests and public tests | 36/37 |
 | M4 | Accounts, onboarding, dashboard and profile | 30/50 |
-| M5 | Admin and content operations | 23/35 |
-| M6 | Gamification: XP, levels, achievements, cosmetics | 0/26 |
+| M5 | Admin and content operations | 26/35 |
+| M6 | Gamification: XP, levels, achievements, cosmetics | 26/26 |
 | M7 | Quests and boss battles | 0/32 |
 | M8 | Analytics, leaderboards and notifications | 0/55 |
 | M9 | Competitive arena | 0/25 |
@@ -292,9 +292,9 @@ Blueprint §18.
 - [ ] Tournament Scheduling
 - [ ] Tournament Results Management
 - [ ] Leaderboard Management
-- [ ] XP Configuration
-- [ ] Level Configuration
-- [ ] Achievement Configuration
+- [x] XP Configuration
+- [x] Level Configuration
+- [x] Achievement Configuration
 - [ ] Mission Configuration
 - [ ] Boss Configuration
 - [x] User Reports
@@ -317,32 +317,32 @@ Blueprint §9.
 
 ### 6. Gamification System
 
-- [ ] XP (Experience Points)
-- [ ] Student Levels
-- [ ] Level Progression
-- [ ] Global XP
-- [ ] Subject-wise XP
-- [ ] Chapter Mastery
-- [ ] Topic Mastery
-- [ ] Skill Tree
-- [ ] Achievements
-- [ ] 100+ Achievement Types
-- [ ] Titles
-- [ ] Badges
-- [ ] Trophies
-- [ ] Avatar Customization
-- [ ] Avatar Accessories
-- [ ] Profile Frames
-- [ ] Prestige System
-- [ ] Daily Streaks
-- [ ] Weekly Streaks
-- [ ] Milestone Rewards
-- [ ] Level-up Animations
-- [ ] Achievement Unlock Animations
-- [ ] XP Multipliers (Earned Through Gameplay)
-- [ ] Quality-adjusted XP
-- [ ] Anti-XP Farming
-- [ ] Non-pay-to-win Progression
+- [x] XP (Experience Points)
+- [x] Student Levels
+- [x] Level Progression
+- [x] Global XP
+- [x] Subject-wise XP
+- [x] Chapter Mastery
+- [x] Topic Mastery
+- [x] Skill Tree
+- [x] Achievements
+- [x] 100+ Achievement Types
+- [x] Titles
+- [x] Badges
+- [x] Trophies
+- [x] Avatar Customization
+- [x] Avatar Accessories
+- [x] Profile Frames
+- [x] Prestige System
+- [x] Daily Streaks
+- [x] Weekly Streaks
+- [x] Milestone Rewards
+- [x] Level-up Animations
+- [x] Achievement Unlock Animations
+- [x] XP Multipliers (Earned Through Gameplay)
+- [x] Quality-adjusted XP
+- [x] Anti-XP Farming
+- [x] Non-pay-to-win Progression
 
 ## M7. Quests and boss battles
 

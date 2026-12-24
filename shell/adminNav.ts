@@ -12,6 +12,7 @@ export const ADMIN_LINKS: readonly AdminLink[] = [
   { href: "/admin/exams", label: "Exams", group: "Assessment", perm: "exams" },
   { href: "/admin/users", label: "Users and roles", group: "People", perm: "users" },
   { href: "/admin/announcements", label: "Announcements", group: "Platform", perm: "admin" },
+  { href: "/admin/gamification", label: "XP and badges", group: "Platform", perm: "admin" },
   { href: "/admin/audit", label: "Audit log", group: "Platform", perm: "admin" },
   { href: "/admin/settings", label: "Settings", group: "Platform", perm: "admin" },
 ];
