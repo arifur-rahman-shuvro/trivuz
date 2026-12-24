@@ -51,3 +51,9 @@
 - Each round is one frozen paper with a time window, run by the existing exam engine, so questions, timer and marks are server-side and a dropped connection resumes. Players in a pair are compared on the same paper; they do not need to be online together.
 - `tick_tournaments()` (pg_cron, every minute, and on page load) starts, settles and pairs rounds. Fewer than 2 players at start cancels. Staff cannot register.
 - Migration `tournaments` applied; all four formats run end to end in a rolled-back transaction. No real tournament has been played yet.
+- M11: offline practice at `/offline` (download up to 150 questions: due revision, bookmarks, your subjects; 5 downloads a day), answers kept in IndexedDB and synced with an id each (safe to resend; added to history, never overwriting). Offline banner, retry screens, error screen, low data mode, picture shrinking on upload.
+- Downloaded questions carry their answers, so offline answers earn no XP, badges or ranking. Tournament papers that are open are never included. Signing out syncs, then removes downloaded questions.
+- `public/sw.js` keeps the offline page, its scripts and maths fonts, and refreshes them when the app is opened online.
+- Background sync runs only while the app is open (the service worker has no login), so that item stays partial.
+- Slow-phone check (1.6 Mbit/s, 300 ms, 4× slower CPU): login about 2.7 s and 217 KB, offline page about 3.2 s and 295 KB on first visit.
+- Migrations `offline_practice`, `offline_earns_no_streak_xp`, `offline_earns_no_mastery_badge` applied and checked in rolled-back transactions.

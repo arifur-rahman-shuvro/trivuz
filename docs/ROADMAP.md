@@ -20,7 +20,7 @@ Milestones run in order M1 → M11. A milestone closes only when its boxes are t
 | M8 | Analytics, leaderboards and notifications | 55/55 |
 | M9 | Competitive arena | 25/25 |
 | M10 | Public tournaments and championships | 23/23 |
-| M11 | Offline, performance and release hardening | 0/16 |
+| M11 | Offline, performance and release hardening | 15/16 |
 | Always | Checked in every milestone | 21/116 |
 
 ## M1. Foundation, question bank and practice
@@ -526,22 +526,22 @@ Blueprint §17.
 
 ### 16. Offline & Performance System
 
-- [ ] Offline Question Caching
-- [ ] Offline Practice
-- [ ] Offline Bookmark Access
-- [ ] Offline Revision
-- [ ] Local Attempt Storage
-- [ ] Background Sync
-- [ ] Automatic Sync Retry
-- [ ] Conflict Resolution
-- [ ] Low Data Mode
-- [ ] Optimized Image Loading
-- [ ] Lazy Loading
-- [ ] Fast Page Loading
-- [ ] Crash Recovery
-- [ ] Network Failure Recovery
-- [ ] Mobile Performance Optimization
-- [ ] Low-end Device Optimization
+- [x] Offline Question Caching
+- [x] Offline Practice
+- [x] Offline Bookmark Access
+- [x] Offline Revision
+- [x] Local Attempt Storage
+- [ ] Background Sync *(partial)*
+- [x] Automatic Sync Retry
+- [x] Conflict Resolution
+- [x] Low Data Mode
+- [x] Optimized Image Loading
+- [x] Lazy Loading
+- [x] Fast Page Loading
+- [x] Crash Recovery
+- [x] Network Failure Recovery
+- [x] Mobile Performance Optimization
+- [x] Low-end Device Optimization
 
 **Added ideas**
 

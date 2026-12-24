@@ -39,7 +39,14 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     } catch {}
   }, [staff, path, router]);
 
-  if (error) return <p className="error m-4">{error}</p>;
+  if (error) return (
+    <div className="m-4 space-y-3">
+      <p className="error" role="alert">Could not load. Check your internet connection.</p>
+      <p className="muted">{error}</p>
+      <button className="btn btn-primary w-full" onClick={() => location.reload()}>Try again</button>
+      <a href="/offline" className="btn w-full">Practise offline</a>
+    </div>
+  );
   if (!me) return <p className="muted p-6">Loading…</p>;
   if (me.suspended_at) return <Suspended reason={me.suspended_reason} />;
 

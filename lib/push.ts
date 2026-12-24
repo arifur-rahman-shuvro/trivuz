@@ -1,3 +1,4 @@
+import { clearOffline, sync } from "./offline";
 import { rpc, supabase } from "./supabase";
 
 export const pushSupported = () => typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
@@ -33,6 +34,7 @@ export async function disablePush() {
 /** Signing out also stops this device getting the account's notifications. */
 export async function signOut(options?: { scope: "local" }) {
   // Never let a push problem keep someone signed in.
-  await Promise.race([disablePush().catch(() => {}), new Promise((done) => setTimeout(done, 3000))]);
+  await Promise.race([Promise.allSettled([disablePush(), sync()]), new Promise((done) => setTimeout(done, 3000))]);
+  await clearOffline().catch(() => {});
   return supabase.auth.signOut(options);
 }
