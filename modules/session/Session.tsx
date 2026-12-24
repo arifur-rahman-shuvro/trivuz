@@ -3,6 +3,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import LevelCard from "@/ui/LevelCard";
+import BossBar from "@/ui/BossBar";
 import Shell, { useMe } from "@/shell/Shell";
 import Rich from "@/ui/Rich";
 import { optionOrder } from "@/lib/shuffle";
@@ -48,6 +49,9 @@ function Session({ id }: { id: string }) {
     }
   }, [id]);
   useEffect(() => { load(); }, [load]);
+  const finish = useCallback(async () => {
+    try { await rpc("finish_session", { p_session: id }); await load(); } catch (e) { setError((e as Error).message); }
+  }, [id, load]);
   useEffect(() => { setDraft(null); setSure(null); shownAt.current = Date.now(); }, [at]);
 
   useEffect(() => {
@@ -141,6 +145,8 @@ function Session({ id }: { id: string }) {
           <Link href="/exams" className="btn w-full">Back to exams</Link>
         </section>
       )}
+      <BossBar id={id} finished={data.finished} total={data.questions.length} at={at} finish={finish}
+        answers={data.questions.map((x) => ({ right: x.key && x.selected !== null ? x.selected === x.key.correct : null }))} />
       {data.finished && <LevelCard />}
       {data.finished && !hidden && (
         <section className="card">

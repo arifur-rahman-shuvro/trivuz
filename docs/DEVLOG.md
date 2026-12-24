@@ -33,3 +33,6 @@
 - Migration `gamification` applied (new tables, columns and functions only); checked in a rolled-back transaction: XP is not given twice, locked cosmetics are refused, students cannot write XP.
 - Rules that stop farming: a question pays in full only once, again only after 3 days; half if missed within the last day; answers under 2 seconds pay nothing; daily cap; exam answers pay a flat amount so nothing leaks before release.
 - XP is added when the student next opens Home, Rewards or a finished test. Earlier answers count.
+- M7: daily, weekly, monthly and season missions (subject, chapter and topic missions pick the weakest area); eight boss battles with three tiers, boss HP, lives, timer, stages, medals and history; admin settings for both.
+- Migration `quests_and_bosses` applied (new tables, column and functions; the XP ledger's allowed kinds widened); checked in a rolled-back transaction: lives are enforced on the server, a boss pays once a week, students cannot write results.
+- Missions and finished battles are settled when the student next opens Home, Quests or a result.
