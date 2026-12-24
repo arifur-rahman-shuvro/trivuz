@@ -2,6 +2,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import LevelCard from "@/ui/LevelCard";
 import Shell, { useMe } from "@/shell/Shell";
 import Rich from "@/ui/Rich";
 import { optionOrder } from "@/lib/shuffle";
@@ -140,6 +141,7 @@ function Session({ id }: { id: string }) {
           <Link href="/exams" className="btn w-full">Back to exams</Link>
         </section>
       )}
+      {data.finished && <LevelCard />}
       {data.finished && !hidden && (
         <section className="card">
           {exam && <p className="muted">{exam.title}</p>}

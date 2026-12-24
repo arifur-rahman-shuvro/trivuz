@@ -29,3 +29,7 @@
 - Migrations `admin_environment` and `duplicate_check_keeps_bangla_marks` applied; role permissions checked in a rolled-back transaction. Security advisors: only the known kinds of notice.
 - Permissions live in `public.can()`; `lib/roles.ts` mirrors it for the screens. Change both together.
 - Still open in M5: question source management, abuse reports, notification management, and settings for the gamification, tournament and leaderboard features that do not exist yet.
+- M6: XP ledger, levels (step × n × (n−1)), subject XP, 120 badges in 24 families with five tiers, titles, frames, accessories, prestige star per 50 levels, daily and weekly streaks, streak XP bonus, topic and chapter mastery skill tree, level-up and badge pop-ups, admin "XP and badges" settings.
+- Migration `gamification` applied (new tables, columns and functions only); checked in a rolled-back transaction: XP is not given twice, locked cosmetics are refused, students cannot write XP.
+- Rules that stop farming: a question pays in full only once, again only after 3 days; half if missed within the last day; answers under 2 seconds pay nothing; daily cap; exam answers pay a flat amount so nothing leaks before release.
+- XP is added when the student next opens Home, Rewards or a finished test. Earlier answers count.

@@ -62,3 +62,13 @@ input[type=checkbox], input[type=radio] { width:18px; height:18px; accent-color:
 .avatar-admin { background:#0f766e; color:#fff; }
 .avatar-student { background:#6d4ae0; color:#fff; }
 @media (min-width:1024px) { [data-space="admin"] .admin-top { padding:10px 24px; } }
+/* Rewards */
+.avatar-lg { width:64px; height:64px; font-size:30px; }
+.accessory { position:absolute; top:-6px; right:-8px; font-size:16px; line-height:1; }
+.skill-chapter { border-left:3px solid var(--soft); padding-left:12px; margin:10px 0; }
+.skill-node { position:relative; padding:6px 0; }
+.skill-node::before { content:""; position:absolute; left:-19px; top:14px; width:11px; height:11px; border-radius:99px; background:var(--card); border:2px solid var(--line); }
+.skill-node[data-step="4"]::before { background:var(--accent); border-color:var(--accent); }
+.pop { animation:pop .45s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes pop { from { opacity:0; transform:scale(.5); } to { opacity:1; transform:scale(1); } }
+@media (prefers-reduced-motion:reduce) { .pop { animation:none; } }
