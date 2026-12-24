@@ -1,4 +1,24 @@
-// Only shows notifications and opens the right page; it caches nothing.
+// Makes the app installable, shows an offline screen and handles push.
+// Pages and data are never cached, so nothing can go stale or leak between accounts.
+const CACHE = "trivuz-shell-v1";
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/offline.html", "/icon-192.png"])).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key);
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.mode === "navigate") event.respondWith(fetch(request).catch(() => caches.match("/offline.html")));
+  else if (new URL(request.url).pathname === "/icon-192.png") event.respondWith(caches.match(request).then((hit) => hit || fetch(request)));
+});
+
 self.addEventListener("push", (event) => {
   let n = {};
   try { n = event.data.json(); } catch {}
@@ -17,4 +37,3 @@ self.addEventListener("notificationclick", (event) => {
   })());
 });
 
-self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));

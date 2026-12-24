@@ -9,6 +9,7 @@ import { examPlan, mySubjects, studyTime } from "@/lib/profile";
 import { stat } from "@/lib/stats";
 import { subjectTopics, useBank } from "@/lib/useBank";
 import Announcements from "@/ui/Announcements";
+import InstallCard from "@/ui/InstallCard";
 import LevelCard from "@/ui/LevelCard";
 import SessionList, { type SessionRow as Row } from "@/ui/SessionList";
 
@@ -44,6 +45,7 @@ function Home() {
       <h1 className="text-2xl font-bold">Hello, {me.display_name}</h1>
       {error && <p className="error">{error}</p>}
       <Announcements level={me.level} />
+      <InstallCard />
       <LevelCard />
 
       <section className="card space-y-2">

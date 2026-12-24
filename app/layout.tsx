@@ -1,15 +1,17 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 
-export const metadata: Metadata = { title: "ত্রিভুজ", description: "SSC and HSC MCQ practice", icons: { icon: "/icon-192.png", apple: "/icon-192.png" } };
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+export const metadata: Metadata = { title: "ত্রিভুজ", description: "SSC and HSC MCQ practice", icons: { icon: "/icon-192.png", apple: "/icon-192.png" }, appleWebApp: { capable: true, title: "ত্রিভুজ" } };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#6d4ae0" };
 
 const themeScript = `try{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}`;
+// Runs before the app loads, because the browser may offer installation that early.
+const pwaScript = `addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.installPrompt=e;dispatchEvent(new Event("installchange"))});addEventListener("appinstalled",function(){window.installPrompt=null;dispatchEvent(new Event("installchange"))});if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(function(){})`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /><script dangerouslySetInnerHTML={{ __html: pwaScript }} /></head>
       <body>{children}</body>
     </html>
   );
