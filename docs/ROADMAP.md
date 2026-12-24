@@ -17,9 +17,9 @@ Milestones run in order M1 → M11. A milestone closes only when its boxes are t
 | M5 | Admin and content operations | 28/35 |
 | M6 | Gamification: XP, levels, achievements, cosmetics | 26/26 |
 | M7 | Quests and boss battles | 32/32 |
-| M8 | Analytics, leaderboards and notifications | 53/55 |
+| M8 | Analytics, leaderboards and notifications | 55/55 |
 | M9 | Competitive arena | 25/25 |
-| M10 | Public tournaments and championships | 0/23 |
+| M10 | Public tournaments and championships | 23/23 |
 | M11 | Offline, performance and release hardening | 0/16 |
 | Always | Checked in every milestone | 21/116 |
 
@@ -444,8 +444,8 @@ Blueprint §13, §16, §24.
 - [x] Level-up Notification
 - [x] Exam Reminder
 - [x] Public Test Announcement
-- [ ] Tournament Announcement
-- [ ] Tournament Schedule Reminder
+- [x] Tournament Announcement
+- [x] Tournament Schedule Reminder
 - [x] Exam Result Notification
 - [x] System Announcements
 - [x] Notification Preferences
@@ -496,29 +496,29 @@ Blueprint §14.
 
 ### 11. Public Tournament & Championship
 
-- [ ] Public Tournaments
-- [ ] National-level Championships
-- [ ] SSC Championship
-- [ ] HSC Championship
-- [ ] Subject Championships
-- [ ] Chapter Championships
-- [ ] Daily Tournaments
-- [ ] Weekly Tournaments
-- [ ] Monthly Tournaments
-- [ ] Seasonal Championships
-- [ ] Knockout Tournament
-- [ ] League Tournament
-- [ ] Swiss Tournament
-- [ ] Public Tournament Registration
-- [ ] Tournament Schedule
-- [ ] Tournament Brackets
-- [ ] Tournament Standings
-- [ ] Tournament Rules
-- [ ] Tournament Results
-- [ ] Tournament Rewards
-- [ ] Tournament History
-- [ ] Result Verification
-- [ ] Dispute Reporting for Integrity Issues
+- [x] Public Tournaments
+- [x] National-level Championships
+- [x] SSC Championship
+- [x] HSC Championship
+- [x] Subject Championships
+- [x] Chapter Championships
+- [x] Daily Tournaments
+- [x] Weekly Tournaments
+- [x] Monthly Tournaments
+- [x] Seasonal Championships
+- [x] Knockout Tournament
+- [x] League Tournament
+- [x] Swiss Tournament
+- [x] Public Tournament Registration
+- [x] Tournament Schedule
+- [x] Tournament Brackets
+- [x] Tournament Standings
+- [x] Tournament Rules
+- [x] Tournament Results
+- [x] Tournament Rewards
+- [x] Tournament History
+- [x] Result Verification
+- [x] Dispute Reporting for Integrity Issues
 
 ## M11. Offline, performance and release hardening
 

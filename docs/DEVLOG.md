@@ -47,3 +47,7 @@
 - Migrations `competitive_arena`, `arena_rankings_and_push` and `push_service_grants` applied. New extensions: pg_cron, pg_net. Checked in rolled-back transactions.
 - Not yet tested with two real accounts, or a real push on a real device. On iPhone, push works only after adding the site to the Home Screen.
 - PWA: installable (manifest, maskable icon, shortcuts), install card on Home and profile (instructions on iPhone), offline screen. `public/sw.js` is registered on every page and caches only the offline screen and icon. Offline practice stays in M11.
+- M10: public tournaments — championship (one round), knockout, league and Swiss; public, national, SSC, HSC, subject and chapter types; one-time, daily, weekly, monthly and seasonal (with automatic repeat); registration, schedule, bracket or pairings, standings, rules, history, integrity reports; admin create, cancel, disqualify, verify (gives XP) and archive.
+- Each round is one frozen paper with a time window, run by the existing exam engine, so questions, timer and marks are server-side and a dropped connection resumes. Players in a pair are compared on the same paper; they do not need to be online together.
+- `tick_tournaments()` (pg_cron, every minute, and on page load) starts, settles and pairs rounds. Fewer than 2 players at start cancels. Staff cannot register.
+- Migration `tournaments` applied; all four formats run end to end in a rolled-back transaction. No real tournament has been played yet.

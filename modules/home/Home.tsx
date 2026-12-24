@@ -30,7 +30,7 @@ function Home() {
     // The rest is extra: a failure just leaves the card out.
     rpc<Rev[]>("my_revision").then((r) => setDue(summarize(r).due), () => {});
     rpc<Attempt[]>("my_exam_attempts").then(setAttempts, () => {});
-    supabase.from("exams").select("*").eq("status", "published").order("opens_at").limit(100).then(({ data }) => setExams((data ?? []) as Exam[]));
+    supabase.from("exams").select("*").eq("status", "published").is("tournament_id", null).order("opens_at").limit(100).then(({ data }) => setExams((data ?? []) as Exam[]));
   }, []);
 
   const unused = bank.data ? stat(bank.data.counts, mySubjects(bank.data.tree, me).flatMap(subjectTopics)) : null;
