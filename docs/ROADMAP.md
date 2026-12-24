@@ -14,9 +14,9 @@ Milestones run in order M1 → M11. A milestone closes only when its boxes are t
 | M2 | Revision and mistake notebook | 14/16 |
 | M3 | Exams, mock tests and public tests | 36/37 |
 | M4 | Accounts, onboarding, dashboard and profile | 30/50 |
-| M5 | Admin and content operations | 26/35 |
+| M5 | Admin and content operations | 28/35 |
 | M6 | Gamification: XP, levels, achievements, cosmetics | 26/26 |
-| M7 | Quests and boss battles | 0/32 |
+| M7 | Quests and boss battles | 32/32 |
 | M8 | Analytics, leaderboards and notifications | 0/55 |
 | M9 | Competitive arena | 0/25 |
 | M10 | Public tournaments and championships | 0/23 |
@@ -295,8 +295,8 @@ Blueprint §18.
 - [x] XP Configuration
 - [x] Level Configuration
 - [x] Achievement Configuration
-- [ ] Mission Configuration
-- [ ] Boss Configuration
+- [x] Mission Configuration
+- [x] Boss Configuration
 - [x] User Reports
 - [ ] Abuse Reports
 - [x] Platform Announcements
@@ -350,41 +350,41 @@ Blueprint §10–11.
 
 ### 7. Quest & Mission Center
 
-- [ ] Daily Missions
-- [ ] Weekly Missions
-- [ ] Monthly Missions
-- [ ] Seasonal Missions
-- [ ] Subject Missions
-- [ ] Chapter Missions
-- [ ] Topic Missions
-- [ ] Revision Missions
-- [ ] Accuracy Missions
-- [ ] Speed Missions
-- [ ] Boss Missions
-- [ ] Achievement Missions
-- [ ] Mission Difficulty Levels
-- [ ] Mission Progress Tracking
-- [ ] Mission Rewards
-- [ ] Mission Completion History
-- [ ] Personal Quest Progress
+- [x] Daily Missions
+- [x] Weekly Missions
+- [x] Monthly Missions
+- [x] Seasonal Missions
+- [x] Subject Missions
+- [x] Chapter Missions
+- [x] Topic Missions
+- [x] Revision Missions
+- [x] Accuracy Missions
+- [x] Speed Missions
+- [x] Boss Missions
+- [x] Achievement Missions
+- [x] Mission Difficulty Levels
+- [x] Mission Progress Tracking
+- [x] Mission Rewards
+- [x] Mission Completion History
+- [x] Personal Quest Progress
 
 ### 8. Boss Battle System
 
-- [ ] Chapter Boss Battle
-- [ ] Subject Boss Battle
-- [ ] Weekly Boss
-- [ ] Grand Challenge
-- [ ] Survival Challenge
-- [ ] Time Attack
-- [ ] Accuracy Challenge
-- [ ] Mixed Topic Battle
-- [ ] Boss HP Bar
-- [ ] Player Progress Bar
-- [ ] Multi-stage Boss Challenges
-- [ ] Boss Difficulty Levels
-- [ ] Medal System
-- [ ] Boss Rewards
-- [ ] Boss Performance Analysis
+- [x] Chapter Boss Battle
+- [x] Subject Boss Battle
+- [x] Weekly Boss
+- [x] Grand Challenge
+- [x] Survival Challenge
+- [x] Time Attack
+- [x] Accuracy Challenge
+- [x] Mixed Topic Battle
+- [x] Boss HP Bar
+- [x] Player Progress Bar
+- [x] Multi-stage Boss Challenges
+- [x] Boss Difficulty Levels
+- [x] Medal System
+- [x] Boss Rewards
+- [x] Boss Performance Analysis
 
 ## M8. Analytics, leaderboards and notifications
 
