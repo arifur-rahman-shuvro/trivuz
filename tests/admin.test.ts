@@ -12,7 +12,7 @@ test("each role sees only its own sections", () => {
   assert.ok(!open("editor").includes("/admin/review"));
   assert.ok(open("reviewer").includes("/admin/review"));
   assert.deepEqual(open("exam_manager"), ["/admin", "/admin/exams"]);
-  assert.deepEqual(open("support"), ["/admin", "/admin/users"]);
+  assert.deepEqual(open("support"), ["/admin", "/admin/users", "/admin/matches"]);
 });
 
 test("only the admin role has admin rights", () => {

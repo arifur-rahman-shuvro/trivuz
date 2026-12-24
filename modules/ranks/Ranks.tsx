@@ -8,7 +8,7 @@ import { rpc, supabase } from "@/lib/supabase";
 type Row = { rank: number; name: string; avatar: string | null; frame: string | null; accessory: string | null; level: string | null; value: number; answers: number | null; me: boolean };
 type Board = { minimum: number | null; ranked: number; rows: Row[]; mine: { value: number; rank: number; listed: boolean } | null };
 
-const METRICS = [["xp", "XP"], ["accuracy", "Accuracy"], ["badges", "Badges"]] as const;
+const METRICS = [["xp", "XP"], ["accuracy", "Accuracy"], ["badges", "Badges"], ["rating", "Rating"]] as const;
 const PERIODS = [["day", "Today"], ["week", "This week"], ["month", "This month"], ["season", "This season"], ["all", "All time"]] as const;
 
 function Ranks() {
@@ -31,8 +31,8 @@ function Ranks() {
     return () => { live = false; };
   }, [metric, period, level, subject, chapter, shown]);
 
-  const unit = (v: number) => (metric === "xp" ? `${v} XP` : metric === "accuracy" ? `${v}%` : `${v} badges`);
-  const scoped = metric !== "badges";
+  const unit = (v: number) => (metric === "xp" ? `${v} XP` : metric === "accuracy" ? `${v}%` : metric === "rating" ? `${v} rating` : `${v} badges`);
+  const scoped = metric === "xp" || metric === "accuracy";
   const picked = tree.find((s) => s.id === subject);
   const value = (v: string, list: readonly (readonly [string, string])[], on: (v: string) => void, label: string) => (
     <select className="input" aria-label={label} value={v} onChange={(e) => on(e.target.value)}>{list.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
@@ -51,10 +51,10 @@ function Ranks() {
         <span>Show me on the leaderboard<span className="muted block">{me.role !== "student" ? "Staff accounts are never ranked." : "Others see only your display name, picture, class and score. Off unless you turn it on."}</span></span>
       </label>
       <div className="flex gap-2" role="group" aria-label="Rank by">
-        {METRICS.map(([v, l]) => <button key={v} className={`btn flex-1 ${metric === v ? "chip-on" : ""}`} aria-pressed={metric === v} onClick={() => { setMetric(v); if (v === "badges") { setSubject(""); setChapter(""); } }}>{l}</button>)}
+        {METRICS.map(([v, l]) => <button key={v} className={`btn flex-1 ${metric === v ? "chip-on" : ""}`} aria-pressed={metric === v} onClick={() => { setMetric(v); if (v === "badges" || v === "rating") { setSubject(""); setChapter(""); } }}>{l}</button>)}
       </div>
       <div className="grid grid-cols-2 gap-2">
-        {value(period, PERIODS, setPeriod, "Period")}
+        {metric !== "rating" && value(period, PERIODS, setPeriod, "Period")}
         {value(level, [["", "All classes"], ["SSC", "SSC"], ["HSC", "HSC"]], (v) => { setLevel(v); setSubject(""); setChapter(""); }, "Class")}
         {scoped && value(subject, [["", "All subjects"], ...tree.filter((s) => !level || s.level === level).map((s) => [s.id, `${s.level} ${s.name}`] as const)], (v) => { setSubject(v); setChapter(""); }, "Subject")}
         {scoped && picked && value(chapter, [["", "All chapters"], ...picked.chapters.map((c) => [c.id, chapterLabel(c)] as const)], setChapter, "Chapter")}
@@ -79,7 +79,7 @@ function Ranks() {
       {board && board.ranked > 0 && board.ranked < 5 && <p className="muted">Only {board.ranked} ranked so far, so positions are provisional.</p>}
       <details className="card muted">
         <summary className="cursor-pointer min-h-11 content-center">How ranking works</summary>
-        <p>Only students who turned it on are listed. XP and badges count what was earned in the period. Accuracy needs 50 answered questions (20 for Today). On a tie, more answers ranks first, then whoever reached the score earlier. Suspended accounts are removed.</p>
+        <p>Only students who turned it on are listed. XP and badges count what was earned in the period. Accuracy needs 50 answered questions (20 for Today). On a tie, more answers ranks first, then whoever reached the score earlier. Rating is this season&apos;s ranked Arena rating and needs 5 ranked matches. Suspended accounts are removed.</p>
       </details>
     </>
   );

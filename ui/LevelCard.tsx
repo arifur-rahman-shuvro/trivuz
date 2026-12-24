@@ -36,7 +36,8 @@ export default function LevelCard() {
         <LevelBar p={p} />
         <div className="muted flex justify-between"><span>+{p.today_xp} XP today{p.multiplier > 100 && ` · ×${p.multiplier / 100} streak bonus`}</span><span>{p.badges.length} badges →</span></div>
       </Link>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2">
+        <Link href="/arena" className="btn !px-1 text-center">⚔️ Arena</Link>
         <Link href="/quests" className="btn !px-1 text-center whitespace-nowrap">🎯 Quests {daily.length > 0 && `${daily.filter((m) => m.done).length}/${daily.length}`}</Link>
         <Link href="/quests?tab=bosses" className="btn !px-1 text-center">🐉 Boss</Link>
         <Link href="/ranks" className="btn !px-1 text-center">🏆 Ranks</Link>

@@ -17,8 +17,8 @@ Milestones run in order M1 → M11. A milestone closes only when its boxes are t
 | M5 | Admin and content operations | 28/35 |
 | M6 | Gamification: XP, levels, achievements, cosmetics | 26/26 |
 | M7 | Quests and boss battles | 32/32 |
-| M8 | Analytics, leaderboards and notifications | 49/55 |
-| M9 | Competitive arena | 0/25 |
+| M8 | Analytics, leaderboards and notifications | 53/55 |
+| M9 | Competitive arena | 25/25 |
 | M10 | Public tournaments and championships | 0/23 |
 | M11 | Offline, performance and release hardening | 0/16 |
 | Always | Checked in every milestone | 21/116 |
@@ -403,7 +403,7 @@ Blueprint §13, §16, §24.
 - [x] Practice Performance
 - [x] Exam Performance
 - [x] Revision Performance
-- [ ] Competitive Performance
+- [x] Competitive Performance
 - [x] Weak Topic Analysis
 - [x] Strong Topic Analysis
 - [x] Daily Activity Heatmap
@@ -429,7 +429,7 @@ Blueprint §13, §16, §24.
 - [x] Seasonal Leaderboard
 - [x] XP Leaderboard
 - [x] Accuracy Leaderboard
-- [ ] Competitive Rating Leaderboard
+- [x] Competitive Rating Leaderboard
 - [x] Achievement Leaderboard
 - [x] Ranking Eligibility Rules
 - [x] Ranking Tie-breaker Rules
@@ -449,8 +449,8 @@ Blueprint §13, §16, §24.
 - [x] Exam Result Notification
 - [x] System Announcements
 - [x] Notification Preferences
-- [ ] Quiet Hours *(partial)*
-- [ ] Push Notifications
+- [x] Quiet Hours
+- [x] Push Notifications
 - [x] In-app Notifications
 - [x] Ranking criteria explained to students; no definitive rank from tiny samples
 
@@ -464,31 +464,31 @@ Blueprint §12.
 
 ### 9. Competitive Arena
 
-- [ ] 1v1 Quick Match
-- [ ] 1v1 Ranked Match
-- [ ] 2v2 Team Match
-- [ ] Free-for-All
-- [ ] Public Matchmaking
-- [ ] Subject-based Battles
-- [ ] Chapter-based Battles
-- [ ] Topic-based Battles
-- [ ] Speed Battle
-- [ ] Accuracy Battle
-- [ ] Survival Battle
-- [ ] Mixed Question Battle
-- [ ] Competitive Rating System
-- [ ] Placement Matches
-- [ ] Rank Progression
-- [ ] Match History
-- [ ] Rematch
-- [ ] Match Result Verification
-- [ ] Server-side Score Validation
-- [ ] Server-authoritative Questions
-- [ ] Server-authoritative Timer
-- [ ] Disconnect Handling
-- [ ] Reconnection Handling
-- [ ] Anti-cheat Protection
-- [ ] Suspicious Activity Detection
+- [x] 1v1 Quick Match
+- [x] 1v1 Ranked Match
+- [x] 2v2 Team Match
+- [x] Free-for-All
+- [x] Public Matchmaking
+- [x] Subject-based Battles
+- [x] Chapter-based Battles
+- [x] Topic-based Battles
+- [x] Speed Battle
+- [x] Accuracy Battle
+- [x] Survival Battle
+- [x] Mixed Question Battle
+- [x] Competitive Rating System
+- [x] Placement Matches
+- [x] Rank Progression
+- [x] Match History
+- [x] Rematch
+- [x] Match Result Verification
+- [x] Server-side Score Validation
+- [x] Server-authoritative Questions
+- [x] Server-authoritative Timer
+- [x] Disconnect Handling
+- [x] Reconnection Handling
+- [x] Anti-cheat Protection
+- [x] Suspicious Activity Detection
 
 ## M10. Public tournaments and championships
 
