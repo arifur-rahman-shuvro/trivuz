@@ -9,6 +9,8 @@ function Matches() {
   const [rows, setRows] = useState<Flag[] | null>(null);
   const [error, setError] = useState("");
   useEffect(() => { rpc<Flag[]>("admin_match_flags").then(setRows, (e) => setError(e.message)); }, []);
+  const [fast, setFast] = useState<{ id: string; name: string; answers: number; fast: number }[]>([]);
+  useEffect(() => { rpc<typeof fast>("admin_suspicious").then(setFast, () => {}); }, []);
   return (
     <>
       <h1 className="text-2xl font-bold">Match flags</h1>
@@ -16,6 +18,10 @@ function Matches() {
       {error && <p className="error" role="alert">{error}</p>}
       {!rows && !error && <p className="muted">Loading…</p>}
       {rows?.length === 0 && <p className="card">Nothing suspicious so far.</p>}
+      {fast.length > 0 && <h2 className="font-semibold text-lg">Very fast right answers (7 days)</h2>}
+      {fast.map((r) => (
+        <article key={r.id} className="card"><b>{r.name}</b><p>{r.fast} of {r.answers} answers were right in under 2 seconds.</p></article>
+      ))}
       {rows?.map((r) => (
         <article key={r.id} className="card">
           <b>{r.display_name}</b>

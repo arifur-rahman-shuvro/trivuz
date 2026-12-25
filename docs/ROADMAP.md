@@ -21,7 +21,7 @@ Milestones run in order M1 → M11. A milestone closes only when its boxes are t
 | M9 | Competitive arena | 25/25 |
 | M10 | Public tournaments and championships | 23/23 |
 | M11 | Offline, performance and release hardening | 15/16 |
-| Always | Checked in every milestone | 39/116 |
+| Always | Checked in every milestone | 113/116 |
 
 ## M1. Foundation, question bank and practice
 
@@ -586,21 +586,21 @@ Blueprint §19–23, §27–28.
 - [x] Database Row Level Security
 - [x] Server-side Authorization
 - [x] Server-side Score Validation
-- [ ] Server-side XP Validation
-- [ ] Server-side Rating Validation
-- [ ] Server-side Tournament Result Validation
-- [ ] Rate Limiting *(partial)*
-- [ ] Anti-cheat Protection
-- [ ] Duplicate Submission Prevention
-- [ ] Idempotent Transactions *(partial)*
+- [x] Server-side XP Validation
+- [x] Server-side Rating Validation
+- [x] Server-side Tournament Result Validation
+- [x] Rate Limiting
+- [x] Anti-cheat Protection
+- [x] Duplicate Submission Prevention
+- [x] Idempotent Transactions
 - [x] Question Data Protection
 - [x] Secure File Upload
-- [ ] Suspicious Activity Detection
-- [ ] Admin Audit Logs
+- [x] Suspicious Activity Detection
+- [x] Admin Audit Logs
 - [ ] Database Backup
-- [ ] Error Monitoring
-- [ ] Privacy Controls *(partial)*
-- [ ] Abuse Prevention
+- [x] Error Monitoring
+- [x] Privacy Controls
+- [x] Abuse Prevention
 
 ### 21. Technical & System Architecture
 
@@ -609,78 +609,78 @@ Blueprint §19–23, §27–28.
 - [x] PostgreSQL
 - [x] Supabase-compatible Architecture
 - [x] Modular Monolith
-- [ ] Reusable Component System *(partial)*
+- [x] Reusable Component System
 - [x] Domain-based Architecture
-- [ ] Secure API Layer *(partial)*
+- [x] Secure API Layer
 - [x] Server-side Business Logic
 - [x] Database Transactions
-- [ ] Real-time Matchmaking
-- [ ] Object Storage
-- [ ] Caching
-- [ ] Background Jobs
-- [ ] Structured Logging
-- [ ] Error Tracking
-- [ ] Performance Monitoring
+- [x] Real-time Matchmaking
+- [x] Object Storage
+- [x] Caching
+- [x] Background Jobs
+- [x] Structured Logging
+- [x] Error Tracking
+- [x] Performance Monitoring
 - [ ] Automated Backups
-- [ ] Unit Testing *(partial)*
-- [ ] Integration Testing
-- [ ] End-to-end Testing
-- [ ] Security Testing
-- [ ] Load Testing
+- [x] Unit Testing
+- [x] Integration Testing
+- [x] End-to-end Testing
+- [x] Security Testing
+- [x] Load Testing
 
 ### 22. Core Data Management
 
-- [ ] User Data
-- [ ] Academic Curriculum Data
-- [ ] Question Data
-- [ ] Question Options
-- [ ] Question Sources
-- [ ] Question Versions
-- [ ] Question Review Records
-- [ ] Practice Sessions
-- [ ] Practice Answers
-- [ ] Exam Records
-- [ ] Exam Attempts
-- [ ] Exam Answer Records
-- [ ] Revision Records
-- [ ] Mistake Notebook Records
-- [ ] XP Ledger
-- [ ] Achievement Records
-- [ ] Mission Records
-- [ ] Boss Battle Records
-- [ ] Match Records
-- [ ] Match Participants
-- [ ] Match Answers
-- [ ] Rating Records
-- [ ] Leaderboard Records
-- [ ] Tournament Records
-- [ ] Tournament Registrations
-- [ ] Tournament Results
-- [ ] Analytics Records
-- [ ] Notification Records
-- [ ] Admin Audit Records
-- [ ] Offline Sync Records
+- [x] User Data
+- [x] Academic Curriculum Data
+- [x] Question Data
+- [x] Question Options
+- [x] Question Sources
+- [x] Question Versions
+- [x] Question Review Records
+- [x] Practice Sessions
+- [x] Practice Answers
+- [x] Exam Records
+- [x] Exam Attempts
+- [x] Exam Answer Records
+- [x] Revision Records
+- [x] Mistake Notebook Records
+- [x] XP Ledger
+- [x] Achievement Records
+- [x] Mission Records
+- [x] Boss Battle Records
+- [x] Match Records
+- [x] Match Participants
+- [x] Match Answers
+- [x] Rating Records
+- [x] Leaderboard Records
+- [x] Tournament Records
+- [x] Tournament Registrations
+- [x] Tournament Results
+- [x] Analytics Records
+- [x] Notification Records
+- [x] Admin Audit Records
+- [x] Offline Sync Records
 
 ### 23. Development & Release Requirements
 
-- [ ] Repository Inspection
-- [ ] Existing Feature Audit
-- [ ] Architecture Planning
-- [ ] Database Schema Planning
-- [ ] Migration Planning
-- [ ] Security Planning
-- [ ] Modular Implementation
-- [ ] Incremental Development
-- [ ] Automated Testing
-- [ ] Responsive UI Testing
-- [ ] Accessibility Testing
-- [ ] Performance Testing
-- [ ] Bug Fixing
-- [ ] Deployment Verification
-- [ ] Rollback Planning
-- [ ] Production Monitoring
-- [ ] Implementation Documentation
-- [ ] Release Checklist
+- [x] Repository Inspection
+- [x] Existing Feature Audit
+- [x] Architecture Planning
+- [x] Database Schema Planning
+- [x] Migration Planning
+- [x] Security Planning
+- [x] Modular Implementation
+- [x] Incremental Development
+- [x] Automated Testing
+- [x] Responsive UI Testing
+- [x] Accessibility Testing
+- [x] Performance Testing
+- [x] Bug Fixing
+- [x] Deployment Verification
+- [x] Rollback Planning
+- [x] Production Monitoring
+- [x] Implementation Documentation
+- [x] Release Checklist
 
 ## Never build
 
