@@ -24,7 +24,7 @@ function Me() {
   const [name, setName] = useState(me.display_name);
   const [theme, setTheme] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [study, setStudy] = useState<Draft>({ level: me.level, group_name: me.group_name, subject_ids: me.subject_ids, daily_target: me.daily_target, exam_date: me.exam_date, avatar: me.avatar });
+  const [study, setStudy] = useState<Draft>({ level: me.level, group_name: me.group_name, subject_ids: me.subject_ids, daily_target: me.daily_target, exam_date: me.exam_date, avatar: me.avatar, optional_subject_id: me.optional_subject_id, weekly_target: me.weekly_target });
   const [stats, setStats] = useState<{ total_answered: number; total_correct: number; total_checked: number; total_seconds: number; study_days: number } | null>(null);
   const [password, setPassword] = useState("");
   const [word, setWord] = useState("");

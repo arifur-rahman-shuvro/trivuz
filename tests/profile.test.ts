@@ -23,3 +23,14 @@ test("exam countdown", () => {
   assert.equal(examPlan(null, "2026-12-23", 5), null);
   assert.equal(studyTime(3900), "1 h 5 min");
 });
+
+test("old curricula and unchosen optional subjects are left out", () => {
+  const list = [
+    { id: "a", level: "SSC", group_name: null },
+    { id: "old", level: "SSC", group_name: null, archived: true },
+    { id: "opt", level: "SSC", group_name: null, optional: true },
+  ];
+  const me = { level: "SSC" as const, group_name: null, subject_ids: [] as string[], optional_subject_id: null as string | null };
+  assert.deepEqual(mySubjects(list, me).map((s) => s.id), ["a"]);
+  assert.deepEqual(mySubjects(list, { ...me, optional_subject_id: "opt" }).map((s) => s.id), ["a", "opt"]);
+});

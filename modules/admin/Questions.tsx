@@ -9,8 +9,8 @@ import TopicPicker, { findPath } from "./TopicPicker";
 import { loadTree, type Subject } from "@/lib/curriculum";
 import { rpc, supabase } from "@/lib/supabase";
 
-type Version = { stem: string; stimulus: string | null; statements: string[]; options: string[]; correct: number; explanation: string | null; option_explanations: string[]; difficulty: string; source: string | null; board: string | null; year: number | null };
-type Row = { id: string; status: string; review_note: string | null; group_id: string | null; v: Version };
+type Version = { stem: string; stimulus: string | null; statements: string[]; options: string[]; correct: number; explanation: string | null; option_explanations: string[]; difficulty: string; source: string | null; board: string | null; year: number | null; steps?: string[] };
+type Row = { id: string; status: string; review_note: string | null; group_id: string | null; subtopic_id?: string | null; v: Version };
 const L = "ABCDEF";
 
 function Questions() {
@@ -28,7 +28,7 @@ function Questions() {
   useEffect(() => { loadTree().then(setTree, (e) => setError(e.message)); }, []);
 
   const load = useCallback(async () => {
-    let query = supabase.from("questions").select("id,status,review_note,group_id,v:question_versions!questions_current_version_id_fkey(*)");
+    let query = supabase.from("questions").select("id,status,review_note,group_id,subtopic_id,v:question_versions!questions_current_version_id_fkey(*)");
     if (topic) query = query.eq("topic_id", topic);
     const { data, error } = await query.order("created_at", { ascending: false }).limit(500);
     if (error) setError(error.message);
@@ -58,7 +58,7 @@ function Questions() {
   const shown = rows.filter((r) => (status === "all" || r.status === status)
     && (!needle || [r.id, r.v.stem, r.v.stimulus, ...r.v.options, ...r.v.statements].join("\n").toLowerCase().includes(needle)));
   const drafts = shown.filter((r) => r.status === "draft");
-  const asJson = ({ v }: Row) => JSON.stringify({ stimulus: v.stimulus ?? "", question: v.stem, statements: v.statements, options: v.options, answer: L[v.correct], explanation: v.explanation ?? "", option_explanations: v.option_explanations, difficulty: v.difficulty, source: v.source ?? "", board: v.board ?? "", year: v.year ?? "" }, null, 2);
+  const asJson = ({ v }: Row) => JSON.stringify({ stimulus: v.stimulus ?? "", question: v.stem, statements: v.statements, options: v.options, answer: L[v.correct], explanation: v.explanation ?? "", option_explanations: v.option_explanations, difficulty: v.difficulty, source: v.source ?? "", board: v.board ?? "", year: v.year ?? "", steps: v.steps ?? [] }, null, 2);
 
   async function publishDrafts() {
     if (!confirm(`Publish ${drafts.length} drafts? Students will see them.`)) return;
@@ -85,10 +85,15 @@ function Questions() {
       setError((e as Error).message);
     }
   }
+  const subtopics = tree.flatMap((s) => s.chapters.flatMap((c) => c.topics)).find((t) => t.id === topic)?.subtopics ?? [];
+  async function setSubtopic(id: string, subtopic: string) {
+    setError("");
+    try { await rpc("admin_set_subtopic", { p_question: id, p_subtopic: subtopic || null }); load(); } catch (e) { setError((e as Error).message); }
+  }
   /** Saves the chosen topic in the same shape that "Add questions" accepts. */
   function download() {
     const path = findPath(tree, topic)!;
-    const questions = rows.filter((r) => r.status !== "archived").reverse().map((r) => ({ ...JSON.parse(asJson(r)), ...(r.group_id && { group: r.group_id }) }));
+    const questions = rows.filter((r) => r.status !== "archived").reverse().map((r) => ({ ...JSON.parse(asJson(r)), ...(r.group_id && { group: r.group_id }), ...(r.subtopic_id && { subtopic: subtopics.find((x) => x.id === r.subtopic_id)?.name }) }));
     const url = URL.createObjectURL(new Blob([JSON.stringify({ ...path, questions }, null, 2)], { type: "application/json" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: `${path.subject} ${path.topic}.json` });
     a.click();
@@ -115,6 +120,11 @@ function Questions() {
           <p className="font-medium"><Rich text={r.v.stem} /></p>
           {r.v.statements.map((s, i) => <p key={i}>{["i", "ii", "iii", "iv", "v", "vi"][i]}. <Rich text={s} /></p>)}
           <ul>{r.v.options.map((o, i) => <li key={i}>{L[i]}. <Rich text={o} /> {i === r.v.correct && <b>✓</b>}</li>)}</ul>
+          {subtopics.length > 0 && (reviewer || r.status === "draft") && (
+            <select className="input" aria-label="Subtopic" value={r.subtopic_id ?? ""} onChange={(e) => setSubtopic(r.id, e.target.value)}>
+              <option value="">No subtopic</option>{subtopics.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+            </select>
+          )}
           {editing?.id === r.id ? (
             <>
               <textarea className="input font-mono text-sm" rows={14} value={editing.json} onChange={(e) => setEditing({ id: r.id, json: e.target.value })} aria-label="Edit question JSON" />

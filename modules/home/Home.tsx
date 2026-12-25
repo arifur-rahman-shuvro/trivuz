@@ -15,7 +15,7 @@ import Mastery from "@/ui/Mastery";
 import type { Tournament } from "@/lib/tournament";
 import SessionList, { type SessionRow as Row } from "@/ui/SessionList";
 
-type Dash = { today: string; today_answered: number; today_correct: number; total_answered: number; total_correct: number; total_checked: number; total_seconds: number; streak: number };
+type Dash = { today: string; today_answered: number; today_correct: number; total_answered: number; total_correct: number; total_checked: number; total_seconds: number; streak: number; week_answered: number };
 
 function Home() {
   const me = useMe();
@@ -58,6 +58,12 @@ function Home() {
         <p>{dash?.today_answered ?? 0} of {me.daily_target} questions{dash && dash.today_answered > 0 ? ` · ${dash.today_correct} correct` : ""}</p>
         <div className="bar" role="progressbar" aria-label="Daily target" aria-valuemin={0} aria-valuemax={100} aria-valuenow={done}><i style={{ width: `${done}%` }} /></div>
         {done >= 100 && <p className="muted">Daily target reached ✓</p>}
+        {dash && me.weekly_target && (
+          <>
+            <p>This week: {dash.week_answered} of {me.weekly_target}{dash.week_answered >= me.weekly_target ? " ✓" : ""}</p>
+            <div className="bar" role="progressbar" aria-label="Weekly target" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round((100 * dash.week_answered) / me.weekly_target))}><i style={{ width: `${Math.min(100, (100 * dash.week_answered) / me.weekly_target)}%` }} /></div>
+          </>
+        )}
       </section>
 
       {plan && (
@@ -74,6 +80,7 @@ function Home() {
         <Link href="/exams" className="btn !px-1">Exams</Link>
         <Link href="/offline" className="btn !px-1">Offline</Link>
       </div>
+      <Link href="/notes" className="btn w-full">📘 Notes and formula sheets</Link>
 
       <div className="grid grid-cols-3 gap-3">
         {[["Solved", dash?.total_answered ?? "–"], ["Accuracy", dash?.total_checked ? Math.round((100 * dash.total_correct) / dash.total_checked) + "%" : "–"], ["Study time", dash ? studyTime(dash.total_seconds) : "–"]].map(([k, v]) => (

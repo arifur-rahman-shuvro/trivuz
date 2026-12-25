@@ -8,6 +8,7 @@ import ImageUpload from "./ImageUpload";
 import TopicPicker, { findPath } from "./TopicPicker";
 import { loadTree, type Subject } from "@/lib/curriculum";
 import { buildPayload, template } from "@/lib/import";
+import { xlsxToTable } from "@/lib/xlsx";
 import { rpc } from "@/lib/supabase";
 
 type Note = { item: string; message: string };
@@ -52,7 +53,7 @@ function Import() {
         <section className="card space-y-2">
           <h2 className="font-semibold">2. JSON format for this topic</h2>
           <p className="muted">
-            Required: question, options (4 to 6), answer (A, B, C, D). Optional: explanation, option_explanations, difficulty (easy, medium, hard), board, year, source, statements (for i, ii, iii), stimulus with the same group value (shared stem). Math goes between $ signs. Tables: one row per line, like | x | y |.
+            Required: question, options (4 to 6), answer (A, B, C, D). Optional: explanation, option_explanations, difficulty (easy, medium, hard), board, year, source, statements (for i, ii, iii), steps (a list, for step-by-step solutions), subtopic (create it in Curriculum first), stimulus with the same group value (shared stem). Math goes between $ signs. Tables: one row per line, like | x | y |.
           </p>
           <pre className="overflow-auto max-h-72 text-sm rounded-lg p-3" style={{ background: "var(--soft)" }}>{template(path)}</pre>
           <button className="btn" onClick={async () => { try { await navigator.clipboard.writeText(template(path)); setCopied(true); } catch { setError("Copy failed. Select the text and copy it."); } }}>{copied ? "Copied ✓" : "Copy format"}</button>
@@ -61,10 +62,18 @@ function Import() {
       <ImageUpload />
       <section className="card space-y-2">
         <h2 className="font-semibold">3. Paste JSON or a table</h2>
-        <p className="muted">A table can be a CSV file or cells copied from Excel or Google Sheets. First row: question, A, B, C, D, answer, then any of explanation, difficulty, board, year, source, stimulus, group, statements (split with |).</p>
-        <input type="file" accept=".csv,.tsv,.json,.txt" aria-label="Open a CSV or JSON file" onChange={async (e) => {
+        <p className="muted">A table can be a CSV or Excel file, or cells copied from Excel or Google Sheets. First row: question, A, B, C, D, answer, then any of explanation, difficulty, board, year, source, stimulus, group, subtopic, statements and steps (split with |). Excel (.xlsx) files can be opened too.</p>
+        <input type="file" accept=".csv,.tsv,.json,.txt,.xlsx" aria-label="Open a CSV, Excel or JSON file" onChange={async (e) => {
           const file = e.target.files?.[0];
-          if (file) { setText(await file.text()); setResult(null); }
+          if (file) {
+            try {
+              setText(file.name.toLowerCase().endsWith(".xlsx") ? await xlsxToTable(await file.arrayBuffer()) : await file.text());
+              setResult(null);
+              setError("");
+            } catch (err) {
+              setError((err as Error).message);
+            }
+          }
           e.target.value = "";
         }} />
         <textarea className="input font-mono text-sm" rows={12} spellCheck={false} value={text} onChange={(e) => { setText(e.target.value); setResult(null); }} aria-label="Questions" />

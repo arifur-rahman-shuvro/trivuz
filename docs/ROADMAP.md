@@ -10,9 +10,9 @@ Milestones run in order M1 → M11. A milestone closes only when its boxes are t
 
 | Milestone | Scope | Done |
 | --- | --- | --- |
-| M1 | Foundation, question bank and practice | 61/77 |
-| M2 | Revision and mistake notebook | 14/16 |
-| M3 | Exams, mock tests and public tests | 36/37 |
+| M1 | Foundation, question bank and practice | 77/77 |
+| M2 | Revision and mistake notebook | 16/16 |
+| M3 | Exams, mock tests and public tests | 37/37 |
 | M4 | Accounts, onboarding, dashboard and profile | 47/50 |
 | M5 | Admin and content operations | 35/35 |
 | M6 | Gamification: XP, levels, achievements, cosmetics | 26/26 |
@@ -38,13 +38,13 @@ Blueprint §0–6.
 - [x] Paper Management
 - [x] Chapter Management
 - [x] Topic Management
-- [ ] Subtopic Management
-- [ ] NCTB Curriculum Mapping
-- [ ] Board Syllabus Mapping
-- [ ] Curriculum Versioning
-- [ ] Academic Year Management
-- [ ] Optional Subject Support
-- [ ] Study Targets
+- [x] Subtopic Management
+- [x] NCTB Curriculum Mapping
+- [x] Board Syllabus Mapping
+- [x] Curriculum Versioning
+- [x] Academic Year Management
+- [x] Optional Subject Support
+- [x] Study Targets
 - [x] Subject-wise Progress
 - [x] Chapter Completion Tracking
 
@@ -56,27 +56,27 @@ Blueprint §0–6.
 - [x] Board-wise Questions
 - [x] Year-wise Questions
 - [x] Subject-wise Questions
-- [ ] Paper-wise Questions *(partial)*
+- [x] Paper-wise Questions
 - [x] Chapter-wise Questions
 - [x] Topic-wise Questions
-- [ ] Subtopic-wise Questions
+- [x] Subtopic-wise Questions
 - [x] Difficulty Levels
 - [x] Question Sources & References
 - [x] Detailed Answer Explanations
-- [ ] Step-by-step Solutions *(partial)*
+- [x] Step-by-step Solutions
 - [x] Mathematical Formula Support
 - [x] Image-based Questions
 - [x] Diagram-based Questions
 - [x] Table-based Questions
-- [ ] Question Search *(partial)*
+- [x] Question Search
 - [x] Advanced Filters
 - [x] Question Bookmarking
 - [x] Question Reporting
-- [ ] Duplicate Question Detection *(partial)*
+- [x] Duplicate Question Detection
 - [x] Question Version History
-- [ ] Question Review System *(partial)*
-- [ ] Question Approval System *(partial)*
-- [ ] Question Import (CSV/Excel/JSON) *(partial)*
+- [x] Question Review System
+- [x] Question Approval System
+- [x] Question Import (CSV/Excel/JSON)
 - [x] Question Export
 
 ### 3. Practice Arena
@@ -88,7 +88,7 @@ Blueprint §0–6.
 - [x] Full Syllabus Practice
 - [x] Random Practice
 - [x] Previous Board Question Practice
-- [ ] Model Question Practice
+- [x] Model Question Practice
 - [x] Weak Topic Practice
 - [x] Mistake-based Practice
 - [x] Bookmarked Question Practice
@@ -137,8 +137,8 @@ Blueprint §8.
 - [x] Subject-wise Revision
 - [x] Chapter-wise Revision
 - [x] Topic-wise Revision
-- [ ] Revision Reminders *(partial)*
-- [ ] Revision History
+- [x] Revision Reminders
+- [x] Revision History
 - [x] Mastery Tracking
 - [x] New → Learning → Reviewing → Mastered Lifecycle
 
@@ -185,7 +185,7 @@ Blueprint §7.
 - [x] Topic-wise Result Analysis
 - [x] Attempt History
 - [x] Attempt Comparison
-- [ ] Exam Performance Trends *(partial)*
+- [x] Exam Performance Trends
 - [x] Negative marking visible before start
 - [x] Separate exam statistics from practice statistics
 - [x] Immutable exam and question snapshots
@@ -193,7 +193,7 @@ Blueprint §7.
 
 **Added ideas**
 
-- [ ] ★ OMR-sheet mode that looks like the board answer sheet
+- [x] ★ OMR-sheet mode that looks like the board answer sheet
 - [x] ★ Pacing report: where the time went
 
 ## M4. Accounts, onboarding, dashboard and profile

@@ -17,6 +17,7 @@ export function template(path: TopicPath) {
           difficulty: "easy",
           board: "Dhaka",
           year: 2025,
+          steps: ["Speed = distance ÷ time", "The unit is metre ÷ second"],
         },
         {
           stimulus: "A car covers $20\\,m$ in $4\\,s$.",

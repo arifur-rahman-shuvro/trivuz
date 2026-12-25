@@ -21,7 +21,7 @@ export function parseTable(text: string): string[][] {
 }
 
 const letters = ["a", "b", "c", "d", "e", "f"];
-const FIELDS = ["question", "answer", "explanation", "difficulty", "board", "year", "source", "stimulus", "group"];
+const FIELDS = ["question", "answer", "explanation", "difficulty", "board", "year", "source", "stimulus", "group", "subtopic"];
 
 export const looksLikeTable = (text: string) => /^"?question"?[,\t]/i.test(text.trim());
 
@@ -39,6 +39,7 @@ export function tableQuestions(text: string) {
     item.options = letters.map(get).filter(Boolean);
     // statements sit in one cell, separated by |
     if (get("statements")) item.statements = get("statements").split("|").map((s) => s.trim()).filter(Boolean);
+    if (get("steps")) item.steps = get("steps").split("|").map((s) => s.trim()).filter(Boolean);
     return item;
   });
 }

@@ -33,6 +33,7 @@ export async function disablePush() {
 
 /** Signing out also stops this device getting the account's notifications. */
 export async function signOut(options?: { scope: "local" }) {
+  try { localStorage.removeItem("notes"); } catch {}
   // Never let a push problem keep someone signed in.
   await Promise.race([Promise.allSettled([disablePush(), sync()]), new Promise((done) => setTimeout(done, 3000))]);
   await clearOffline().catch(() => {});

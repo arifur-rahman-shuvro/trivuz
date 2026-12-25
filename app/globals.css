@@ -74,3 +74,6 @@ input[type=checkbox], input[type=radio] { width:18px; height:18px; accent-color:
 @media (prefers-reduced-motion:reduce) { .pop { animation:none; } }
 .bar-hp > i { background:var(--bad); }
 .dot { position:absolute; top:-6px; right:-8px; min-width:17px; height:17px; padding:0 4px; border-radius:99px; background:var(--bad); color:#fff; font-size:11px; line-height:17px; text-align:center; }
+
+.omr-bubble { width:36px; height:36px; margin:4px; flex:none; border-radius:99px; border:2px solid var(--muted, var(--line)); font-size:13px; font-weight:600; }
+.omr-bubble[aria-checked="true"] { background:var(--ink, #111); border-color:var(--ink, #111); color:var(--card, #fff); }

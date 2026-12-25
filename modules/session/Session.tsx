@@ -14,7 +14,7 @@ type Q = {
   position: number; question_id: string; selected: number | null; flagged: boolean; bookmarked: boolean; seconds: number;
   stimulus: string | null; stem: string; statements: string[]; options: string[]; difficulty: string; source: string | null; board?: string | null; year?: number | null;
   topic: string; chapter: string; subject: string;
-  key: { correct: number; explanation: string | null; option_explanations: string[] } | null;
+  key: { correct: number; explanation: string | null; option_explanations: string[]; steps?: string[] } | null;
 };
 type ExamRules = { title: string; total_marks: number; negative: number; shuffle: boolean; release_at: string | null };
 type Data = { exam?: ExamRules | null; id: string; mode: "tutor" | "timed"; finished: boolean; deadline: string | null; server_now: string; questions: Q[] };
@@ -31,6 +31,7 @@ function Session({ id }: { id: string }) {
   const [left, setLeft] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [omr, setOmr] = useState(false);
   const [struck, setStruck] = useState<Set<string>>(new Set());
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});
   const [sure, setSure] = useState<string | null>(null);
@@ -179,6 +180,26 @@ function Session({ id }: { id: string }) {
         {left !== null && <span className="font-mono text-lg" role="timer">{mmss(left)}</span>}
       </div>
 
+      {data.mode === "timed" && !data.finished && (
+        <button className={`btn w-full ${omr ? "chip-on" : ""}`} aria-pressed={omr} onClick={() => setOmr(!omr)}>◯ OMR sheet</button>
+      )}
+      {omr && !data.finished ? (
+        <section className="card" aria-label="OMR answer sheet">
+          <p className="muted">Fill one circle for each question, as on a board answer sheet. A filled circle can be changed until you finish.</p>
+          {data.questions.map((x, n) => {
+            const mix = (exam ? exam.shuffle : shuffle) ? optionOrder(`${id}:${x.position}`, x.options) : x.options.map((_, i) => i);
+            return (
+              <div key={x.position} role="radiogroup" aria-label={`Question ${n + 1}`} className="flex items-center gap-1 py-1 border-b" style={{ borderColor: "var(--line)" }}>
+                <button className="w-9 min-h-11 text-left underline" aria-label={`Read question ${n + 1}`} onClick={() => { setAt(n); setOmr(false); }}>{n + 1}</button>
+                {mix.map((i, k) => (
+                  <button key={i} role="radio" aria-checked={x.selected === i} aria-label={letters(x)[k]} disabled={busy} className="omr-bubble"
+                    onClick={() => run(() => rpc("answer_question", { p_session: id, p_position: x.position, p_selected: i, p_seconds: x.seconds }))}>{letters(x)[k]}</button>
+                ))}
+              </div>
+            );
+          })}
+        </section>
+      ) : (
       <article className="card space-y-3">
         <p className="muted">{q.subject} · {q.chapter} · {q.topic} · {q.difficulty}{q.board || q.year ? ` · ${[q.board, q.year].filter(Boolean).join(" ")}` : ""}{q.source ? ` · ${q.source}` : ""}</p>
         {q.stimulus && <div className="rounded-lg p-3" style={{ background: "var(--soft)" }}><Rich text={q.stimulus} /></div>}
@@ -216,6 +237,9 @@ function Session({ id }: { id: string }) {
           </div>
         )}
         {data.mode === "tutor" && !locked && <button className="btn btn-primary w-full" disabled={draft === null || busy} onClick={() => answer(draft!)}>Submit answer</button>}
+        {!!q.key?.steps?.length && (
+          <div className="border-t pt-3" style={{ borderColor: "var(--line)" }}><h2 className="font-semibold">Step by step</h2><ol className="list-decimal pl-5 space-y-1">{q.key.steps.map((s, i) => <li key={i}><Rich text={s} /></li>)}</ol></div>
+        )}
         {q.key?.explanation && <div className="border-t pt-3" style={{ borderColor: "var(--line)" }}><h2 className="font-semibold">Explanation</h2><Rich text={q.key.explanation} /></div>}
 
         <div className="flex gap-2">
@@ -231,6 +255,7 @@ function Session({ id }: { id: string }) {
         </div>
         <Report key={q.question_id} question={q.question_id} />
       </article>
+      )}
 
       {error && <p className="error" role="alert">{error}</p>}
       <div className="flex gap-2">
