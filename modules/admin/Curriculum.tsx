@@ -58,17 +58,37 @@ function Curriculum() {
 
       {tree.map((s) => (
         <section key={s.id} className="card">
-          <div className="flex justify-between items-center gap-2"><h2 className="font-bold text-lg">{s.level} · {s.name}</h2>{tools("subjects", s.id, s.name)}</div>
+          <div className="flex justify-between items-center gap-2"><h2 className="font-bold text-lg">{s.level} · {s.name}{s.archived && <span className="muted"> (old version)</span>}</h2>{tools("subjects", s.id, s.name)}</div>
+          <p className="muted">{s.curriculum}{s.academic_year && ` · ${s.academic_year}`}{s.optional && " · optional subject"}</p>
+          {!s.archived && (
+            <div className="flex flex-wrap gap-2 items-center">
+              <label className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={!!s.optional} onChange={(e) => run(supabase.from("subjects").update({ optional: e.target.checked }).eq("id", s.id))} />Optional (4th) subject</label>
+              <button className="btn" onClick={() => { const y = prompt("Academic year, e.g. 2026-27", s.academic_year ?? ""); if (y !== null) run(supabase.from("subjects").update({ academic_year: y.trim() || null }).eq("id", s.id)); }}>Academic year</button>
+              {me.role === "admin" && <button className="btn" onClick={() => {
+                const name = prompt(`New curriculum version of ${s.name}. Chapters and topics are copied, questions stay with the old one. Name it:`, "NCTB ")?.trim();
+                if (name && name !== "NCTB") run(supabase.rpc("admin_new_curriculum_version", { p_subject: s.id, p_curriculum: name, p_year: prompt("Academic year (optional)") ?? "" }));
+              }}>New version</button>}
+            </div>
+          )}
           {s.chapters.map((c) => (
             <details key={c.id} className="border-t mt-2 pt-2" style={{ borderColor: "var(--line)" }}>
               <summary className="cursor-pointer min-h-11">{chapterLabel(c)} <span className="muted">· {c.topics.length} topics</span></summary>
               <div className="pl-3 space-y-1">
                 {tools("chapters", c.id, c.name)}
+                <label className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={c.in_syllabus !== false} onChange={(e) => run(supabase.from("chapters").update({ in_syllabus: e.target.checked }).eq("id", c.id))} />In the board syllabus</label>
+                <button className="btn" onClick={() => { const r = prompt("NCTB book reference, e.g. Chapter 3", c.nctb_ref ?? ""); if (r !== null) run(supabase.from("chapters").update({ nctb_ref: r.trim() || null }).eq("id", c.id)); }}>NCTB: {c.nctb_ref || "not set"}</button>
                 {c.topics.map((t) => (
-                  <div key={t.id} className="flex items-center gap-2">
-                    <span className="flex-1">{t.name}</span>
-                    <Link className="btn" href={`/admin/import?topic=${t.id}`}>+ Questions</Link>
-                    {tools("topics", t.id, t.name)}
+                  <div key={t.id}>
+                    <div className="flex items-center gap-2">
+                      <span className="flex-1">{t.name}</span>
+                      <Link className="btn" href={`/admin/import?topic=${t.id}`}>+ Questions</Link>
+                      {tools("topics", t.id, t.name)}
+                    </div>
+                    <details className="pl-4">
+                      <summary className="cursor-pointer muted min-h-11 content-center">{t.subtopics?.length ?? 0} subtopics</summary>
+                      {t.subtopics?.map((x) => <div key={x.id} className="flex items-center gap-2"><span className="flex-1">{x.name}</span>{tools("subtopics", x.id, x.name)}</div>)}
+                      <AddName placeholder="New subtopic" onAdd={(name) => run(supabase.from("subtopics").insert({ topic_id: t.id, name, position: t.subtopics?.length ?? 0 }))} />
+                    </details>
                   </div>
                 ))}
                 <AddName placeholder="New topic" onAdd={(name) => run(supabase.from("topics").insert({ chapter_id: c.id, name, position: c.topics.length }))} />

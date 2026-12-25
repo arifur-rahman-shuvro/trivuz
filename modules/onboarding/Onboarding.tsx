@@ -9,7 +9,7 @@ import { supabase } from "@/lib/supabase";
 function Onboarding() {
   const me = useMe();
   const router = useRouter();
-  const [draft, setDraft] = useState<Draft>({ level: me.level, group_name: me.group_name, subject_ids: me.subject_ids, daily_target: me.daily_target, exam_date: me.exam_date, avatar: me.avatar });
+  const [draft, setDraft] = useState<Draft>({ level: me.level, group_name: me.group_name, subject_ids: me.subject_ids, daily_target: me.daily_target, exam_date: me.exam_date, avatar: me.avatar, optional_subject_id: me.optional_subject_id, weekly_target: me.weekly_target });
   const [consent, setConsent] = useState<Consent>({ consent_by: me.consent_by, guardian_name: me.guardian_name });
   const [error, setError] = useState("");
   return (

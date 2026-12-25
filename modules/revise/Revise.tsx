@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Shell from "@/shell/Shell";
+import Rich from "@/ui/Rich";
 import { rpc } from "@/lib/supabase";
 import { chapterLabel } from "@/lib/curriculum";
 import { stat } from "@/lib/stats";
@@ -86,6 +87,8 @@ function Revise() {
         </section>
       )}
 
+      <History />
+
       <section className="card space-y-1">
         <h2 className="font-semibold">By chapter and topic</h2>
         {!chapters.length && <p className="muted">Nothing here yet. Questions appear after you get one wrong or mark it as a guess.</p>}
@@ -103,6 +106,28 @@ function Revise() {
         ))}
       </section>
     </>
+  );
+}
+
+type Done = { at: string; ok: boolean; stem: string };
+
+/** Loaded only when opened. */
+function History() {
+  const [rows, setRows] = useState<Done[] | null>(null);
+  return (
+    <details className="card" onToggle={(e) => { if (e.currentTarget.open && !rows) rpc<Done[]>("revision_history").then(setRows, () => setRows([])); }}>
+      <summary className="cursor-pointer min-h-11 content-center font-semibold">Revision history</summary>
+      {!rows && <p className="muted">Loading…</p>}
+      {rows?.length === 0 && <p className="muted">Questions you get wrong and try again will be listed here.</p>}
+      <ul>
+        {rows?.map((r, i) => (
+          <li key={i} className="flex gap-2 py-1 border-t" style={{ borderColor: "var(--line)" }}>
+            <span aria-label={r.ok ? "Correct" : "Wrong"} className={r.ok ? "success" : "error"}>{r.ok ? "✓" : "✗"}</span>
+            <span className="flex-1 min-w-0"><Rich text={r.stem} /><span className="muted block text-xs">{new Date(r.at).toLocaleString()}</span></span>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 

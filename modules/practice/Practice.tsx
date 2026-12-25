@@ -26,16 +26,24 @@ function Practice() {
   const [boards, setBoards] = useState<string[]>([]);
   const [years, setYears] = useState<number[]>([]);
   const [error, setError] = useState("");
+  const [paper, setPaper] = useState(0);
+  const [syllabus, setSyllabus] = useState(false);
+  const [subs, setSubs] = useState<Set<string>>(new Set());
+  const [subCounts, setSubCounts] = useState<{ subtopic_id: string; total: number }[]>([]);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     Promise.all([loadTree(), rpc<Count[]>("qbank_counts")]).then(([t, c]) => { setTree(t); setCounts(c); }, (e) => setError(e.message));
+    rpc<{ subtopic_id: string; total: number }[]>("subtopic_counts").then(setSubCounts, () => {});
   }, []);
 
   const field = filter === "all" ? "total" : filter;
   const sum = (ids: string[]) => counts.filter((c) => ids.includes(c.topic_id) && difficulty.includes(c.difficulty)
     && (!boards.length || boards.includes(c.board ?? "")) && (!years.length || years.includes(c.year ?? 0))).reduce((n, c) => n + c[field], 0);
-  const available = sum([...picked]);
+  const inSubs = (id: string) => subCounts.find((c) => c.subtopic_id === id)?.total ?? 0;
+  // Subtopics inside a ticked topic are already counted by the topic.
+  const loose = (tree ?? []).flatMap((s) => s.chapters.flatMap((c) => c.topics.filter((t) => !picked.has(t.id)).flatMap((t) => (t.subtopics ?? []).filter((x) => subs.has(x.id)).map((x) => x.id))));
+  const available = sum([...picked]) + loose.reduce((n, id) => n + inSubs(id), 0);
 
   function toggle(ids: string[]) {
     const next = new Set(picked);
@@ -62,10 +70,13 @@ function Practice() {
     }
   }
 
-  const subjects = tree && (everySubject ? tree : mySubjects(tree, me));
+  const current = tree?.filter((s) => !s.archived);
+  const subjects = current && (everySubject ? current : mySubjects(current, me)).map((s) => ({ ...s, chapters: s.chapters.filter((c) => (!paper || c.paper === paper) && (!syllabus || c.in_syllabus !== false)) }));
+  const hasPapers = current?.some((s) => s.chapters.some((c) => c.paper));
+  const narrow = (patch: () => void) => { patch(); setPicked(new Set()); setSubs(new Set()); };
   const everything = subjects?.flatMap(subjectTopics) ?? [];
   const bank = counts.filter((c) => everything.includes(c.topic_id)).reduce((n, c) => n + c.total, 0);
-  const create = (topics: string[], f: string, levels: string[], n: number, m: string, extra: { p_boards?: string[]; p_years?: number[] } = {}) =>
+  const create = (topics: string[], f: string, levels: string[], n: number, m: string, extra: { p_boards?: string[]; p_years?: number[]; p_subtopics?: string[] } = {}) =>
     open(() => rpc<string>("create_session", { p_topics: topics, p_filter: f, p_difficulty: levels, p_count: n, p_mode: m, ...extra }));
   const allBoards = [...new Set(counts.flatMap((c) => (c.board ? [c.board] : [])))].sort();
   const allYears = [...new Set(counts.flatMap((c) => (c.year ? [c.year] : [])))].sort((a, b) => b - a);
@@ -136,8 +147,16 @@ function Practice() {
 
       <section className="card">
         <h2 className="font-semibold">Subjects, chapters and topics</h2>
-        {tree && tree.length > mySubjects(tree, me).length && (
-          <label className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={everySubject} onChange={(e) => { setEverySubject(e.target.checked); setPicked(new Set()); }} />Show all subjects</label>
+        {current && current.length > mySubjects(current, me).length && (
+          <label className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={everySubject} onChange={(e) => narrow(() => setEverySubject(e.target.checked))} />Show all subjects</label>
+        )}
+        {hasPapers && (
+          <div className="flex gap-2 my-1" role="group" aria-label="Paper">
+            {[[0, "Both papers"], [1, "Paper 1"], [2, "Paper 2"]].map(([v, l]) => <button key={v} className={`btn flex-1 !px-1 ${paper === v ? "chip-on" : ""}`} aria-pressed={paper === v} onClick={() => narrow(() => setPaper(v as number))}>{l}</button>)}
+          </div>
+        )}
+        {current?.some((s) => s.chapters.some((c) => c.in_syllabus === false)) && (
+          <label className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={syllabus} onChange={(e) => narrow(() => setSyllabus(e.target.checked))} />Board syllabus chapters only</label>
         )}
         {!tree && !error && <p className="muted">Loading…</p>}
         {tree?.length === 0 && <p className="muted">No subjects yet. An admin needs to add them.</p>}
@@ -149,7 +168,17 @@ function Practice() {
                 <summary className="cursor-pointer">
                   <span className="inline-flex w-[calc(100%-1.5rem)] align-middle">{box(c.topics.map((t) => t.id), chapterLabel(c))}</span>
                 </summary>
-                <div className="pl-6">{c.topics.map((t) => <div key={t.id} className="flex">{box([t.id], t.name)}</div>)}</div>
+                <div className="pl-6">{c.topics.map((t) => (
+                  <div key={t.id}>
+                    <div className="flex">{box([t.id], t.name)}</div>
+                    {t.subtopics?.map((x) => (
+                      <label key={x.id} className="flex items-center gap-2 min-h-11 pl-6 cursor-pointer">
+                        <input type="checkbox" checked={picked.has(t.id) || subs.has(x.id)} disabled={picked.has(t.id) || !inSubs(x.id)} onChange={() => { const next = new Set(subs); if (!next.delete(x.id)) next.add(x.id); setSubs(next); }} />
+                        <span className="flex-1">{x.name}</span><span className="muted">{inSubs(x.id)}</span>
+                      </label>
+                    ))}
+                  </div>
+                ))}</div>
               </details>
             ))}
           </div>
@@ -162,7 +191,7 @@ function Practice() {
         </label>
         <p className="muted">{available} available in your selection.</p>
         <button className="btn btn-primary w-full" disabled={busy || !available || !difficulty.length || count < 1} onClick={() => create([...picked], filter, difficulty, Math.min(100, Math.max(1, count)), mode,
-          { ...(boards.length && { p_boards: boards }), ...(years.length && { p_years: years }) })}>Start test</button>
+          { ...(boards.length && { p_boards: boards }), ...(years.length && { p_years: years }), ...(loose.length && { p_subtopics: loose }) })}>Start test</button>
       </section>
     </>
   );

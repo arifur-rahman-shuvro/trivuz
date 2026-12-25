@@ -8,6 +8,7 @@ export const ADMIN_LINKS: readonly AdminLink[] = [
   { href: "/admin/import", label: "Add questions", group: "Content", perm: "content" },
   { href: "/admin/review", label: "Review queue", group: "Content", perm: "review" },
   { href: "/admin/curriculum", label: "Curriculum", group: "Content", perm: "content" },
+  { href: "/admin/notes", label: "Notes and formulas", group: "Content", perm: "content" },
   { href: "/admin/reports", label: "Reports", group: "Content", perm: "content" },
   { href: "/admin/sources", label: "Question sources", group: "Content", perm: "content" },
   { href: "/admin/exams", label: "Exams", group: "Assessment", perm: "exams" },

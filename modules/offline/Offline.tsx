@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Rich from "@/ui/Rich";
+import NoteList from "@/ui/NoteList";
+import { savedNotes, type Note } from "@/lib/notes";
 import { answerOffline, clearOffline, download, getPack, queued, sync } from "@/lib/offline";
 import { filterPack, firstOpen, type Pack } from "@/lib/offlinePack";
 
@@ -16,6 +18,8 @@ export default function Offline() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const shownAt = useRef(Date.now());
+  const [notes, setNotes] = useState<Note[]>([]);
+  useEffect(() => setNotes(savedNotes()), []);
 
   useEffect(() => {
     let first = true;
@@ -124,6 +128,7 @@ export default function Offline() {
           </div>
         </>
       )}
+      {notes.length > 0 && <><h2 className="font-semibold text-lg">Saved notes</h2><NoteList notes={notes} /></>}
       <p className="muted">Offline answers count for your revision, history and progress. They earn no XP and do not affect rankings.</p>
       {pack && <button className="btn w-full" disabled={busy} onClick={() => {
         if (confirm(waiting ? `${waiting} answers are not synced yet and will be lost. Remove anyway?` : "Remove the saved questions from this device?"))

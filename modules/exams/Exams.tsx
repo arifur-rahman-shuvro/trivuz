@@ -15,6 +15,7 @@ function Exams() {
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [kind, setKind] = useState("");
 
   useEffect(() => {
     supabase.from("exams").select("*").eq("status", "published").is("tournament_id", null).order("created_at", { ascending: false }).limit(100)
@@ -41,7 +42,13 @@ function Exams() {
       {error && <p className="error" role="alert">{error}</p>}
       {!exams && !error && <p className="muted">Loading…</p>}
       {exams?.length === 0 && <p className="muted">No exams yet. You can still build a timed test in <Link href="/practice" className="underline">Practice</Link>.</p>}
-      {exams?.filter((e) => !me.level || me.role !== "student" || e.level === me.level).map((e) => {
+      {exams && new Set(exams.map((e) => e.kind)).size > 1 && (
+        <select className="input" aria-label="Kind of exam" value={kind} onChange={(e) => setKind(e.target.value)}>
+          <option value="">All kinds</option>
+          {[...new Set(exams.map((e) => e.kind))].map((k) => <option key={k} value={k}>{KINDS[k]}</option>)}
+        </select>
+      )}
+      {exams?.filter((e) => (!kind || e.kind === kind) && (!me.level || me.role !== "student" || e.level === me.level)).map((e) => {
         const state = windowState(e);
         const mine = attempts.filter((a) => a.exam_id === e.id);
         const running = mine.find((a) => !a.finished);
@@ -63,6 +70,7 @@ function Exams() {
       {attempts.length > 0 && (
         <>
           <h2 className="font-semibold text-lg">My attempts</h2>
+          <Trend attempts={attempts} />
           <ul className="space-y-2">
             {attempts.map((a, i) => {
               const before = attempts.slice(i + 1).find((x) => x.exam_id === a.exam_id && x.score !== null);
@@ -81,6 +89,24 @@ function Exams() {
         </>
       )}
     </>
+  );
+}
+
+/** Percentage of the last released exam results, oldest first. */
+function Trend({ attempts }: { attempts: Attempt[] }) {
+  const points = attempts.filter((a) => a.released && a.score !== null).slice(0, 12).reverse().map((a) => ({ a, p: Math.max(0, percent(a)!) }));
+  if (points.length < 2) return null;
+  const x = (i: number) => 12 + (i * 296) / (points.length - 1), y = (p: number) => 104 - p * 0.9;
+  return (
+    <figure className="card">
+      <figcaption className="font-semibold">Score trend (%)</figcaption>
+      <svg viewBox="0 0 320 120" className="w-full" role="img" aria-label={`Last ${points.length} exam scores: ${points.map((q) => q.p + "%").join(", ")}`}>
+        {[0, 50, 100].map((v) => <line key={v} x1="12" x2="308" y1={y(v)} y2={y(v)} stroke="var(--line)" />)}
+        <polyline fill="none" stroke="var(--accent)" strokeWidth="3" points={points.map((q, i) => `${x(i)},${y(q.p)}`).join(" ")} />
+        {points.map((q, i) => <circle key={q.a.id} cx={x(i)} cy={y(q.p)} r="4" fill="var(--accent)"><title>{`${q.a.title}: ${q.p}%`}</title></circle>)}
+      </svg>
+      <p className="muted text-sm">Latest {points.at(-1)!.p}% · first shown {points[0].p}%</p>
+    </figure>
   );
 }
 

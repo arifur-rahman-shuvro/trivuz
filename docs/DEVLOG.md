@@ -66,3 +66,10 @@
 - Player reports, leaderboard moderation, notification switches, question source management.
 - Still open: email verification and password-reset links need the Supabase Auth settings.
 - Database checked with a rolled-back test; screens checked with mocked data, not real accounts.
+
+## 2026-12-25 — Curriculum depth and study tools (M1–M3)
+
+- Subtopics, curriculum versions, academic year, board-syllabus and NCTB mapping, optional subject, weekly target.
+- Solution steps, Excel (.xlsx) import, paper filter, exam kind filter and score trend, revision history.
+- OMR answer sheet for timed tests; chapter notes and formula sheets, readable offline once opened.
+- A new curriculum version copies chapters and topics only; questions stay with the old version until re-imported.

@@ -1,6 +1,6 @@
 export type Entry = { id: number; actor: string | null; action: "insert" | "update" | "delete"; target: string; target_id: string | null; detail: { name?: string; status?: string; was?: string; role?: string; edited?: boolean; suspended?: boolean; reason?: string; enabled?: string; note?: string } | null; at: string };
 
-const THING: Record<string, string> = { subjects: "subject", chapters: "chapter", topics: "topic", questions: "question", exams: "exam", announcements: "announcement", feature_flags: "setting", profiles: "account", xp_rules: "XP rule", achievements: "badge", quest_templates: "mission", boss_templates: "boss battle" };
+const THING: Record<string, string> = { subjects: "subject", chapters: "chapter", topics: "topic", questions: "question", exams: "exam", announcements: "announcement", feature_flags: "setting", profiles: "account", xp_rules: "XP rule", achievements: "badge", quest_templates: "mission", boss_templates: "boss battle", subtopics: "subtopic", study_notes: "note" };
 const VERB = { insert: "added", update: "changed", delete: "deleted" };
 
 /** One log row as a sentence without the actor's name. */
