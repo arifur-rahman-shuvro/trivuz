@@ -73,3 +73,10 @@
 - Solution steps, Excel (.xlsx) import, paper filter, exam kind filter and score trend, revision history.
 - OMR answer sheet for timed tests; chapter notes and formula sheets, readable offline once opened.
 - A new curriculum version copies chapters and topics only; questions stay with the old version until re-imported.
+
+## 2026-12-25 — Design and accessibility
+
+- Accent colours, text size, sound and vibration switches (off by default), XP and level-up effects, reduced-motion support.
+- Skip link, page titles, screen-reader answers, Bangla text marked as Bangla, tappable charts.
+- Automated axe-core WCAG A/AA checks on the main screens (mocked data). Not tested with a real screen reader.
+- Bangla interface stays unbuilt: the roadmap marks it as future and the app language is English.

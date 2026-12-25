@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Rich from "@/ui/Rich";
+import { feedback } from "@/lib/feedback";
 import NoteList from "@/ui/NoteList";
 import { savedNotes, type Note } from "@/lib/notes";
 import { answerOffline, clearOffline, download, getPack, queued, sync } from "@/lib/offline";
@@ -112,7 +113,7 @@ export default function Offline() {
                   <div key={`${q.version_id}:${i}`}>
                     <button role="radio" aria-checked={chosen === i} disabled={shown} className="w-full text-left rounded-xl border p-3 flex gap-3"
                       style={right ? { background: "var(--okbg)", borderColor: "var(--ok)" } : wrong ? { background: "var(--badbg)", borderColor: "var(--bad)" } : { borderColor: "var(--line)" }}
-                      onClick={() => answerOffline(q.version_id, i, Math.round((Date.now() - shownAt.current) / 1000)).catch((e) => setMsg({ ok: false, text: e.message }))}>
+                      onClick={() => (feedback(i === q.correct ? "right" : "wrong"), answerOffline(q.version_id, i, Math.round((Date.now() - shownAt.current) / 1000)).catch((e) => setMsg({ ok: false, text: e.message })))}>
                       <b>{L[i]}</b><span className="flex-1"><Rich text={o} /></span>{right && <span>✓ Correct</span>}{wrong && <span>✗ Your answer</span>}
                     </button>
                     {shown && q.option_explanations[i] && <p className="muted pl-9"><Rich text={q.option_explanations[i]} /></p>}

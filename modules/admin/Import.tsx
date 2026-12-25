@@ -55,7 +55,7 @@ function Import() {
           <p className="muted">
             Required: question, options (4 to 6), answer (A, B, C, D). Optional: explanation, option_explanations, difficulty (easy, medium, hard), board, year, source, statements (for i, ii, iii), steps (a list, for step-by-step solutions), subtopic (create it in Curriculum first), stimulus with the same group value (shared stem). Math goes between $ signs. Tables: one row per line, like | x | y |.
           </p>
-          <pre className="overflow-auto max-h-72 text-sm rounded-lg p-3" style={{ background: "var(--soft)" }}>{template(path)}</pre>
+          <pre tabIndex={0} aria-label="JSON format" className="overflow-auto max-h-72 text-sm rounded-lg p-3" style={{ background: "var(--soft)" }}>{template(path)}</pre>
           <button className="btn" onClick={async () => { try { await navigator.clipboard.writeText(template(path)); setCopied(true); } catch { setError("Copy failed. Select the text and copy it."); } }}>{copied ? "Copied ✓" : "Copy format"}</button>
         </section>
       )}

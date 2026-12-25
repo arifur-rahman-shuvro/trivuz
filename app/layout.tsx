@@ -5,7 +5,7 @@ import type { Metadata, Viewport } from "next";
 export const metadata: Metadata = { title: "ত্রিভুজ", description: "SSC and HSC MCQ practice", icons: { icon: "/icon-192.png", apple: "/icon-192.png" }, appleWebApp: { capable: true, title: "ত্রিভুজ" } };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#6d4ae0" };
 
-const themeScript = `try{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var d=document.documentElement.dataset;d.theme=t;d.accent=localStorage.getItem("accent")||"violet";d.textSize=localStorage.getItem("textSize")||""}catch(e){}`;
 // Runs before the app loads, because the browser may offer installation that early.
 const pwaScript = `addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.installPrompt=e;dispatchEvent(new Event("installchange"))});addEventListener("appinstalled",function(){window.installPrompt=null;dispatchEvent(new Event("installchange"))});if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(function(){})`;
 

@@ -21,6 +21,16 @@ export default function LevelCard() {
   const [p, setP] = useState<Progression | null>(null);
   const [q, setQ] = useState<Quests | null>(null);
   const [recent, setRecent] = useState<{ key: string; name: string; icon: string }[]>([]);
+  const [gained, setGained] = useState(0);
+  // XP earned since this device last showed the card.
+  useEffect(() => {
+    if (!p) return;
+    try {
+      const before = Number(localStorage.getItem("seenXp") ?? p.xp);
+      localStorage.setItem("seenXp", String(p.xp));
+      if (p.xp > before) setGained(p.xp - before);
+    } catch {}
+  }, [p]);
   useEffect(() => {
     (async () => {
       const quests = await rpc<Quests>("my_quests").catch(() => null);
@@ -38,8 +48,9 @@ export default function LevelCard() {
   const daily = q?.active.filter((m) => m.period === "daily") ?? [];
   return (
     <>
-      <Link href="/rewards" className="card block">
+      <Link href="/rewards" className="card card-hero block">
         <LevelBar p={p} />
+        {gained > 0 && <p className="xp-gain" role="status">+{gained} XP</p>}
         <div className="muted flex justify-between"><span>+{p.today_xp} XP today{p.multiplier > 100 && ` · ×${p.multiplier / 100} streak bonus`}</span><span>{p.badges.length} badges →</span></div>
         {recent.length > 0 && <p className="text-sm mt-1">Recent: {recent.map((a) => `${a.icon} ${a.name}`).join(" · ")}</p>}
       </Link>
