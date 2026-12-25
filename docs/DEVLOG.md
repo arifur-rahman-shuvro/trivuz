@@ -80,3 +80,11 @@
 - Skip link, page titles, screen-reader answers, Bangla text marked as Bangla, tappable charts.
 - Automated axe-core WCAG A/AA checks on the main screens (mocked data). Not tested with a real screen reader.
 - Bangla interface stays unbuilt: the roadmap marks it as future and the app language is English.
+
+## 2026-12-25 — Security and release
+
+- Found and closed: two newer tables still had TRUNCATE rights for app users. Default privileges changed so it does not recur.
+- App error and slow-load log (Admin → App errors), fast-answer list under Match flags, content backup download, security headers.
+- Tests: smoke test and page load test in CI; database security, flow and speed scripts in supabase/tests. 2000 made-up students: busiest queries under 60 ms (rolled back).
+- Core data records listed in the roadmap were checked against the database tables.
+- Not done: automatic database backups (needs a paid plan or a trusted computer), email verification and reset links (Supabase Auth settings).
