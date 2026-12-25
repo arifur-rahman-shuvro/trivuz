@@ -12,6 +12,7 @@ import { signOut } from "@/lib/push";
 import InstallCard from "@/ui/InstallCard";
 import { lowData } from "@/lib/lowData";
 import Avatar from "@/ui/Avatar";
+import Appearance from "@/ui/Appearance";
 import Showcase from "@/ui/Showcase";
 import ConsentFields, { type Consent } from "@/ui/ConsentFields";
 import { photoPath, removePhoto, savePhoto } from "@/lib/photo";
@@ -128,6 +129,7 @@ function Me() {
           {THEMES.map(([v, l]) => <button key={v} className={`btn flex-1 ${theme === v ? "chip-on" : ""}`} aria-pressed={theme === v} onClick={() => choose(v)}>{l}</button>)}
         </div>
       </section>
+      <Appearance />
       <label className="card flex items-center gap-3 cursor-pointer">
         <input type="checkbox" checked={shuffle} onChange={(e) => { setShuffle(e.target.checked); try { localStorage.setItem("shuffle", e.target.checked ? "1" : "0"); } catch {} }} />
         <span>Shuffle answer options<span className="muted block">Saved on this device.</span></span>

@@ -8,6 +8,7 @@ import Shell, { useMe } from "@/shell/Shell";
 import Rich from "@/ui/Rich";
 import { optionOrder } from "@/lib/shuffle";
 import { marks } from "@/lib/exam";
+import { feedback } from "@/lib/feedback";
 import { rpc, supabase } from "@/lib/supabase";
 
 type Q = {
@@ -86,6 +87,14 @@ function Session({ id }: { id: string }) {
     return () => { live = false; };
   }, [id, revealed]);
 
+  // Only for an answer given just now in tutor mode, not when reviewing.
+  const answered = useRef<number | null>(null);
+  useEffect(() => {
+    if (!current?.key || answered.current !== current.position) return;
+    answered.current = null;
+    feedback(current.selected === current.key.correct ? "right" : "wrong");
+  }, [current]);
+
   async function run(fn: () => Promise<unknown>) {
     setBusy(true);
     try { await fn(); await load(); } catch (e) { setError((e as Error).message); }
@@ -112,6 +121,7 @@ function Session({ id }: { id: string }) {
     run(async () => {
       // Recorded before the answer is shown, so it says how the student really felt.
       if (sure && data.mode === "tutor") await rpc("set_confidence", { p_session: id, p_position: q.position, p_confidence: sure });
+      if (data.mode === "tutor") answered.current = q.position;
       await rpc("answer_question", { p_session: id, p_position: q.position, p_selected: option, p_seconds: q.seconds + Math.round((Date.now() - shownAt.current) / 1000) });
     });
 
@@ -206,7 +216,8 @@ function Session({ id }: { id: string }) {
         <div className="text-lg font-medium"><Rich text={q.stem} /></div>
         {q.statements.length > 0 && <ol>{q.statements.map((s, i) => <li key={i}>{ROMAN[i] ?? i + 1}. <Rich text={s} /></li>)}</ol>}
 
-        <div className="space-y-2" role="radiogroup">
+        {q.key && q.selected !== null && <p className="sr-only" role="status">{q.selected === q.key.correct ? "Correct" : "Wrong"}</p>}
+        <div className="space-y-2" role="radiogroup" aria-label="Options">
           {order.map((i, shown) => {
             const o = q.options[i];
             const right = q.key?.correct === i;

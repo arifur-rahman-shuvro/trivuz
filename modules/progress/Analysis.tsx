@@ -23,19 +23,21 @@ function Lines({ title, rows, empty }: { title: string; rows: (Sum & { name: str
 
 function Columns({ title, items }: { title: string; items: (Sum & { label: string })[] }) {
   const top = Math.max(1, ...items.map((i) => i.n));
+  const [picked, setPicked] = useState("");
+  const chosen = items.find((i) => i.label === picked);
   return (
     <section className="card">
       <h2 className="font-semibold">{title}</h2>
       <div className="flex items-end gap-1 h-32">
         {items.map((i) => (
-          <div key={i.label} className="flex-1 flex flex-col justify-end items-center h-full" title={`${i.label}: ${line(i)}`}>
+          <button key={i.label} type="button" className={`flex-1 flex flex-col justify-end items-center h-full cursor-pointer rounded ${picked === i.label ? "chip-on" : ""}`} aria-pressed={picked === i.label} aria-label={`${i.label}: ${line(i)}`} onClick={() => setPicked(picked === i.label ? "" : i.label)}>
             <span className="text-[10px] muted">{i.n ? (i.accuracy === null ? "" : `${i.accuracy}%`) : ""}</span>
             <span className="w-full rounded-t" style={{ height: `${(80 * i.n) / top}%`, background: "var(--accent)" }} />
             <span className="text-[10px] muted">{i.label}</span>
-          </div>
+          </button>
         ))}
       </div>
-      <p className="muted text-xs">Height: questions answered. Number: accuracy.</p>
+      <p className="muted text-xs" aria-live="polite">{chosen ? `${chosen.label}: ${line(chosen)}` : "Height: questions answered. Number: accuracy. Tap a bar for details."}</p>
     </section>
   );
 }

@@ -94,18 +94,19 @@ function Exams() {
 
 /** Percentage of the last released exam results, oldest first. */
 function Trend({ attempts }: { attempts: Attempt[] }) {
+  const [at, setAt] = useState(-1);
   const points = attempts.filter((a) => a.released && a.score !== null).slice(0, 12).reverse().map((a) => ({ a, p: Math.max(0, percent(a)!) }));
   if (points.length < 2) return null;
   const x = (i: number) => 12 + (i * 296) / (points.length - 1), y = (p: number) => 104 - p * 0.9;
   return (
     <figure className="card">
       <figcaption className="font-semibold">Score trend (%)</figcaption>
-      <svg viewBox="0 0 320 120" className="w-full" role="img" aria-label={`Last ${points.length} exam scores: ${points.map((q) => q.p + "%").join(", ")}`}>
+      <svg viewBox="0 0 320 120" className="w-full" role="group" aria-label={`Last ${points.length} exam scores: ${points.map((q) => q.p + "%").join(", ")}`}>
         {[0, 50, 100].map((v) => <line key={v} x1="12" x2="308" y1={y(v)} y2={y(v)} stroke="var(--line)" />)}
         <polyline fill="none" stroke="var(--accent)" strokeWidth="3" points={points.map((q, i) => `${x(i)},${y(q.p)}`).join(" ")} />
-        {points.map((q, i) => <circle key={q.a.id} cx={x(i)} cy={y(q.p)} r="4" fill="var(--accent)"><title>{`${q.a.title}: ${q.p}%`}</title></circle>)}
+        {points.map((q, i) => <circle key={q.a.id} cx={x(i)} cy={y(q.p)} r={at === i ? 7 : 5} fill="var(--accent)" className="cursor-pointer" tabIndex={0} onClick={() => setAt(i)} onFocus={() => setAt(i)}><title>{`${q.a.title}: ${q.p}%`}</title></circle>)}
       </svg>
-      <p className="muted text-sm">Latest {points.at(-1)!.p}% · first shown {points[0].p}%</p>
+      <p className="muted text-sm" aria-live="polite">{points[at] ? `${points[at].a.title}: ${points[at].p}% on ${new Date(points[at].a.created_at).toLocaleDateString()}` : `Latest ${points.at(-1)!.p}% · first shown ${points[0].p}%. Tap a point for details.`}</p>
     </figure>
   );
 }

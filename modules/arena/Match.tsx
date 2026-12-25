@@ -5,6 +5,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Shell from "@/shell/Shell";
 import Avatar from "@/ui/Avatar";
 import ReportPlayer from "@/ui/ReportPlayer";
+import { feedback } from "@/lib/feedback";
 import Rich from "@/ui/Rich";
 import LevelCard from "@/ui/LevelCard";
 import { rpc } from "@/lib/supabase";
@@ -84,6 +85,8 @@ function Room({ id, kind, scope }: { id: string; kind: string | null; scope: str
   // Ask at once when the time for a question runs out, so the answer shows without delay.
   const closed = m?.status === "live" && m.position > 0 && time.left === 0;
   useEffect(() => { if (closed) refresh.current(); }, [closed]);
+  const key = m?.question?.correct ?? null, mySelected = m?.question?.selected ?? null;
+  useEffect(() => { if (key !== null && mySelected !== null) feedback(key === mySelected ? "right" : "wrong"); }, [key, mySelected, m?.position]);
 
   const join = useCallback(async (rematch: boolean) => {
     if (!m) return;

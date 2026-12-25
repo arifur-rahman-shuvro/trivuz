@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { feedback } from "@/lib/feedback";
 import { TIERS, type Badge, type Progression } from "@/lib/xp";
 
 /** Shown once, when a level or badge has just been earned. */
@@ -11,12 +12,18 @@ export default function Celebrate({ data, missions }: { data: Progression; missi
     if (!data.leveled_up && !data.new.length && !missions?.length) return;
     (data.new.length ? supabase.from("achievements").select("*").in("key", data.new) : Promise.resolve({ data: [] })).then(({ data: rows }) => {
       setBadges((rows ?? []) as Badge[]);
-      if (!dialog.current?.open) dialog.current?.showModal();
+      if (!dialog.current?.open) {
+        dialog.current?.showModal();
+        feedback("win");
+      }
     });
   }, [data, missions]);
   return (
     <dialog ref={dialog} className="sheet" aria-label="New reward">
-      <div className="p-5 text-center space-y-3">
+      <div className="confetti" aria-hidden="true">
+        {Array.from({ length: 24 }, (_, i) => <i key={i} style={{ left: `${(i * 41) % 100}%`, background: ["#f5b301", "#e0457b", "#2b9d63", "#3b82f6", "#8b5cf6"][i % 5], animationDelay: `${(i % 8) * 90}ms` }} />)}
+      </div>
+      <div className="relative p-5 text-center space-y-3">
         {data.leveled_up && <div className="pop"><div className="text-5xl">🎉</div><h2 className="text-2xl font-bold">Level {data.level}</h2></div>}
         {missions?.map((m) => <p key={m} className="pop font-semibold">✅ Mission complete: {m}</p>)}
         {badges.length > 0 && <p className="font-semibold">{badges.length === 1 ? "New badge" : `${badges.length} new badges`}</p>}

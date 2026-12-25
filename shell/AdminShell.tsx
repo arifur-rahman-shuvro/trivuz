@@ -41,6 +41,7 @@ export default function AdminShell({ children, perm = "staff" }: { children: Rea
   return (
     <MeContext.Provider value={me}>
       <div data-space="admin" className="min-h-dvh">
+        <a href="#main" className="skip btn btn-primary">Skip to content</a>
         <header className="admin-top">
           <Link href="/admin" className="text-xl font-bold">ত্রিভুজ <span className="admin-badge">ADMIN</span></Link>
           <SpaceSwitcher me={me} space="admin" />
@@ -56,7 +57,7 @@ export default function AdminShell({ children, perm = "staff" }: { children: Rea
               </div>
             ))}
           </nav>
-          <main className="p-4 space-y-4 min-w-0 pb-28 lg:pb-8">
+          <main id="main" tabIndex={-1} className="p-4 space-y-4 min-w-0 pb-28 lg:pb-8">
             {can(me.role, perm) ? children : <p className="error">Your role cannot open this page.</p>}
           </main>
         </div>

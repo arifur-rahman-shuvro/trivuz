@@ -30,6 +30,12 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   }, []);
   const staff = !!me && can(me.role, "staff");
 
+  // Each screen gets its own title, so screen readers and tabs can tell them apart.
+  useEffect(() => {
+    const name = path === "/" ? "Home" : path.split("/")[1];
+    document.title = `${name[0].toUpperCase()}${name.slice(1)} · ত্রিভুজ`;
+  }, [path, me]);
+
   // Staff who were last in the admin panel reopen there.
   useEffect(() => {
     if (!staff || path !== "/") return;
@@ -60,6 +66,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <MeContext.Provider value={me}>
+      <a href="#main" className="skip btn btn-primary">Skip to content</a>
       <div className="mx-auto min-h-dvh max-w-5xl lg:grid lg:grid-cols-[220px_1fr] print:block">
         <aside className="lg:sticky lg:top-0 lg:h-dvh lg:border-r lg:border-[var(--line)] lg:p-4 lg:flex lg:flex-col">
           <Link href="/" className="hidden lg:block text-2xl font-bold mb-6 px-3" style={{ color: "var(--accent)" }}>ত্রিভুজ</Link>
@@ -75,7 +82,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               <div className="flex items-center gap-2">{wide === false && <Bell prefs={me.notify} />}{account(false)}</div>
             </header>
           )}
-          <main className="p-4 space-y-4">{children}</main>
+          <main id="main" tabIndex={-1} className="p-4 space-y-4">{children}</main>
         </div>
       </div>
     </MeContext.Provider>

@@ -21,7 +21,7 @@ Milestones run in order M1 → M11. A milestone closes only when its boxes are t
 | M9 | Competitive arena | 25/25 |
 | M10 | Public tournaments and championships | 23/23 |
 | M11 | Offline, performance and release hardening | 15/16 |
-| Always | Checked in every milestone | 21/116 |
+| Always | Checked in every milestone | 39/116 |
 
 ## M1. Foundation, question bank and practice
 
@@ -545,7 +545,7 @@ Blueprint §17.
 
 **Added ideas**
 
-- [ ] ★ Formula sheets and short chapter notes written by admins, readable offline
+- [x] ★ Formula sheets and short chapter notes written by admins, readable offline
 
 ## Always. Checked in every milestone
 
@@ -553,8 +553,8 @@ Blueprint §19–23, §27–28.
 
 ### 20. Ui/Ux & Visual Experience
 
-- [ ] Premium Gaming-inspired Interface
-- [ ] Modern Dashboard *(partial)*
+- [x] Premium Gaming-inspired Interface
+- [x] Modern Dashboard
 - [x] Mobile-first Design
 - [x] Responsive Layout
 - [x] Tablet Support
@@ -562,22 +562,22 @@ Blueprint §19–23, §27–28.
 - [x] Light Mode
 - [x] Dark Mode
 - [x] AMOLED Black Mode
-- [ ] Custom Accent Colors
-- [ ] Smooth Animations
-- [ ] Micro-interactions
-- [ ] Achievement Animations
-- [ ] Level-up Effects
-- [ ] XP Gain Animations
-- [ ] Interactive Charts
-- [ ] Progress Bars *(partial)*
-- [ ] Visual Knowledge Map
-- [ ] Accessible Typography *(partial)*
-- [ ] Math & Diagram Rendering *(partial)*
-- [ ] Reduced Motion Support
-- [ ] Keyboard Navigation *(partial)*
-- [ ] Screen Reader Support
-- [ ] Sound Controls
-- [ ] Haptic Controls
+- [x] Custom Accent Colors
+- [x] Smooth Animations
+- [x] Micro-interactions
+- [x] Achievement Animations
+- [x] Level-up Effects
+- [x] XP Gain Animations
+- [x] Interactive Charts
+- [x] Progress Bars
+- [x] Visual Knowledge Map
+- [x] Accessible Typography
+- [x] Math & Diagram Rendering
+- [x] Reduced Motion Support
+- [x] Keyboard Navigation
+- [x] Screen Reader Support
+- [x] Sound Controls
+- [x] Haptic Controls
 - [x] English Interface
 - [ ] Future Bangla Localization
 

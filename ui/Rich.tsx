@@ -26,7 +26,7 @@ function Picture({ src, alt }: { src: string; alt: string }) {
 /** Text with $math$, images and tables. Text is escaped by React; KaTeX runs with trust off. */
 export default function Rich({ text }: { text: string }) {
   return (
-    <span className="whitespace-pre-wrap">
+    <span className="whitespace-pre-wrap" lang={/[\u0980-\u09FF]/.test(text) ? "bn" : undefined}>
       {blocks(text).map((b, i) =>
         b.type === "text" ? <Inline key={i} text={b.text} />
           : b.type === "image" ? <Picture key={i} src={b.src} alt={b.alt} />
