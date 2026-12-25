@@ -2,10 +2,11 @@
 import { useEffect, useState } from "react";
 import Shell, { useMe } from "@/shell/Shell";
 import Avatar from "@/ui/Avatar";
+import ReportPlayer from "@/ui/ReportPlayer";
 import { chapterLabel, loadTree, type Subject } from "@/lib/curriculum";
 import { rpc, supabase } from "@/lib/supabase";
 
-type Row = { rank: number; name: string; avatar: string | null; frame: string | null; accessory: string | null; level: string | null; value: number; answers: number | null; me: boolean };
+type Row = { pid: string; rank: number; name: string; avatar: string | null; frame: string | null; accessory: string | null; level: string | null; value: number; answers: number | null; me: boolean };
 type Board = { minimum: number | null; ranked: number; rows: Row[]; mine: { value: number; rank: number; listed: boolean } | null };
 
 const METRICS = [["xp", "XP"], ["accuracy", "Accuracy"], ["badges", "Badges"], ["rating", "Rating"]] as const;
@@ -69,9 +70,10 @@ function Ranks() {
           {board.rows.map((r) => (
             <li key={r.rank} className={`flex items-center gap-3 py-2 ${r.me ? "font-bold" : ""}`}>
               <span className="w-8 text-center">{["🥇", "🥈", "🥉"][r.rank - 1] ?? r.rank}</span>
-              <Avatar me={{ display_name: r.name, avatar: r.avatar, frame: r.frame, accessory: r.accessory }} />
+              <Avatar me={{ display_name: r.name, avatar: r.avatar, frame: r.frame, accessory: r.accessory, photo_path: r.me ? me.photo_path : null }} />
               <span className="flex-1 min-w-0 truncate">{r.name}{r.me && " (you)"}<span className="muted block text-xs">{r.level}{r.answers ? ` · ${r.answers} answers` : ""}</span></span>
               <span>{unit(r.value)}</span>
+              {!r.me && <ReportPlayer id={r.pid} name={r.name} />}
             </li>
           ))}
         </ol>

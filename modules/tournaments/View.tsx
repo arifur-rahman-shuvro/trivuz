@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Shell, { useMe } from "@/shell/Shell";
 import Avatar from "@/ui/Avatar";
+import ReportPlayer from "@/ui/ReportPlayer";
 import { rpc } from "@/lib/supabase";
 import { CATEGORIES, FORMATS, isOver, phase, rules, type View } from "@/lib/tournament";
 
@@ -93,6 +94,7 @@ function Detail({ id }: { id: string }) {
                   {(p.disqualified || p.eliminated_round) && <span className="muted block text-xs">{p.disqualified ? "Disqualified" : `Out in round ${p.eliminated_round}`}</span>}
                 </span>
                 {p.played > 0 && <span className="text-right">{points ? `${p.points} pts` : `${p.marks} marks`}{points && <span className="muted block text-xs">{p.marks} marks</span>}</span>}
+                {!p.me && <ReportPlayer id={p.pid} name={p.name} />}
               </li>
             ))}
           </ol>

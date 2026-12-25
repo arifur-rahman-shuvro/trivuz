@@ -16,7 +16,7 @@ export const FORMATS: Record<Format, [string, string]> = {
   mixed: ["Mixed", "Accuracy first, then speed"],
 };
 
-export type Player = { me: boolean; name: string; avatar: string | null; team: number; forfeited: boolean; outcome: "win" | "loss" | "draw" | null; placement: number | null; delta: number | null; score: number; connected: boolean; answered: boolean };
+export type Player = { me: boolean; pid: string; name: string; avatar: string | null; team: number; forfeited: boolean; outcome: "win" | "loss" | "draw" | null; placement: number | null; delta: number | null; score: number; connected: boolean; answered: boolean };
 export type Question = { stem: string; stimulus: string | null; statements: string[]; options: string[]; selected: number | null; correct: number | null };
 export type Match = {
   id: string; status: "waiting" | "live" | "done" | "cancelled"; mode: Mode; format: Format; scope_name: string | null; size: number;

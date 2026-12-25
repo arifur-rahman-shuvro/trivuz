@@ -15,6 +15,9 @@ export function describe(e: Entry): string {
     if (d.status !== d.was) return `moved a question from ${d.was} to ${d.status}`;
     return d.edited ? "edited a question" : `sent a question back: ${d.note}`;
   }
+  if (e.target === "players") return `${{ hide: "hid from ranks", show: "put back on ranks", reset: "reset the name and picture of", dismiss: "dismissed reports about" }[e.action as string] ?? "handled"} ${d.name}`;
+  if (e.target === "sources") return `renamed the source "${e.target_id}" to "${d.name}"`;
+  if (e.target === "notification_rules") return `turned ${d.name} notifications ${String(d.enabled) === "true" ? "on" : "off"}`;
   if (e.target === "feature_flags") return `turned ${d.name} ${d.enabled === "true" ? "on" : "off"}`;
   return `${VERB[e.action]} ${/^[aeiou]/.test(thing) ? "an" : "a"} ${thing}${d.name ? ` "${d.name}"` : d.status ? ` (${d.status})` : ""}`;
 }

@@ -11,6 +11,10 @@ import { rememberSpace } from "@/shell/SpaceSwitcher";
 import { signOut } from "@/lib/push";
 import InstallCard from "@/ui/InstallCard";
 import { lowData } from "@/lib/lowData";
+import Avatar from "@/ui/Avatar";
+import Showcase from "@/ui/Showcase";
+import ConsentFields, { type Consent } from "@/ui/ConsentFields";
+import { photoPath, removePhoto, savePhoto } from "@/lib/photo";
 
 const THEMES = [["light", "Light"], ["dark", "Dark"], ["amoled", "AMOLED"]] as const;
 
@@ -26,6 +30,18 @@ function Me() {
   const [word, setWord] = useState("");
   const [account, setAccount] = useState<{ ok: boolean; text: string } | null>(null);
   useEffect(() => { rpc<NonNullable<typeof stats>>("my_dashboard").then(setStats, () => {}); }, []);
+  const [photo, setPhoto] = useState(me.photo_path);
+  const [photoMsg, setPhotoMsg] = useState("");
+  const [privacy, setPrivacy] = useState({ leaderboard: me.leaderboard, show_avatar: me.show_avatar });
+  const [consent, setConsent] = useState<Consent>({ consent_by: me.consent_by, guardian_name: me.guardian_name });
+  const [consentMsg, setConsentMsg] = useState("");
+  const [email, setEmail] = useState<{ address: string; confirmed: boolean } | null>(null);
+  useEffect(() => { supabase.auth.getUser().then(({ data: { user } }) => user?.email && setEmail({ address: user.email, confirmed: !!user.email_confirmed_at })); }, []);
+  async function setPrivate(patch: Partial<typeof privacy>) {
+    const { error } = await supabase.from("profiles").update(patch).eq("id", me.id);
+    if (error) setMsg({ ok: false, text: error.message });
+    else setPrivacy((p) => ({ ...p, ...patch }));
+  }
   const [shuffle, setShuffle] = useState(false);
   const [saveData, setSaveData] = useState(false);
   useEffect(() => { setSaveData(lowData()); }, []);
@@ -44,6 +60,27 @@ function Me() {
     <>
       <h1 className="text-2xl font-bold">My profile</h1>
       <InstallCard always />
+      <section className="card flex items-center gap-3">
+        <Avatar me={{ display_name: me.display_name, avatar: me.avatar, frame: me.frame, accessory: me.accessory, photo_path: photo }} large />
+        <div className="flex-1 min-w-0 space-y-1">
+          <div className="flex flex-wrap gap-2">
+            <label className="btn cursor-pointer">{photo ? "Change photo" : "Add photo"}
+              <input type="file" accept="image/*" className="sr-only" onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (!file) return;
+                setPhotoMsg("Saving…");
+                try { await savePhoto(me.id, file); setPhoto(photoPath(me.id)); setPhotoMsg("Photo saved."); } catch (err) { setPhotoMsg((err as Error).message); }
+              }} />
+            </label>
+            {photo && <button className="btn" onClick={async () => {
+              try { await removePhoto(me.id); setPhoto(null); setPhotoMsg("Photo removed."); } catch (err) { setPhotoMsg((err as Error).message); }
+            }}>Remove</button>}
+          </div>
+          <p className="muted text-sm" role="status">{photoMsg || "Only you can see your photo. Others see your emoji picture."}</p>
+        </div>
+      </section>
+      <Showcase />
       <form className="card space-y-2" onSubmit={async (e) => {
         e.preventDefault();
         const { error } = await supabase.from("profiles").update({ display_name: name.trim(), ...study }).eq("id", me.id);
@@ -61,7 +98,30 @@ function Me() {
           <p className="muted">{studyTime(stats.total_seconds)} on questions across {stats.study_days} {stats.study_days === 1 ? "day" : "days"}</p>
         </section>
       )}
-      <Link href="/rewards" className="btn w-full">🏆 Level, badges and style</Link>
+      <section className="card space-y-1">
+        <h2 className="font-semibold">Privacy</h2>
+        {me.role === "student" && (
+          <label className="flex items-center gap-3 min-h-11 cursor-pointer">
+            <input type="checkbox" checked={privacy.leaderboard} onChange={(e) => setPrivate({ leaderboard: e.target.checked })} />
+            <span>Show me on the leaderboard and by name in the Arena</span>
+          </label>
+        )}
+        <label className="flex items-center gap-3 min-h-11 cursor-pointer">
+          <input type="checkbox" checked={privacy.show_avatar} onChange={(e) => setPrivate({ show_avatar: e.target.checked })} />
+          <span>Let other players see my emoji picture</span>
+        </label>
+        <p className="muted text-sm">Your email, answers, notes and photo are never shown to other players. If you join a tournament, your display name is listed there.</p>
+      </section>
+      <form className="card space-y-2" onSubmit={async (e) => {
+        e.preventDefault();
+        const { error } = await supabase.from("profiles").update(consent).eq("id", me.id);
+        setConsentMsg(error ? error.message : "Saved.");
+      }}>
+        <ConsentFields value={consent} onChange={(v) => { setConsent(v); setConsentMsg(""); }} />
+        {me.consent_at && <p className="muted text-sm">Recorded on {new Date(me.consent_at).toLocaleDateString()}</p>}
+        {consentMsg && <p role="status">{consentMsg}</p>}
+        <button className="btn">Save consent</button>
+      </form>
       <section className="card space-y-2">
         <h2 className="font-semibold">Theme</h2>
         <div className="flex gap-2">
@@ -83,6 +143,15 @@ function Me() {
       <details className="card">
         <summary className="cursor-pointer min-h-11 content-center font-semibold">Account</summary>
         <div className="space-y-3">
+          {email && (
+            <div>
+              <p className="break-all">{email.address} {email.confirmed ? <span className="success">✓ confirmed</span> : <span className="error">not confirmed</span>}</p>
+              {!email.confirmed && <button className="btn" onClick={async () => {
+                const { error } = await supabase.auth.resend({ type: "signup", email: email.address });
+                setAccount(error ? { ok: false, text: error.message } : { ok: true, text: "Confirmation email sent." });
+              }}>Send confirmation email again</button>}
+            </div>
+          )}
           <form className="space-y-2" onSubmit={async (e) => {
             e.preventDefault();
             const { error } = await supabase.auth.updateUser({ password });
@@ -105,6 +174,7 @@ function Me() {
             <form className="space-y-2 border-t pt-3" style={{ borderColor: "var(--line)" }} onSubmit={async (e) => {
               e.preventDefault();
               try {
+                if (photo) await removePhoto(me.id);
                 await rpc("delete_my_account", { p_confirm: word });
                 await signOut({ scope: "local" });
                 router.replace("/login");

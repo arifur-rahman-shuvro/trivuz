@@ -4,8 +4,9 @@ import type { Notify } from "./notify.ts";
 export type Profile = {
   id: string; display_name: string; role: Role; suspended_at: string | null; title: string | null; frame: string | null; accessory: string | null; leaderboard: boolean; notify: Notify; suspended_reason: string | null;
   level: "SSC" | "HSC" | null; group_name: string | null; subject_ids: string[]; daily_target: number; exam_date: string | null; avatar: string | null;
+  photo_path: string | null; show_avatar: boolean; consent_at: string | null; consent_by: "self" | "guardian" | null; guardian_name: string | null;
 };
-export const PROFILE_COLUMNS = "id,display_name,role,level,group_name,subject_ids,daily_target,exam_date,avatar,title,frame,accessory,leaderboard,notify,suspended_at,suspended_reason";
+export const PROFILE_COLUMNS = "id,display_name,role,level,group_name,subject_ids,daily_target,exam_date,avatar,title,frame,accessory,leaderboard,notify,suspended_at,suspended_reason,photo_path,show_avatar,consent_at,consent_by,guardian_name";
 export const AVATARS = ["🦊", "🐯", "🐼", "🦉", "🐬", "🚀", "⚡", "🌟"];
 
 type Pickable = { id: string; level: string; group_name: string | null };

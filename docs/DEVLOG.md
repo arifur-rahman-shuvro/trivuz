@@ -57,3 +57,12 @@
 - Background sync runs only while the app is open (the service worker has no login), so that item stays partial.
 - Slow-phone check (1.6 Mbit/s, 300 ms, 4× slower CPU): login about 2.7 s and 217 KB, offline page about 3.2 s and 295 KB on first visit.
 - Migrations `offline_practice`, `offline_earns_no_streak_xp`, `offline_earns_no_mastery_badge` applied and checked in rolled-back transactions.
+
+## 2026-12-25 — Profile, roles and admin tools (M4, M5)
+
+- Private profile photo (owner only; others see the emoji picture), privacy switches, guardian consent record.
+- Profile showcase, dashboard achievements, mastery overview and upcoming tournaments.
+- Seventh role: Tournament Manager. Tournament tools moved from Exam Manager to this role (admins keep both).
+- Player reports, leaderboard moderation, notification switches, question source management.
+- Still open: email verification and password-reset links need the Supabase Auth settings.
+- Database checked with a rolled-back test; screens checked with mocked data, not real accounts.
