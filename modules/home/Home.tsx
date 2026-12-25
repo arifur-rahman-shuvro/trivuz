@@ -11,6 +11,8 @@ import { subjectTopics, useBank } from "@/lib/useBank";
 import Announcements from "@/ui/Announcements";
 import InstallCard from "@/ui/InstallCard";
 import LevelCard from "@/ui/LevelCard";
+import Mastery from "@/ui/Mastery";
+import type { Tournament } from "@/lib/tournament";
 import SessionList, { type SessionRow as Row } from "@/ui/SessionList";
 
 type Dash = { today: string; today_answered: number; today_correct: number; total_answered: number; total_correct: number; total_checked: number; total_seconds: number; streak: number };
@@ -24,12 +26,14 @@ function Home() {
   const [exams, setExams] = useState<Exam[]>([]);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [error, setError] = useState("");
+  const [cups, setCups] = useState<Tournament[]>([]);
   useEffect(() => {
     rpc<Row[]>("my_sessions").then(setRows, (e) => setError(e.message));
     rpc<Dash>("my_dashboard").then(setDash, (e) => setError(e.message));
     // The rest is extra: a failure just leaves the card out.
     rpc<Rev[]>("my_revision").then((r) => setDue(summarize(r).due), () => {});
     rpc<Attempt[]>("my_exam_attempts").then(setAttempts, () => {});
+    rpc<{ items: Tournament[] }>("tournaments_list").then((d) => setCups(d.items), () => {});
     supabase.from("exams").select("*").eq("status", "published").is("tournament_id", null).order("opens_at").limit(100).then(({ data }) => setExams((data ?? []) as Exam[]));
   }, []);
 
@@ -37,6 +41,7 @@ function Home() {
   const plan = dash && unused ? examPlan(me.exam_date, dash.today, unused.total - unused.attempted) : null;
   const upcoming = exams.filter((e) => (!me.level || e.level === me.level) && windowState(e) !== "closed" && (e.opens_at || e.closes_at)).slice(0, 3);
   const results = attempts.filter((a) => a.finished && a.released).slice(0, 3);
+  const nextCups = cups.filter((t) => (t.status === "published" || t.status === "running") && (!t.level || t.level === me.level)).sort((a, b) => a.starts_at.localeCompare(b.starts_at)).slice(0, 3);
   const open = rows?.find((r) => !r.finished);
   const done = dash ? Math.min(100, Math.round((100 * dash.today_answered) / me.daily_target)) : 0;
 
@@ -84,6 +89,15 @@ function Home() {
           ))}
         </section>
       )}
+      {nextCups.length > 0 && (
+        <section className="card">
+          <h2 className="font-semibold">Upcoming tournaments</h2>
+          {nextCups.map((t) => (
+            <Link key={t.id} href={`/tournaments/view?id=${t.id}`} className="block py-1">{t.title}<span className="muted block">{t.status === "running" ? "Running now" : `Starts ${new Date(t.starts_at).toLocaleString()}`}{t.registered ? " · you are in" : ""}</span></Link>
+          ))}
+        </section>
+      )}
+      {bank.data && <Mastery subjects={mySubjects(bank.data.tree, me)} counts={bank.data.counts} />}
       {results.length > 0 && (
         <section className="card">
           <h2 className="font-semibold">Recent exam results</h2>

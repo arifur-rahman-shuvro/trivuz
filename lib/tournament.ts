@@ -9,7 +9,7 @@ export type Tournament = {
   reg_opens_at: string; reg_closes_at: string; starts_at: string; notes: string; reward_xp: number; repeat: boolean; status: Status; cancel_reason: string | null;
   players: number; registered: boolean; placement: number | null;
 };
-export type Standing = { me: boolean; user_id: string | null; name: string; avatar: string | null; points: number; marks: number; seconds: number; played: number; eliminated_round: number | null; placement: number | null; disqualified: boolean };
+export type Standing = { me: boolean; pid: string; user_id: string | null; name: string; avatar: string | null; points: number; marks: number; seconds: number; played: number; eliminated_round: number | null; placement: number | null; disqualified: boolean };
 export type Round = { round: number; opens_at: string; closes_at: string; exam_id: string; done: boolean; can_play: boolean; session: string | null };
 export type Pairing = { round: number; board: number; a: string; b: string | null; mine: boolean; a_marks: number | null; b_marks: number | null; bye: boolean; winner: "a" | "b" | null; settled: boolean };
 export type View = Tournament & { server_now: string; standings: Standing[]; schedule: Round[]; pairings: Pairing[]; disputes: { note: string; status: string; reply: string | null; at: string }[] };

@@ -130,6 +130,7 @@ function Rewards() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Badges");
   const [worn, setWorn] = useState<Worn>({ avatar: me.avatar, title: me.title, frame: me.frame, accessory: me.accessory });
   const [error, setError] = useState("");
+  useEffect(() => { const t = new URLSearchParams(location.search).get("tab"); if (TABS.includes(t as (typeof TABS)[number])) setTab(t as (typeof TABS)[number]); }, []);
   useEffect(() => { rpc<Progression>("my_progression").then(setP, (e) => setError(e.message)); }, []);
   if (!p) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>;
 
@@ -145,7 +146,7 @@ function Rewards() {
       <h1 className="text-2xl font-bold">Rewards</h1>
       <section className="card space-y-2">
         <div className="flex items-center gap-4">
-          <Avatar me={{ display_name: me.display_name, ...worn }} large />
+          <Avatar me={{ display_name: me.display_name, photo_path: me.photo_path, ...worn }} large />
           <div><b>{me.display_name}</b>{title && <div className="muted">{title}</div>}<div className="muted">{p.xp} XP in total</div></div>
         </div>
         <LevelBar p={p} />

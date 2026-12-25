@@ -154,5 +154,5 @@ function AdminTournaments() {
 }
 
 export default function Page() {
-  return <AdminShell perm="exams"><AdminTournaments /></AdminShell>;
+  return <AdminShell perm="tournaments"><AdminTournaments /></AdminShell>;
 }

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Celebrate from "./Celebrate";
-import { rpc } from "@/lib/supabase";
+import { rpc, supabase } from "@/lib/supabase";
 import { levelProgress, prestige, type Progression } from "@/lib/xp";
 import type { Quests } from "@/lib/quests";
 
@@ -20,12 +20,18 @@ export function LevelBar({ p }: { p: Progression }) {
 export default function LevelCard() {
   const [p, setP] = useState<Progression | null>(null);
   const [q, setQ] = useState<Quests | null>(null);
+  const [recent, setRecent] = useState<{ key: string; name: string; icon: string }[]>([]);
   useEffect(() => {
     (async () => {
       const quests = await rpc<Quests>("my_quests").catch(() => null);
       const progress = await rpc<Progression>("my_progression").catch(() => null);
       setQ(quests);
       if (progress) setP({ ...progress, leveled_up: progress.leveled_up || (!!quests && progress.level > quests.level_before) });
+      const keys = [...(progress?.badges ?? [])].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 3).map((b) => b.key);
+      if (keys.length) {
+        const { data } = await supabase.from("achievements").select("key,name,icon").in("key", keys);
+        setRecent(keys.flatMap((k) => data?.find((a) => a.key === k) ?? []));
+      }
     })();
   }, []);
   if (!p) return null;
@@ -35,6 +41,7 @@ export default function LevelCard() {
       <Link href="/rewards" className="card block">
         <LevelBar p={p} />
         <div className="muted flex justify-between"><span>+{p.today_xp} XP today{p.multiplier > 100 && ` · ×${p.multiplier / 100} streak bonus`}</span><span>{p.badges.length} badges →</span></div>
+        {recent.length > 0 && <p className="text-sm mt-1">Recent: {recent.map((a) => `${a.icon} ${a.name}`).join(" · ")}</p>}
       </Link>
       <div className="grid grid-cols-2 gap-2">
         <Link href="/arena" className="btn !px-1 text-center">⚔️ Arena</Link>

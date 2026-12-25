@@ -13,8 +13,8 @@ Milestones run in order M1 → M11. A milestone closes only when its boxes are t
 | M1 | Foundation, question bank and practice | 61/77 |
 | M2 | Revision and mistake notebook | 14/16 |
 | M3 | Exams, mock tests and public tests | 36/37 |
-| M4 | Accounts, onboarding, dashboard and profile | 30/50 |
-| M5 | Admin and content operations | 28/35 |
+| M4 | Accounts, onboarding, dashboard and profile | 47/50 |
+| M5 | Admin and content operations | 35/35 |
 | M6 | Gamification: XP, levels, achievements, cosmetics | 26/26 |
 | M7 | Quests and boss battles | 32/32 |
 | M8 | Analytics, leaderboards and notifications | 55/55 |
@@ -212,7 +212,7 @@ Blueprint §3, §15.
 - [x] Account Settings
 - [x] Account Deletion
 - [x] Personal Data Export
-- [ ] Role-based Access Control
+- [x] Role-based Access Control
 
 ### 12. Student Dashboard
 
@@ -225,38 +225,38 @@ Blueprint §3, §15.
 - [x] Subject-wise Accuracy
 - [x] Chapter-wise Accuracy
 - [x] Topic-wise Accuracy
-- [ ] Current Level
-- [ ] XP Progress
+- [x] Current Level
+- [x] XP Progress
 - [x] Current Streak
-- [ ] Recent Achievements
-- [ ] Subject Mastery Overview *(partial)*
-- [ ] Chapter Mastery Overview *(partial)*
+- [x] Recent Achievements
+- [x] Subject Mastery Overview
+- [x] Chapter Mastery Overview
 - [x] Weak Topic Identification
 - [x] Strong Topic Identification
 - [x] Upcoming Public Tests
-- [ ] Upcoming Public Tournaments
-- [ ] Mission Progress
+- [x] Upcoming Public Tournaments
+- [x] Mission Progress
 - [x] Recent Practice Sessions
 - [x] Recent Exam Results
 
 ### 13. Student Profile
 
 - [x] Student Name
-- [ ] Profile Picture *(partial)*
+- [x] Profile Picture
 - [x] Academic Class
 - [x] Academic Group
 - [x] Selected Subjects
 - [x] Personal Statistics
-- [ ] XP Display
-- [ ] Level Display
-- [ ] Rank Display
-- [ ] Achievement Showcase
-- [ ] Trophy Showcase
+- [x] XP Display
+- [x] Level Display
+- [x] Rank Display
+- [x] Achievement Showcase
+- [x] Trophy Showcase
 - [x] Learning Goals
-- [ ] Profile Privacy Settings
-- [ ] Seven roles: Student, Content Editor, Reviewer, Exam Manager, Tournament Manager, Support Moderator, Super Admin
+- [x] Profile Privacy Settings
+- [x] Seven roles: Student, Content Editor, Reviewer, Exam Manager, Tournament Manager, Support Moderator, Super Admin
 - [ ] Password recovery *(partial)*
-- [ ] Guardian consent record for under-18 students *(partial)*
+- [x] Guardian consent record for under-18 students
 - [x] Onboarding: class, group, subjects
 
 **Added ideas**
@@ -284,23 +284,23 @@ Blueprint §18.
 - [x] Question Approval System
 - [x] Duplicate Detection
 - [x] Question Version History
-- [ ] Question Source Management
+- [x] Question Source Management
 - [x] Exam Builder
 - [x] Exam Scheduling
 - [x] Exam Rules Configuration
-- [ ] Public Tournament Management
-- [ ] Tournament Scheduling
-- [ ] Tournament Results Management
-- [ ] Leaderboard Management
+- [x] Public Tournament Management
+- [x] Tournament Scheduling
+- [x] Tournament Results Management
+- [x] Leaderboard Management
 - [x] XP Configuration
 - [x] Level Configuration
 - [x] Achievement Configuration
 - [x] Mission Configuration
 - [x] Boss Configuration
 - [x] User Reports
-- [ ] Abuse Reports
+- [x] Abuse Reports
 - [x] Platform Announcements
-- [ ] Notification Management
+- [x] Notification Management
 - [x] Analytics Dashboard
 - [x] Feature Flags
 - [x] Audit Logs

@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Shell from "@/shell/Shell";
 import Avatar from "@/ui/Avatar";
+import ReportPlayer from "@/ui/ReportPlayer";
 import Rich from "@/ui/Rich";
 import LevelCard from "@/ui/LevelCard";
 import { rpc } from "@/lib/supabase";
@@ -28,6 +29,7 @@ function Board({ m }: { m: Match }) {
             </span>
           </span>
           <span className="text-right">{p.score}{p.delta !== null && <span className="muted block text-xs">{p.delta > 0 ? "+" : ""}{p.delta} rating</span>}</span>
+          {!p.me && m.status === "done" && <ReportPlayer id={p.pid} name={p.name} />}
         </li>
       ))}
     </ul>
