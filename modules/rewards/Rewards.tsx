@@ -4,6 +4,8 @@ import Skeleton from "@/ui/Skeleton";
 import { useEffect, useState } from "react";
 import Shell, { useMe } from "@/shell/Shell";
 import Avatar from "@/ui/Avatar";
+import Art from "@/ui/Art";
+import Tabs from "@/ui/Tabs";
 import Celebrate from "@/ui/Celebrate";
 import { LevelBar } from "@/ui/LevelCard";
 import { loadTree, chapterLabel, type Subject } from "@/lib/curriculum";
@@ -15,29 +17,41 @@ import { KINDS, MASTERY, TIERS, mastery, type Badge, type Cosmetic, type Progres
 
 const TABS = ["Badges", "Skills", "Style", "XP"] as const;
 
+const SHOW = ["All", "Unlocked", "In progress", "Locked"] as const;
+const METAL = ["#b0703c", "#8d99ae", "#d99a06", "#3fa7c4", "#7c6cf0"];
+
 function Badges({ p }: { p: Progression }) {
+  const [show, setShow] = useState<(typeof SHOW)[number]>("All");
   const [all, setAll] = useState<Badge[]>([]);
   useEffect(() => { supabase.from("achievements").select("*").order("position").then(({ data }) => setAll((data ?? []) as Badge[])); }, []);
   const won = new Set(p.badges.map((b) => b.key));
-  const families = [...new Set(all.map((b) => b.metric))].map((m) => all.filter((b) => b.metric === m && (b.active || won.has(b.key))));
+  const families = [...new Set(all.map((b) => b.metric))].map((m) => all.filter((b) => b.metric === m && (b.active || won.has(b.key)))).filter((f) => f.length);
+  const at = new Map(p.badges.map((b) => [b.key, b.at]));
+  const state = (f: Badge[]) => f.some((b) => won.has(b.key)) ? "Unlocked" : (p.metrics[f[0].metric] ?? 0) > 0 ? "In progress" : "Locked";
+  // A family with a badge can still be in progress towards the next one.
+  const shown = families.filter((f) => show === "All" || (show === "In progress" ? (p.metrics[f[0].metric] ?? 0) > 0 && f.some((b) => !won.has(b.key)) : state(f) === show));
   const trophies = all.filter((b) => b.tier === 5 && won.has(b.key));
   return (
     <>
       <p className="muted">{won.size} of {all.filter((b) => b.active).length} unlocked</p>
       {trophies.length > 0 && <section className="card"><h2 className="font-semibold"><Icon name="trophy" /> Trophies</h2><p>{trophies.map((b) => b.name).join(" · ")}</p></section>}
-      {families.filter((f) => f.length).map((family) => {
+      <Tabs tabs={SHOW} value={show} onChange={setShow} label="Which badges" />
+      {all.length > 0 && !shown.length && <section className="card"><Art kind="list" /><p className="muted text-center">No badges here yet.</p></section>}
+      {shown.map((family) => {
         const have = p.metrics[family[0].metric] ?? 0;
         const next = family.find((b) => !won.has(b.key));
+        const last = family.filter((b) => won.has(b.key)).at(-1);
         return (
           <section key={family[0].metric} className="card">
             <div className="flex items-center gap-3">
-              <span aria-hidden="true" style={{ color: "var(--accent)" }}><Glyph g={family[0].icon} size={30} /></span>
+              <span aria-hidden="true" className={last ? "burst-still" : ""} style={{ color: last ? METAL[last.tier - 1] : "var(--muted)" }}><Glyph g={family[0].icon} size={30} /></span>
               <div className="flex-1">
                 <h2 className="font-semibold">{family[0].name.replace(/ [IV]+$/, "")}</h2>
                 <p className="muted">{next ? `${Math.min(have, next.threshold)} / ${next.threshold} ${next.unit} · +${next.xp} XP` : `All done: ${have} ${family[0].unit}`}</p>
               </div>
             </div>
             {next && <div className="bar my-2"><i style={{ width: `${Math.min(100, (100 * have) / next.threshold)}%` }} /></div>}
+            {last && <p className="muted text-xs mb-1">{TIERS[last.tier - 1]} unlocked on {new Date(at.get(last.key)!).toLocaleDateString()}</p>}
             <div className="flex gap-1">
               {family.map((b) => <span key={b.key} className={`flex-1 text-center text-xs rounded-md py-1 border ${won.has(b.key) ? "chip-on font-semibold" : "muted opacity-60"}`} style={{ borderColor: "var(--line)" }} title={`${b.name}: ${b.threshold} ${b.unit}`}>{won.has(b.key) && <Icon name="check" size={11} />} {TIERS[b.tier - 1]}</span>)}
             </div>
@@ -159,9 +173,7 @@ function Rewards() {
         </div>
         {p.multiplier === 100 && <p className="muted">Study 7 days in a row to earn ×1.2 XP, 30 days for ×1.5.</p>}
       </section>
-      <div className="flex gap-2" role="tablist">
-        {TABS.map((t) => <button key={t} role="tab" aria-selected={tab === t} className={`btn flex-1 !px-1 ${tab === t ? "chip-on" : ""}`} onClick={() => setTab(t)}>{t}</button>)}
-      </div>
+      <Tabs tabs={TABS} value={tab} onChange={setTab} label="Rewards sections" />
       {error && <p className="error" role="alert">{error}</p>}
       {tab === "Badges" && <Badges p={p} />}
       {tab === "Skills" && <Skills />}

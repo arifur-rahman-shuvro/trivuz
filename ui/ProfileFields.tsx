@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { loadTree, type Subject } from "@/lib/curriculum";
 import { AVATARS, mySubjects, type Profile } from "@/lib/profile";
+import { Glyph } from "./Icon";
 
 export type Draft = Pick<Profile, "level" | "group_name" | "subject_ids" | "daily_target" | "exam_date" | "avatar" | "optional_subject_id" | "weekly_target">;
 
@@ -57,7 +58,7 @@ export default function ProfileFields({ value, onChange }: { value: Draft; onCha
       <fieldset>
         <legend className="font-semibold">Picture</legend>
         <div className="flex flex-wrap gap-2">
-          {AVATARS.map((a) => <button type="button" key={a} className={`btn !px-0 w-11 text-xl ${value.avatar === a ? "chip-on" : ""}`} aria-pressed={value.avatar === a} aria-label={`Picture ${a}`} onClick={() => set({ avatar: value.avatar === a ? null : a })}>{a}</button>)}
+          {AVATARS.map((a) => <button type="button" key={a} className={`btn !px-0 w-11 text-xl ${value.avatar === a ? "chip-on" : ""}`} aria-pressed={value.avatar === a} aria-label={`Picture ${AVATARS.indexOf(a) + 1}`} onClick={() => set({ avatar: value.avatar === a ? null : a })}><Glyph g={a} size={26} /></button>)}
         </div>
       </fieldset>
     </>
