@@ -10,8 +10,6 @@
     "test": "node --test --experimental-strip-types tests/*.test.ts"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^6.0.0",
-    "@fontsource/hind-siliguri": "^6.0.0",
     "@supabase/supabase-js": "^2.121.0",
     "katex": "^0.19.1",
     "next": "^16.5.3",

@@ -7,6 +7,8 @@ import SpaceSwitcher, { rememberSpace } from "./SpaceSwitcher";
 import Suspended from "./Suspended";
 import { useProfile } from "./useProfile";
 import { ADMIN_LINKS } from "./adminNav";
+import AdminSearch from "./AdminSearch";
+import Skeleton from "@/ui/Skeleton";
 import { can, type Perm } from "@/lib/roles";
 
 const ICONS: Record<string, string> = {
@@ -26,13 +28,14 @@ export default function AdminShell({ children, perm = "staff" }: { children: Rea
   useEffect(() => { rememberSpace("admin"); }, []);
 
   if (error) return <p className="error m-4">{error}</p>;
-  if (!me) return <p className="muted p-6">Loading…</p>;
+  if (!me) return <div className="p-6"><Skeleton /></div>;
   if (me.suspended_at) return <Suspended reason={me.suspended_reason} />;
   if (!can(me.role, "staff")) return <main className="p-4 space-y-3"><p className="error">Only staff can open the admin panel.</p><Link href="/" className="btn">Back to the app</Link></main>;
 
   const links = ADMIN_LINKS.filter((l) => can(me.role, l.perm));
   // Four slots that suit this role, then "More" for the rest.
   const bar = ["/admin", "/admin/questions", "/admin/import", "/admin/review", "/admin/exams", "/admin/users"].map((h) => links.find((l) => l.href === h)).filter((l) => !!l).slice(0, 4);
+  const here = links.find((l) => l.href === path);
   const slots = [...bar, { href: "/admin/more", label: "More" }];
   const found = slots.findIndex((s) => s.href === path);
   const active = found >= 0 ? found : slots.length - 1;
@@ -44,7 +47,7 @@ export default function AdminShell({ children, perm = "staff" }: { children: Rea
         <a href="#main" className="skip btn btn-primary">Skip to content</a>
         <header className="admin-top">
           <Link href="/admin" className="text-xl font-bold">ত্রিভুজ <span className="admin-badge">ADMIN</span></Link>
-          <SpaceSwitcher me={me} space="admin" />
+          <div className="flex items-center gap-2"><AdminSearch links={links} /><SpaceSwitcher me={me} space="admin" /></div>
         </header>
         <div className="mx-auto max-w-6xl lg:grid lg:grid-cols-[220px_1fr]">
           <nav aria-label="Admin sections" className="hidden lg:block p-4 space-y-1">
@@ -58,6 +61,9 @@ export default function AdminShell({ children, perm = "staff" }: { children: Rea
             ))}
           </nav>
           <main id="main" tabIndex={-1} className="p-4 space-y-4 min-w-0 pb-28 lg:pb-8">
+            {here && path !== "/admin" && (
+              <nav aria-label="Breadcrumb" className="muted text-sm"><Link href="/admin" className="underline">Admin</Link> / {here.group} / <span aria-current="page">{here.label}</span></nav>
+            )}
             {can(me.role, perm) ? children : <p className="error">Your role cannot open this page.</p>}
           </main>
         </div>

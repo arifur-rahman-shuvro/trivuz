@@ -62,3 +62,15 @@ export function buildPayload(text: string, path: TopicPath | null): unknown {
   }
   return fill(data);
 }
+
+export type Preview = { question: string; stimulus: string; statements: string[]; options: string[]; answer: string };
+
+/** The questions inside a payload, as a student would read them. The server still does the real checking. */
+export function previewQuestions(payload: unknown): Preview[] {
+  const blocks = (Array.isArray(payload) ? payload : [payload]) as Record<string, unknown>[];
+  const text = (x: unknown) => (typeof x === "string" || typeof x === "number" ? String(x) : "");
+  const list = (x: unknown) => (Array.isArray(x) ? x.map(text) : []);
+  return blocks
+    .flatMap((b) => (Array.isArray(b?.questions) ? (b.questions as Record<string, unknown>[]) : []))
+    .map((q) => ({ question: text(q?.question), stimulus: text(q?.stimulus), statements: list(q?.statements), options: list(q?.options), answer: text(q?.answer).trim().toUpperCase() }));
+}

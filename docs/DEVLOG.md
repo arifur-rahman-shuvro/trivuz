@@ -97,3 +97,17 @@
 - Ten-minute mission, retry mistakes, difficulty breakdown, "attempted" pool, mistake reasons, statement hints, weak topics, revision backlog cap, confidence/reason/pace panels, problem reports and question checks.
 - Not built (need real usage first): percentile, measured difficulty, improvement league, ghost run.
 - Not tested with real accounts, two players or real phones.
+
+## 2026-12-26 — Product transformation pass
+
+Shipped: design tokens (light, dark, AMOLED), skeleton loading, Home "Next best action" (rules in `lib/next.ts`), Compete dashboard,
+Progress standing (`standing()` in `lib/stats.ts`), sticky question actions, admin search (Ctrl K) and breadcrumbs,
+import preview, exam checks before creation. Read RPCs no longer advance tournaments or matches (cron does).
+
+Measured locally with mocked data, 390px, 4x CPU, ~1.6 Mbps, 150 ms latency. LCP before → after:
+Home 2.24 → 2.28s, Practice 2.20 → 2.26s, Progress 2.10 → 2.07s, Compete 2.12 → 2.09s. CLS ≤ 0.015.
+Web fonts were tried and removed: they took LCP to 3.0–3.4s.
+axe (WCAG 2.2 AA rules) on 10 student/admin screens, light and dark: no violations after one contrast fix.
+INP was not measured. Nothing was tried with real accounts, phones or two players.
+
+Not done: desktop two-column layouts, full Admin Studio redesign, browser end-to-end tests for the new screens.

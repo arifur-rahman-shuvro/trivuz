@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import AdminShell from "@/shell/AdminShell";
+import { useMe } from "@/shell/Shell";
+import { can } from "@/lib/roles";
 import { rpc, supabase } from "@/lib/supabase";
 import { chapterLabel, loadTree, type Subject } from "@/lib/curriculum";
 import { KINDS, type Exam } from "@/lib/exam";
@@ -10,6 +12,8 @@ const list = (text: string) => text.split(",").map((x) => x.trim()).filter(Boole
 const empty = { title: "", kind: "model", level: "SSC", duration_min: "30", question_count: "30", total_marks: "30", negative: "0", attempt_limit: "", opens_at: "", closes_at: "", release_at: "", boards: "", years: "" };
 
 function AdminExams() {
+  // Only roles that may read the question bank can count it; for others the server checks on create.
+  const canCount = can(useMe().role, "content");
   const [tree, setTree] = useState<Subject[]>([]);
   const [exams, setExams] = useState<Exam[]>([]);
   const [f, setF] = useState(empty);
@@ -35,6 +39,30 @@ function AdminExams() {
     ids.forEach((id) => (all ? next.delete(id) : next.add(id)));
     setPicked(next);
   }
+
+  // How many questions these rules can draw from, before anything is created.
+  const [available, setAvailable] = useState<number | null>(null);
+  useEffect(() => {
+    setAvailable(null);
+    if (!canCount || !picked.size) return;
+    let live = true;
+    const t = setTimeout(async () => {
+      let q = supabase.from("questions").select("id, question_versions!questions_current_version_id_fkey!inner(board, year)", { count: "exact", head: true })
+        .eq("status", secret ? "draft" : "published").in("topic_id", [...picked]);
+      if (f.boards) q = q.in("question_versions.board", list(f.boards).map((b) => b.charAt(0).toUpperCase() + b.slice(1).toLowerCase()));
+      if (f.years) q = q.in("question_versions.year", list(f.years).map(Number).filter(Number.isInteger));
+      const { count, error } = await q;
+      if (live && !error) setAvailable(count);
+    }, 300);
+    return () => { live = false; clearTimeout(t); };
+  }, [canCount, picked, secret, f.boards, f.years]);
+
+  const problems = [
+    !picked.size && "Choose at least one topic.",
+    available !== null && available < Number(f.question_count) && `Only ${available} questions match; the exam asks for ${f.question_count}.`,
+    f.opens_at && f.closes_at && f.closes_at <= f.opens_at && "It closes before it opens.",
+    Number(f.negative) > Number(f.total_marks) / Math.max(1, Number(f.question_count)) && "A wrong answer loses more than a right one earns.",
+  ].filter(Boolean) as string[];
 
   async function create(e: React.FormEvent) {
     e.preventDefault();
@@ -105,7 +133,12 @@ function AdminExams() {
           </div>
         </details>
         {msg && <p className={msg.ok ? "success" : "error"} role="status">{msg.text}</p>}
-        <button className="btn btn-primary w-full" disabled={busy || !picked.size}>Create and publish</button>
+        <div className="rounded-lg p-3 space-y-1" style={{ background: "var(--soft)" }} aria-live="polite">
+          <b>{f.title || "Untitled exam"}</b>
+          <p className="muted">{f.question_count} questions · {f.duration_min} min · {f.total_marks} marks · −{f.negative} per wrong{available !== null && ` · ${available} available`}</p>
+          {problems.map((p) => <p key={p} className="error">{p}</p>)}
+        </div>
+        <button className="btn btn-primary w-full" disabled={busy || problems.length > 0}>Create and publish</button>
       </form>
 
       {exams.map((e) => (
