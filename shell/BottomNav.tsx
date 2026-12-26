@@ -18,7 +18,7 @@ export default function BottomNav() {
     <nav aria-label="Primary" className="nav-bar">
       {active >= 0 && TABS[active].icon !== "practice" && <span aria-hidden="true" className="nav-slot" style={{ ["--i" as string]: active }} />}
       {TABS.map((t, i) => (
-        <Link key={t.href} href={t.href} aria-current={i === active ? "page" : undefined} className={t.icon === "practice" ? "nav-item nav-practice" : "nav-item"}>
+        <Link key={t.href} href={t.href} aria-current={i === active ? "page" : undefined} title={t.label} className={t.icon === "practice" ? "nav-item nav-practice" : "nav-item"}>
           <span className="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[t.icon]} /></svg></span>
           {t.label}
         </Link>

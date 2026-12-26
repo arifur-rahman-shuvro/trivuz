@@ -44,9 +44,10 @@ function Compete() {
     .sort((a, b) => Number(b.status === "running") - Number(a.status === "running") || a.starts_at.localeCompare(b.starts_at)).slice(0, 3);
   return (
     <>
-      <h1 className="text-2xl font-bold">Compete</h1>
+      <h1 className="wide-main text-2xl font-bold">Compete</h1>
       {error && <p className="error" role="alert">{error}</p>}
       {!arena && !error && <Skeleton rows={2} />}
+      <div className="split"><div className="col">
       {promoted && rank && (
         <section className="card card-hero text-center space-y-2 relative" role="status">
           <Confetti />
@@ -76,6 +77,7 @@ function Compete() {
         </section>
       )}
       {arena && <RankHistory />}
+      </div><div className="col">
       {active.length > 0 && (
         <section className="card space-y-1">
           <h2 className="font-semibold">Tournaments</h2>
@@ -104,6 +106,7 @@ function Compete() {
         </section>
       )}
       <LevelCard />
+      </div></div>
     </>
   );
 }

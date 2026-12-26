@@ -155,3 +155,11 @@ multiple-answer questions (the schema and SSC/HSC papers use one answer); a sepa
 - My Space: header (player ID, class, match rank, joined) and tabs Overview, Competitive, Settings (`/me?tab=`).
 - Competitive: season played, won, win rate; rank history; last 10 matches.
 - Badges: filter (all, unlocked, in progress, locked), tier colour and last unlock date. No database change.
+
+## Desktop layout
+
+- Sidebar can collapse to icons (remembered on the device); the frame is wider.
+- Home, Compete, Progress, Practice and My Space use two columns from 1024px. Phone order and layout are unchanged.
+- The practice builder starts open on large screens.
+- Fixed: the selected "Practice" item in the desktop sidebar was invisible.
+- Checked with mocked data at 390, 1280, 1440 and 1920. Not checked on a real device.

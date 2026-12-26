@@ -68,11 +68,11 @@ function Me() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">My Space</h1>
+      <h1 className="wide-main text-2xl font-bold">My Space</h1>
       <ProfileHeader name={name} photo={photo} />
       <Tabs tabs={TABS} value={tab} onChange={show} label="Profile sections" />
       {tab === "Competitive" && <CompeteRecord />}
-      {tab === "Overview" && (<>
+      {tab === "Overview" && (<div className="split"><div className="col">
       {stats && (
         <section className="card">
           <h2 className="font-semibold">My numbers</h2>
@@ -81,6 +81,7 @@ function Me() {
         </section>
       )}
       <Showcase />
+      </div><div className="col">
       <nav className="grid grid-cols-2 gap-2" aria-label="My Space">
         {([["/notes", "Notes and formulas", "book"], ["/revise/notebook", "Mistake notebook", "note"], ["/history", "Test history", "clock"], ["/exams", "My exams", "pencil"], ["/rewards", "Badges and rewards", "medal"], ["/friends", "Friends", "swords"], ["/offline", "Offline practice", "download"], ["/inbox", "Notifications", "bell"]] as const).map(([href, label, icon]) => (
           <Link key={href} href={href} className="btn !px-2 text-center"><Icon name={icon} />{label}</Link>
@@ -90,8 +91,8 @@ function Me() {
       {can(me.role, "staff") && (
         <button className="btn w-full" onClick={() => { rememberSpace("admin"); router.push("/admin"); }}>Switch to Admin panel</button>
       )}
-      </>)}
-      {tab === "Settings" && (<>
+      </div></div>)}
+      {tab === "Settings" && (<div className="split"><div className="col">
       <section className="card flex items-center gap-3">
         <Avatar me={{ display_name: me.display_name, avatar: me.avatar, frame: me.frame, accessory: me.accessory, photo_path: photo }} large />
         <div className="flex-1 min-w-0 space-y-1">
@@ -146,6 +147,7 @@ function Me() {
         {consentMsg && <p role="status">{consentMsg}</p>}
         <button className="btn">Save consent</button>
       </form>
+      </div><div className="col">
       <section className="card space-y-2">
         <h2 className="font-semibold">Theme</h2>
         <div className="flex gap-2">
@@ -212,7 +214,7 @@ function Me() {
           {account && <p className={account.ok ? "success" : "error"} role="status">{account.text}</p>}
         </div>
       </details>
-      </>)}
+      </div></div>)}
       <button className="btn w-full" onClick={async () => { await signOut(); router.replace("/login"); }}>Log out</button>
     </>
   );

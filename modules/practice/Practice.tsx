@@ -35,6 +35,8 @@ function Practice() {
   const [subs, setSubs] = useState<Set<string>>(new Set());
   const [subCounts, setSubCounts] = useState<{ subtopic_id: string; total: number }[]>([]);
   const [busy, setBusy] = useState(false);
+  // There is room beside the quick starts on a large screen, so the builder starts open there.
+  const [startOpen] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches);
 
   useEffect(() => {
     Promise.all([loadTree(), rpc<Count[]>("qbank_counts")]).then(([t, c]) => { setTree(t); setCounts(c); }, (e) => setError(e.message));
@@ -95,8 +97,9 @@ function Practice() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Practice</h1>
+      <h1 className="wide-main text-2xl font-bold">Practice</h1>
       {error && <p className="error" role="alert">{error}</p>}
+      <div className="split"><div className="col">
       <section className="card card-hero space-y-2">
         <h2 className="font-semibold text-lg">10-minute mission</h2>
         <p>Your due revision, weak topics and a few new questions.</p>
@@ -115,7 +118,8 @@ function Practice() {
           </button>
         );
       })}
-      <details>
+      </div><div className="col">
+      <details open={startOpen}>
       <summary className="cursor-pointer min-h-11 content-center font-semibold text-lg">Build your own test</summary>
       <div className="space-y-3 pt-2">
       <section className="card space-y-3">
@@ -210,6 +214,7 @@ function Practice() {
       </section>
       </div>
       </details>
+      </div></div>
     </>
   );
 }

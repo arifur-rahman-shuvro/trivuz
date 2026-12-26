@@ -57,16 +57,17 @@ function Progress() {
   const chapters = data.tree.flatMap((s) => s.chapters).map((c) => stat(data.counts, c.topics.map((t) => t.id))).filter((s) => s.total > 0);
   return (
     <>
-      <h1 className="text-2xl font-bold">Progress</h1>
+      <h1 className="wide-main text-2xl font-bold">Progress</h1>
       <Link href="/history" className="card block font-semibold">Test history →</Link>
       <div className="flex gap-2" role="tablist">
         {(["overview", "analysis"] as const).map((t) => <button key={t} role="tab" aria-selected={tab === t} className={`btn flex-1 capitalize ${tab === t ? "chip-on" : ""}`} onClick={() => setTab(t)}>{t}</button>)}
       </div>
-      {tab === "analysis" ? <Analysis tree={data.tree} counts={data.counts} /> : <>
+      {tab === "analysis" ? <Analysis tree={data.tree} counts={data.counts} /> : <div className="split"><div className="col">
       <section className="card"><Meter label="All subjects" s={all} /><p className="muted">The bar is how much you have covered. The label is how well you know it, from your latest answer to each question; it needs at least {ENOUGH} answers and stays cautious until there are more.</p><p className="muted">✓ Chapters completed: {chapters.filter((s) => s.attempted === s.total).length} of {chapters.length}</p></section>
       {!all.total && <Link href="/practice" className="btn w-full">No questions yet</Link>}
       <ByDifficulty />
       <Habits />
+      </div><div className="col">
       {data.tree.map((su) => (
         <section key={su.id} className="card">
           <div className="font-semibold"><Meter label={`${su.level} · ${su.name}`} s={stat(data.counts, subjectTopics(su))} /></div>
@@ -81,7 +82,7 @@ function Progress() {
           </details>
         </section>
       ))}
-      </>}
+      </div></div>}
     </>
   );
 }
