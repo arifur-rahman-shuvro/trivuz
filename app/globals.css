@@ -190,3 +190,4 @@ details[open] > :not(summary) { animation:rise .25s var(--ease) both; }
 @keyframes draw-art { from { stroke-dashoffset:80; } }
 .stagger > * { animation:rise .35s var(--ease) both; }
 .stagger > :nth-child(2) { animation-delay:90ms; } .stagger > :nth-child(3) { animation-delay:180ms; } .stagger > :nth-child(4) { animation-delay:270ms; } .stagger > :nth-child(n+5) { animation-delay:360ms; }
+.burst-still { display:inline-grid; place-items:center; width:46px; height:46px; border-radius:99px; background:var(--soft); }

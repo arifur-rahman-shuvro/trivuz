@@ -150,3 +150,8 @@ multiple-answer questions (the schema and SSC/HSC papers use one answer); a sepa
 ## 2026-12-26 — Practice filters and rank history
 - Practice: question type and "keep bank order" under More filters (`create_session` gained `p_types`, `p_order`).
 - Compete: highest rank and rating line for the last 30 ranked matches (`my_rank_history`). Placement matches set no highest rank.
+
+## 2026-12-27 — Profile tabs and achievements
+- My Space: header (player ID, class, match rank, joined) and tabs Overview, Competitive, Settings (`/me?tab=`).
+- Competitive: season played, won, win rate; rank history; last 10 matches.
+- Badges: filter (all, unlocked, in progress, locked), tier colour and last unlock date. No database change.
