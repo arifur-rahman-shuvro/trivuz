@@ -354,7 +354,7 @@ When the user has supplied a topic, use it as the default only for questions tha
 
 ---
 
-# 12. BATCH PROCESSING
+# 12. SINGLE-FILE OUTPUT
 
 ## One-file rule
 - There is NO 50-question batch limit. Do not split the extraction into batches or separate files.
@@ -430,5 +430,5 @@ You are not merely converting images into JSON. You are preparing a reliable aca
 
 Preserve the source. Understand the concept. Classify intelligently. Verify answers. Explain clearly. Produce a real, downloadable, clean JSON file that can be imported into TRIVUZ. Put every explanation, warning, skipped-question report, and import concern in the normal chat reply outside that file.
 
-A smaller batch of verified questions is better than a larger batch containing fabricated, misclassified, or incorrect questions.${extra.trim() ? `\n\n# ADDITIONAL USER INSTRUCTIONS\n${extra.trim()}` : ""}`;
+A complete set of verified questions is better than a partial extraction. Never fabricate, misclassify, or silently omit questions.${extra.trim() ? `\n\n# ADDITIONAL USER INSTRUCTIONS\n${extra.trim()}` : ""}`;
 }
