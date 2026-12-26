@@ -29,6 +29,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     return () => q.removeEventListener("change", set);
   }, []);
   const staff = !!me && can(me.role, "staff");
+  // The sidebar can shrink to icons on large screens; the choice stays on this device.
+  const [rail, setRail] = useState(() => { try { return localStorage.getItem("rail") === "1"; } catch { return false; } });
+  const collapse = () => { setRail(!rail); try { localStorage.setItem("rail", rail ? "0" : "1"); } catch {} };
 
   // Each screen gets its own title, so screen readers and tabs can tell them apart.
   useEffect(() => {
@@ -67,13 +70,18 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   return (
     <MeContext.Provider value={me}>
       <a href="#main" className="skip btn btn-primary">Skip to content</a>
-      <div className="mx-auto min-h-dvh max-w-5xl lg:grid lg:grid-cols-[220px_1fr] print:block">
+      <div className="frame mx-auto min-h-dvh max-w-[1360px] lg:grid print:block" data-rail={rail ? "1" : undefined}>
         <aside className="lg:sticky lg:top-0 lg:h-dvh lg:border-r lg:border-[var(--line)] lg:p-4 lg:flex lg:flex-col">
-          <Link href="/" className="hidden lg:block text-2xl font-bold mb-6 px-3" style={{ color: "var(--accent)" }}>ত্রিভুজ</Link>
+          <Link href="/" aria-label="ত্রিভুজ home" className={`hidden lg:block text-2xl font-bold mb-6 ${rail ? "text-center" : "px-3"}`} style={{ color: "var(--accent)" }}>{rail ? "△" : "ত্রিভুজ"}</Link>
           <div className={`fixed inset-x-0 bottom-0 z-20 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:p-0 ${focus ? "max-lg:hidden" : ""}`}>
             <BottomNav />
           </div>
-          <div className="hidden lg:block mt-auto">{wide && <Bell prefs={me.notify} wide />}{account(true)}</div>
+          <div className="side-foot hidden lg:flex mt-auto flex-col gap-1">
+            {wide && <Bell prefs={me.notify} wide={!rail} />}{account(!rail)}
+            <button type="button" className="rail-toggle" onClick={collapse} aria-expanded={!rail} aria-label={rail ? "Expand sidebar" : "Collapse sidebar"} title={rail ? "Expand sidebar" : "Collapse sidebar"}>
+              <span aria-hidden="true">{rail ? "»" : "«"}</span>{!rail && <span>Collapse</span>}
+            </button>
+          </div>
         </aside>
         <div className={`min-w-0 ${focus ? "pb-6" : "pb-28 lg:pb-8"}`}>
           {!focus && (
@@ -82,7 +90,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               <div className="flex items-center gap-2">{wide === false && <Bell prefs={me.notify} />}{account(false)}</div>
             </header>
           )}
-          <main id="main" tabIndex={-1} className="p-4 space-y-4">{children}</main>
+          <main id="main" tabIndex={-1} className="p-4 space-y-4 lg:px-8 lg:pt-6 lg:mx-auto lg:w-full lg:max-w-3xl">{children}</main>
         </div>
       </div>
     </MeContext.Provider>

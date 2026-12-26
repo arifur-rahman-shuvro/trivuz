@@ -59,9 +59,10 @@ function Home() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Hello, {me.display_name}</h1>
+      <h1 className="wide-main text-2xl font-bold">Hello, {me.display_name}</h1>
       {error && <p className="error">{error}</p>}
       <Announcements level={me.level} />
+      <div className="split"><div className="col">
       {step ? (
         <section className="card card-hero space-y-2" aria-label="Next best action">
           <div className="eyebrow">Next best action</div>
@@ -104,6 +105,7 @@ function Home() {
       </div>
 
       <LevelCard />
+      </div><div className="col">
       {upcoming.length > 0 && (
         <section className="card">
           <h2 className="font-semibold">Scheduled exams</h2>
@@ -134,6 +136,7 @@ function Home() {
       </div>
       {rows && rows.length === 0 && <><Art kind="list" /><p className="muted text-center">No tests yet.</p></>}
       <SessionList rows={rows?.slice(0, 3) ?? []} />
+      </div></div>
     </>
   );
 }
