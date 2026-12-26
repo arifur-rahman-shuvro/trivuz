@@ -99,6 +99,7 @@ function AdminExams() {
             {field("opens_at", "Opens", { type: "datetime-local" })}
             {field("closes_at", "Closes", { type: "datetime-local" })}
             {field("release_at", "Show answers at (blank = right after submitting)", { type: "datetime-local" })}
+            <p className="muted">With any of these times in the future, the paper’s questions are hidden from practice, arena and offline downloads until the last of them passes.</p>
             <label className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} />Shuffle answer options</label>
             <label className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} />Use draft questions only (not seen in practice)</label>
           </div>

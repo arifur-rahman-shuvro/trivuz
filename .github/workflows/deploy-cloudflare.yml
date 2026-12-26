@@ -15,7 +15,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  database:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Build a fresh database from the migrations
+        run: |
+          supabase init --force < /dev/null || test -f supabase/config.toml
+          supabase db start
+      - name: Database tests
+        run: sh supabase/tests/run.sh
+
   build-and-deploy:
+    needs: database
     runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
