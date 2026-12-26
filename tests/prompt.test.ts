@@ -23,9 +23,9 @@ test("filters the curriculum catalogue to the selected exam and includes extra i
     "Skip board questions before 2020.",
   );
 
-  assert.match(p, /- Physics \\| paper 1 \\| Vectors \\| topics: Dot product/);
-  assert.doesNotMatch(p, /Biology \\|/);
-  assert.match(p, /Skip board questions before 2020\\./);
+  assert.match(p, /- Physics \| paper 1 \| Vectors \| topics: Dot product/);
+  assert.doesNotMatch(p, /Biology \|/);
+  assert.match(p, /Skip board questions before 2020\./);
 });
 
 test("preserves explicitly supplied context and uses the selected topic in the example", () => {
@@ -44,8 +44,8 @@ test("preserves explicitly supplied context and uses the selected topic in the e
   assert.match(p, /CHAPTER: Cells/);
   assert.match(p, /TOPIC: Mitosis/);
   assert.match(p, /"topic": "Mitosis"/);
-  assert.match(p, /- Biology \\| Cells \\| topics: \\(none yet\\)/);
-  assert.doesNotMatch(p, /- Physics \\|/);
+  assert.match(p, /- Biology \| Cells \| topics: \(none yet\)/);
+  assert.doesNotMatch(p, /- Physics \|/);
 });
 
 test("leaves blank context fields for evidence-based classification", () => {
@@ -55,6 +55,6 @@ test("leaves blank context fields for evidence-based classification", () => {
   assert.match(p, /SUBJECT: Determine from the uploaded resources/);
   assert.match(p, /TOPIC: BLANK — identify automatically/);
   assert.match(p, /Existing curriculum catalogue for SSC and HSC/);
-  assert.match(p, /- Physics \\| paper 1/);
-  assert.match(p, /- Biology \\| Cells/);
+  assert.match(p, /- Physics \| paper 1/);
+  assert.match(p, /- Biology \| Cells/);
 });
