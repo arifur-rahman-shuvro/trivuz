@@ -1,7 +1,7 @@
 import { template } from "./import.ts";
 
 /** Bumped whenever the prompt wording or output contract changes. */
-export const PROMPT_VERSION = 4;
+export const PROMPT_VERSION = 5;
 
 export type ExamContext = {
   exam: string;
@@ -304,7 +304,7 @@ Consider reading, reasoning, and calculation time. Do not assign identical times
 
 # 10. STRICT IMPORTER-COMPATIBLE JSON FILE — MANDATORY
 
-Create and attach an actual downloadable file named `trivuz-questions.json` (or a clear batch-specific filename such as `trivuz-questions-batch-01.json`) using the platform's file/artifact creation capability.
+Create and attach exactly ONE actual downloadable file named `trivuz-questions.json` using the platform's file/artifact creation capability. Put EVERY successfully extracted question from ALL supplied pages and documents into this single file.
 
 The file must contain ONLY valid, importer-compatible JSON. It must:
 - Start with the JSON object or array itself and end with that JSON value.
@@ -356,15 +356,12 @@ When the user has supplied a topic, use it as the default only for questions tha
 
 # 12. BATCH PROCESSING
 
-Maximum 50 questions per JSON file / response.
-
-If more than 50 questions are supplied:
-- Preserve source order.
-- Create a JSON file for the first batch of at most 50 complete questions.
-- Stop only after a complete question or complete shared-stimulus group; never split a shared-stimulus group across batches.
-- Do not repeat questions from previous batches.
-- State in the normal chat reply that more questions remain and wait for the user to say "continue".
-- On continuation, create the next separate JSON file. Never append commentary or multiple batches into one malformed file.
+## One-file rule
+- There is NO 50-question batch limit. Do not split the extraction into batches or separate files.
+- Extract all eligible questions from every supplied page/document and place them together in the ONE `trivuz-questions.json` file, preserving source order and shared-stimulus relationships.
+- Never stop after 50 questions and never ask the user to say "continue" merely because the question count is high.
+- Do not omit questions simply to fit an arbitrary batch size. If the platform's file-generation or response limits genuinely prevent completion, state exactly what could not be completed in the normal chat reply; never pretend the file contains all questions.
+- The current TRIVUZ importer may enforce its own maximum of 500 questions per import. This is an importer constraint, not an extraction/batching rule: still keep the complete extraction in one JSON file, and clearly warn in the normal chat reply if the file exceeds the current import limit. Do not silently truncate or split it.
 
 ---
 
@@ -383,7 +380,7 @@ Keep every non-import detail OUTSIDE the JSON file and report it in the normal c
 - Answer-key conflicts, uncertain answers, and items needing human review.
 - Curriculum mapping issues or assumptions.
 - Duplicate detection notes, import warnings, and any known compatibility concerns.
-- Batch progress, remaining question count, and anything that may cause an import problem.
+- Total extracted question count and any importer-limit warning or other issue that may cause an import problem.
 
 If there are no issues, say briefly that no skipped questions or notable extraction issues were identified. Never create a second report file unless the user explicitly asks for one. Never place these notes inside the JSON attachment.
 
@@ -423,7 +420,7 @@ CHAT REPLY
 
 IMPORT
 - Compatible with TRIVUZ importer.
-- Skipped questions are kept separate.
+- All eligible questions from all supplied sources are included together in one JSON file; no arbitrary batching or silent truncation.
 
 ---
 
