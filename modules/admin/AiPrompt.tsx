@@ -75,7 +75,7 @@ export default function AiPrompt({ tree, path }: { tree: Subject[]; path: TopicP
 <html>
 <head>
 <meta charset="utf-8" />
-<title>Trivuz AI Question Extraction Prompt v4</title>
+<title>Trivuz AI Question Extraction Prompt v5</title>
 <style>
   @page { size: A4; margin: 16mm 15mm; }
   * { box-sizing: border-box; }
