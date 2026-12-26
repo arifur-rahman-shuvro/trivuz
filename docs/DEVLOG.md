@@ -111,3 +111,13 @@ axe (WCAG 2.2 AA rules) on 10 student/admin screens, light and dark: no violatio
 INP was not measured. Nothing was tried with real accounts, phones or two players.
 
 Not done: desktop two-column layouts, full Admin Studio redesign, browser end-to-end tests for the new screens.
+
+## 2026-12-26 — Question timers and match scoring
+
+Migration `20261226103024` (applied to production; `supabase/tests/scoring.sql` passes on a fresh database).
+Ranked matches (all formats) and standard matches: +100 correct, -25 wrong, -5 skip or timeout, +10/+5/+0 for a correct
+answer in the first/middle/last third. Ties: correct answers, then total response time (unanswered counts as the full timer).
+Answers arriving at or after the server deadline are refused; there is no grace second any more.
+Timers: standard, accuracy and mixed use each question's solve time (capped at 180 s); speed and survival keep theirs.
+Casual speed, accuracy, survival and mixed keep their old points. Solve time is estimated by a database rule when a
+question is saved; importers and editors can set `suggested_time_limit_seconds`.

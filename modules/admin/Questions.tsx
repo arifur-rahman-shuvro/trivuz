@@ -9,7 +9,7 @@ import TopicPicker, { findPath } from "./TopicPicker";
 import { loadTree, type Subject } from "@/lib/curriculum";
 import { rpc, supabase } from "@/lib/supabase";
 
-type Version = { stem: string; stimulus: string | null; statements: string[]; options: string[]; correct: number; explanation: string | null; option_explanations: string[]; difficulty: string; source: string | null; board: string | null; year: number | null; steps?: string[] };
+type Version = { stem: string; stimulus: string | null; statements: string[]; options: string[]; correct: number; explanation: string | null; option_explanations: string[]; difficulty: string; source: string | null; board: string | null; year: number | null; steps?: string[]; suggested_time_limit_seconds?: number; time_source?: string };
 type Row = { id: string; status: string; review_note: string | null; group_id: string | null; subtopic_id?: string | null; v: Version };
 const L = "ABCDEF";
 
@@ -58,7 +58,7 @@ function Questions() {
   const shown = rows.filter((r) => (status === "all" || r.status === status)
     && (!needle || [r.id, r.v.stem, r.v.stimulus, ...r.v.options, ...r.v.statements].join("\n").toLowerCase().includes(needle)));
   const drafts = shown.filter((r) => r.status === "draft");
-  const asJson = ({ v }: Row) => JSON.stringify({ stimulus: v.stimulus ?? "", question: v.stem, statements: v.statements, options: v.options, answer: L[v.correct], explanation: v.explanation ?? "", option_explanations: v.option_explanations, difficulty: v.difficulty, source: v.source ?? "", board: v.board ?? "", year: v.year ?? "", steps: v.steps ?? [] }, null, 2);
+  const asJson = ({ v }: Row) => JSON.stringify({ stimulus: v.stimulus ?? "", question: v.stem, statements: v.statements, options: v.options, answer: L[v.correct], explanation: v.explanation ?? "", option_explanations: v.option_explanations, difficulty: v.difficulty, source: v.source ?? "", board: v.board ?? "", year: v.year ?? "", steps: v.steps ?? [], ...(v.time_source === "admin" && { suggested_time_limit_seconds: v.suggested_time_limit_seconds }) }, null, 2);
 
   async function publishDrafts() {
     if (!confirm(`Publish ${drafts.length} drafts? Students will see them.`)) return;
@@ -114,7 +114,7 @@ function Questions() {
       {topic && rows.length > 0 && <button className="btn" onClick={download}>Download this topic (JSON)</button>}
       {shown.map((r) => (
         <article key={r.id} className="card space-y-2">
-          <p className="muted">{[r.status, r.v.difficulty, r.v.board, r.v.year].filter(Boolean).join(" · ")}</p>
+          <p className="muted">{[r.status, r.v.difficulty, r.v.board, r.v.year].filter(Boolean).join(" · ")}{r.v.suggested_time_limit_seconds && ` · ${r.v.suggested_time_limit_seconds}s (${r.v.time_source === "admin" ? "set by admin" : "estimated"})`}</p>
           {r.review_note && <p className="error">Sent back: {r.review_note}</p>}
           {r.v.stimulus && <p><Rich text={r.v.stimulus} /></p>}
           <p className="font-medium"><Rich text={r.v.stem} /></p>

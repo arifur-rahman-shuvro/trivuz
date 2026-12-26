@@ -21,7 +21,7 @@ export function parseTable(text: string): string[][] {
 }
 
 const letters = ["a", "b", "c", "d", "e", "f"];
-const FIELDS = ["question", "answer", "explanation", "difficulty", "board", "year", "source", "stimulus", "group", "subtopic"];
+const FIELDS = ["question", "answer", "explanation", "difficulty", "board", "year", "source", "stimulus", "group", "subtopic", "suggested_time_limit_seconds"];
 
 export const looksLikeTable = (text: string) => /^"?question"?[,\t]/i.test(text.trim());
 
