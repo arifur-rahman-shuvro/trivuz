@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Analysis from "./Analysis";
+import Habits from "@/ui/Habits";
 import { rpc } from "@/lib/supabase";
 import Shell from "@/shell/Shell";
 import { chapterLabel } from "@/lib/curriculum";
@@ -55,6 +56,7 @@ function Progress() {
       <section className="card"><Meter label="All subjects" s={all} /><p className="muted">Accuracy uses your latest answer to each question.</p><p className="muted">✓ Chapters completed: {chapters.filter((s) => s.attempted === s.total).length} of {chapters.length}</p></section>
       {!all.total && <Link href="/practice" className="btn w-full">No questions yet</Link>}
       <ByDifficulty />
+      <Habits />
       {data.tree.map((su) => (
         <section key={su.id} className="card">
           <div className="font-semibold"><Meter label={`${su.level} · ${su.name}`} s={stat(data.counts, subjectTopics(su))} /></div>

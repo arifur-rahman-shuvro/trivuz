@@ -1,13 +1,14 @@
 "use client";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import LevelCard from "@/ui/LevelCard";
 import BossBar from "@/ui/BossBar";
 import Shell, { useMe } from "@/shell/Shell";
 import Rich from "@/ui/Rich";
 import { optionOrder } from "@/lib/shuffle";
 import { marks } from "@/lib/exam";
+import { statementHint } from "@/lib/statements";
 import { feedback } from "@/lib/feedback";
 import { rpc, supabase } from "@/lib/supabase";
 
@@ -26,6 +27,8 @@ const letters = (q: Q) => (/[\u0980-\u09FF]/.test(q.stem + q.options.join("")) ?
 
 function Session({ id }: { id: string }) {
   const me = useMe();
+  const router = useRouter();
+  const [reasons, setReasons] = useState<Record<number, string>>({});
   const [data, setData] = useState<Data | null>(null);
   const [at, setAt] = useState(0);
   const [draft, setDraft] = useState<number | null>(null);
@@ -170,7 +173,15 @@ function Session({ id }: { id: string }) {
             <p className="muted">Slowest: {slowest.map((x) => <button key={x.position} className="underline mr-2" onClick={() => setAt(x.position - 1)}>Q{x.position} ({mmss(x.seconds)})</button>)}</p>
           )}
           <Link href={exam ? "/exams" : "/practice"} className="btn btn-primary w-full my-2">{exam ? "Back to exams" : "Practise more"}</Link>
-          {(["subject", "chapter", "topic"] as const).map((level) => (
+          {score < data.questions.length && (
+            <button className="btn w-full mb-2" disabled={busy} onClick={async () => {
+              setBusy(true);
+              try { router.push(`/session?id=${await rpc<string>("retry_session", { p_session: id })}`); } catch (e) { setError((e as Error).message); }
+              setBusy(false);
+            }}>Retry my mistakes ({data.questions.length - score})</button>
+          )}
+          {error && <p className="error" role="alert">{error}</p>}
+          {(["subject", "chapter", "topic", "difficulty"] as const).map((level) => (
             <details key={level} open={level === "topic"}>
               <summary className="cursor-pointer min-h-11 content-center font-semibold">By {level}</summary>
               <ul>
@@ -248,6 +259,18 @@ function Session({ id }: { id: string }) {
           </div>
         )}
         {data.mode === "tutor" && !locked && <button className="btn btn-primary w-full" disabled={draft === null || busy} onClick={() => answer(draft!)}>Submit answer</button>}
+        {q.key && q.selected !== null && q.selected !== q.key.correct && (
+          <div className="border-t pt-3 space-y-2" style={{ borderColor: "var(--line)" }}>
+            {q.statements.length > 0 && statementHint(q.options, q.selected, q.key.correct) && <p className="font-semibold">{statementHint(q.options, q.selected, q.key.correct)}</p>}
+            <p className="muted" id="why">Why did this one go wrong?</p>
+            <div className="flex flex-wrap gap-2" role="group" aria-labelledby="why">
+              {([["unknown", "Did not know"], ["misread", "Misread"], ["calculation", "Calculation"], ["forgot", "Forgot"]] as const).map(([v, l]) => (
+                <button key={v} className={`btn ${reasons[q.position] === v ? "chip-on" : ""}`} aria-pressed={reasons[q.position] === v}
+                  onClick={() => rpc("set_reason", { p_session: id, p_position: q.position, p_reason: v }).then(() => setReasons((r) => ({ ...r, [q.position]: v })), (e) => setError(e.message))}>{l}</button>
+              ))}
+            </div>
+          </div>
+        )}
         {!!q.key?.steps?.length && (
           <div className="border-t pt-3" style={{ borderColor: "var(--line)" }}><h2 className="font-semibold">Step by step</h2><ol className="list-decimal pl-5 space-y-1">{q.key.steps.map((s, i) => <li key={i}><Rich text={s} /></li>)}</ol></div>
         )}

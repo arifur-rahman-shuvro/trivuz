@@ -1,5 +1,7 @@
 # Build plan (26 Dec 2026)
 
+Status: phases 0 and 2–6 built. Phase 1 (real content and testers) is the owner's. Phase 7: automated checks done; real-phone testing open.
+
 Order matters: trust first, then navigation, then new ideas. Each phase ships on its own after tests pass.
 Out of scope as before: AI features, friends, rivals, chat, groups, private tournaments, spectating, replay.
 

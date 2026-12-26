@@ -88,3 +88,12 @@
 - Tests: smoke test and page load test in CI; database security, flow and speed scripts in supabase/tests. 2000 made-up students: busiest queries under 60 ms (rolled back).
 - Core data records listed in the roadmap were checked against the database tables.
 - Not done: automatic database backups (needs a paid plan or a trusted computer), email verification and reset links (Supabase Auth settings).
+
+## 2026-12-26 — Audit, trust and second build round
+
+- Self-audit found that questions of a coming exam could be practised or downloaded. Closed: they are hidden from every picker until the exam's last time passes. An exam with no times set locks nothing.
+- Answer time is capped by the server clock. CI builds a fresh database from the migrations and runs the database tests.
+- Navigation: Home, Revision, Practice, Compete, Progress. History sits inside Progress; My Space holds the rest.
+- Ten-minute mission, retry mistakes, difficulty breakdown, "attempted" pool, mistake reasons, statement hints, weak topics, revision backlog cap, confidence/reason/pace panels, problem reports and question checks.
+- Not built (need real usage first): percentile, measured difficulty, improvement league, ghost run.
+- Not tested with real accounts, two players or real phones.

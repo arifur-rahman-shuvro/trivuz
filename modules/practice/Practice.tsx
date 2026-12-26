@@ -9,7 +9,7 @@ import { chapterLabel, loadTree, type Subject } from "@/lib/curriculum";
 import { subjectTopics } from "@/lib/useBank";
 import type { Count } from "@/lib/stats";
 
-const FILTERS = [["all", "All"], ["unused", "Unused"], ["incorrect", "Incorrect"], ["bookmarked", "Bookmarked"]] as const;
+const FILTERS = [["all", "All"], ["unused", "Unused"], ["attempted", "Attempted"], ["incorrect", "Incorrect"], ["bookmarked", "Bookmarked"]] as const;
 const LEVELS = ["easy", "medium", "hard"];
 
 function Practice() {
@@ -37,9 +37,9 @@ function Practice() {
     rpc<{ subtopic_id: string; total: number }[]>("subtopic_counts").then(setSubCounts, () => {});
   }, []);
 
-  const field = filter === "all" ? "total" : filter;
+  const amount = (c: Count) => (filter === "all" ? c.total : filter === "attempted" ? c.total - c.unused : c[filter]);
   const sum = (ids: string[]) => counts.filter((c) => ids.includes(c.topic_id) && difficulty.includes(c.difficulty)
-    && (!boards.length || boards.includes(c.board ?? "")) && (!years.length || years.includes(c.year ?? 0))).reduce((n, c) => n + c[field], 0);
+    && (!boards.length || boards.includes(c.board ?? "")) && (!years.length || years.includes(c.year ?? 0))).reduce((n, c) => n + amount(c), 0);
   const inSubs = (id: string) => subCounts.find((c) => c.subtopic_id === id)?.total ?? 0;
   // Subtopics inside a ticked topic are already counted by the topic.
   const loose = (tree ?? []).flatMap((s) => s.chapters.flatMap((c) => c.topics.filter((t) => !picked.has(t.id)).flatMap((t) => (t.subtopics ?? []).filter((x) => subs.has(x.id)).map((x) => x.id))));
@@ -93,18 +93,15 @@ function Practice() {
     <>
       <h1 className="text-2xl font-bold">Practice</h1>
       {error && <p className="error" role="alert">{error}</p>}
-      <Link href="/exams" className="card block font-semibold">Exams and mock tests →</Link>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <section className="card space-y-2">
-          <h2 className="font-semibold">Quick 10</h2>
-          <p className="muted">10 random questions from your subjects.</p>
-          <button className="btn btn-primary w-full" disabled={busy || !bank} onClick={() => create(everything, "all", LEVELS, 10, "tutor")}>Start quick practice</button>
-        </section>
-        <section className="card space-y-2">
-          <h2 className="font-semibold">Daily challenge</h2>
-          <p className="muted">The same 10 questions for everyone in your class today.</p>
-          <button className="btn w-full" disabled={busy || !bank} onClick={() => open(() => rpc<string>("start_daily_challenge"))}>Open today’s challenge</button>
-        </section>
+      <section className="card card-hero space-y-2">
+        <h2 className="font-semibold text-lg">10-minute mission</h2>
+        <p>Your due revision, weak topics and a few new questions.</p>
+        <button className="btn btn-primary w-full" disabled={busy || !bank} onClick={() => open(() => rpc<string>("start_mission"))}>Start mission</button>
+      </section>
+      <div className="grid grid-cols-3 gap-2">
+        <button className="btn !px-1" disabled={busy || !bank} onClick={() => create(everything, "all", LEVELS, 10, "tutor")}>Quick 10</button>
+        <button className="btn !px-1" disabled={busy || !bank} onClick={() => open(() => rpc<string>("start_daily_challenge"))}>Daily challenge</button>
+        <Link href="/exams" className="btn !px-1 text-center">Mock exams</Link>
       </div>
       {[...new Set(subjects?.map((s) => s.level))].map((level) => {
         const ids = subjects!.filter((s) => s.level === level).flatMap(subjectTopics);
@@ -114,7 +111,9 @@ function Practice() {
           </button>
         );
       })}
-      <h2 className="font-semibold text-lg">Build your own test</h2>
+      <details>
+      <summary className="cursor-pointer min-h-11 content-center font-semibold text-lg">Build your own test</summary>
+      <div className="space-y-3 pt-2">
       <section className="card space-y-3">
         <div>
           <h2 className="font-semibold mb-1">Mode</h2>
@@ -193,6 +192,8 @@ function Practice() {
         <button className="btn btn-primary w-full" disabled={busy || !available || !difficulty.length || count < 1} onClick={() => create([...picked], filter, difficulty, Math.min(100, Math.max(1, count)), mode,
           { ...(boards.length && { p_boards: boards }), ...(years.length && { p_years: years }), ...(loose.length && { p_subtopics: loose }) })}>Start test</button>
       </section>
+      </div>
+      </details>
     </>
   );
 }
