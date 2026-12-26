@@ -127,7 +127,7 @@ begin
     raise exception 'You are out of this match'; end if;
   select * into v from public.question_versions where id = q.version_id;
   -- -1 means "skip", only in matches that score it.
-  if p_selected is null or p_selected < case when m.rules is null then 0 else -1 end or p_selected >= jsonb_array_length(v.options) then
+  if p_selected is null or p_selected < (case when m.rules is null then 0 else -1 end) or p_selected >= jsonb_array_length(v.options) then
     raise exception 'Invalid option'; end if;
   insert into public.match_answers(match_id, user_id, position, selected, correct, ms)
   values (p_match, uid, p_position, p_selected, p_selected = v.correct, greatest(0, extract(epoch from clock_timestamp() - opens) * 1000)::int)
