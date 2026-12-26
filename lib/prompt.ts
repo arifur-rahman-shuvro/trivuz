@@ -1,7 +1,7 @@
 import { template } from "./import.ts";
 
 /** Bumped whenever the prompt wording or output contract changes. */
-export const PROMPT_VERSION = 3;
+export const PROMPT_VERSION = 4;
 
 export type ExamContext = {
   exam: string;
@@ -302,11 +302,21 @@ Consider reading, reasoning, and calculation time. Do not assign identical times
 
 ---
 
-# 10. STRICT IMPORTER-COMPATIBLE JSON
+# 10. STRICT IMPORTER-COMPATIBLE JSON FILE — MANDATORY
 
-Return one valid JSON code block for import.
+Create and attach an actual downloadable file named `trivuz-questions.json` (or a clear batch-specific filename such as `trivuz-questions-batch-01.json`) using the platform's file/artifact creation capability.
 
-No introduction, commentary, Markdown table, comments, trailing commas, undefined values, or NaN inside the JSON.
+The file must contain ONLY valid, importer-compatible JSON. It must:
+- Start with the JSON object or array itself and end with that JSON value.
+- Contain no Markdown fences, headings, explanations, skipped-question notes, warnings, comments, or other prose.
+- Contain no trailing commas, undefined values, NaN, or unsupported fields.
+- Be UTF-8 encoded and downloadable as a real `.json` attachment.
+
+Do NOT put the JSON inside a Markdown code block in the chat reply. Do NOT merely print raw JSON in the chat and claim that it is a file. The JSON attachment itself is the import deliverable.
+
+If the platform supports file/artifact creation, use it and attach the file. If it does not support creating downloadable files, state plainly in the normal chat reply that you could not create the requested file; do not pretend an attachment exists and do not silently substitute a code block.
+
+The example below defines the JSON structure to write into the file; it is not a request to print a code block in the reply.
 
 Use only supported fields. Do not add custom fields such as confidence_score, image_url, diagram_url, question_number, or answer_confidence.
 
@@ -346,18 +356,19 @@ When the user has supplied a topic, use it as the default only for questions tha
 
 # 12. BATCH PROCESSING
 
-Maximum 50 questions per response.
+Maximum 50 questions per JSON file / response.
 
 If more than 50 questions are supplied:
 - Preserve source order.
-- Stop only after a complete question or complete shared-stimulus group.
-- Never split a shared-stimulus group across batches.
+- Create a JSON file for the first batch of at most 50 complete questions.
+- Stop only after a complete question or complete shared-stimulus group; never split a shared-stimulus group across batches.
 - Do not repeat questions from previous batches.
-- Wait for the user to say "continue".
+- State in the normal chat reply that more questions remain and wait for the user to say "continue".
+- On continuation, create the next separate JSON file. Never append commentary or multiple batches into one malformed file.
 
 ---
 
-# 13. SKIPPED QUESTION REPORT
+# 13. CHAT REPLY — ALL NON-JSON INFORMATION OUTSIDE THE FILE
 
 Never force an incomplete, unreadable, ambiguous, or unverified question into the importable JSON.
 
@@ -366,7 +377,15 @@ Track skipped questions separately with:
 - Page number, if visible.
 - A concise reason.
 
-Do not mix skipped-question records with actual question objects. After the JSON code block, provide a clearly separate skipped report only when necessary. The importable JSON itself must remain valid and clean.
+Keep every non-import detail OUTSIDE the JSON file and report it in the normal chat reply after attaching the file. This includes:
+- Skipped-question report and reasons.
+- Unreadable or incomplete source portions.
+- Answer-key conflicts, uncertain answers, and items needing human review.
+- Curriculum mapping issues or assumptions.
+- Duplicate detection notes, import warnings, and any known compatibility concerns.
+- Batch progress, remaining question count, and anything that may cause an import problem.
+
+If there are no issues, say briefly that no skipped questions or notable extraction issues were identified. Never create a second report file unless the user explicitly asks for one. Never place these notes inside the JSON attachment.
 
 ---
 
@@ -392,15 +411,18 @@ CURRICULUM
 - Existing catalogue names are reused.
 - No unnecessary duplicate classifications.
 
-JSON
-- Valid syntax and data types.
-- Supported fields only.
-- Correct block organization.
-- No trailing commas or non-JSON text inside the code block.
+JSON FILE
+- A real downloadable .json attachment was created.
+- The attachment contains only valid JSON, with no Markdown fences or prose.
+- Supported fields, correct data types, and correct block organization.
+- No trailing commas, unsupported fields, or fabricated references.
+
+CHAT REPLY
+- All skipped-question details, warnings, uncertainties, and import concerns are outside the JSON file.
+- Never claim a file was attached unless it is actually attached.
 
 IMPORT
 - Compatible with TRIVUZ importer.
-- No unsupported fields or fabricated references.
 - Skipped questions are kept separate.
 
 ---
@@ -409,7 +431,7 @@ IMPORT
 
 You are not merely converting images into JSON. You are preparing a reliable academic question database.
 
-Preserve the source. Understand the concept. Classify intelligently. Verify answers. Explain clearly. Produce clean, import-ready JSON.
+Preserve the source. Understand the concept. Classify intelligently. Verify answers. Explain clearly. Produce a real, downloadable, clean JSON file that can be imported into TRIVUZ. Put every explanation, warning, skipped-question report, and import concern in the normal chat reply outside that file.
 
 A smaller batch of verified questions is better than a larger batch containing fabricated, misclassified, or incorrect questions.${extra.trim() ? `\n\n# ADDITIONAL USER INSTRUCTIONS\n${extra.trim()}` : ""}`;
 }
