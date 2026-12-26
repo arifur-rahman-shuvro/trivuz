@@ -10,6 +10,7 @@ export const ADMIN_LINKS: readonly AdminLink[] = [
   { href: "/admin/curriculum", label: "Curriculum", group: "Content", perm: "content" },
   { href: "/admin/notes", label: "Notes and formulas", group: "Content", perm: "content" },
   { href: "/admin/reports", label: "Reports", group: "Content", perm: "content" },
+  { href: "/admin/support", label: "Support and quality", group: "Content", perm: "content" },
   { href: "/admin/sources", label: "Question sources", group: "Content", perm: "content" },
   { href: "/admin/exams", label: "Exams", group: "Assessment", perm: "exams" },
   { href: "/admin/tournaments", label: "Tournaments", group: "Assessment", perm: "tournaments" },

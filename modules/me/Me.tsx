@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import ProblemForm from "@/ui/ProblemForm";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Shell, { useMe } from "@/shell/Shell";
@@ -146,6 +147,7 @@ function Me() {
       {can(me.role, "staff") && (
         <button className="btn w-full" onClick={() => { rememberSpace("admin"); router.push("/admin"); }}>⇄ Switch to Admin panel</button>
       )}
+      <ProblemForm />
       <details className="card">
         <summary className="cursor-pointer min-h-11 content-center font-semibold">Account</summary>
         <div className="space-y-3">

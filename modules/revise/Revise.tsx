@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import WeakTopics from "@/ui/WeakTopics";
 import Shell from "@/shell/Shell";
 import Rich from "@/ui/Rich";
 import { rpc } from "@/lib/supabase";
@@ -33,7 +34,7 @@ function Revise() {
       setBusy(false);
     }
   }
-  const revise = (kind: string, topics: string[] | null = null) => open(() => rpc<string>("create_revision_session", { p_kind: kind, p_topics: topics, p_count: 20 }));
+  const revise = (kind: string, topics: string[] | null = null) => open(() => rpc<string>("create_revision_session", { p_kind: kind, p_topics: topics, p_count: kind === "due" ? 30 : 20 }));
 
   const chapters = data.tree.flatMap((su) => su.chapters.map((c) => {
     const topics = c.topics.map((t) => ({ ...t, list: rows.filter((r) => r.topic_id === t.id) })).filter((t) => t.list.length);
@@ -44,14 +45,15 @@ function Revise() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Revise</h1>
+      <h1 className="text-2xl font-bold">Revision</h1>
       {failed && <p className="error" role="alert">{failed}</p>}
 
       <section className="card space-y-2">
         <h2 className="font-semibold">Due today</h2>
         <div className="text-3xl font-bold">{sum.due}</div>
         <p className="muted">{sum.week} due in the next 7 days.</p>
-        <button className="btn btn-primary w-full" disabled={busy || !sum.due} onClick={() => revise("due")}>Start today’s revision</button>
+        {sum.due > 30 && <p>Start with 30. The oldest come first and the rest can wait; a backlog is normal after a break.</p>}
+        <button className="btn btn-primary w-full" disabled={busy || !sum.due} onClick={() => revise("due")}>{sum.due > 30 ? "Revise 30 now" : "Start today’s revision"}</button>
       </section>
 
       <div className="grid grid-cols-3 gap-3">
@@ -86,6 +88,8 @@ function Revise() {
           </ol>
         </section>
       )}
+
+      <WeakTopics busy={busy} onPractise={(topic) => open(() => rpc<string>("create_session", { p_topics: [topic], p_filter: "all", p_difficulty: ["easy", "medium", "hard"], p_count: 10, p_mode: "tutor" }))} />
 
       <History />
 
