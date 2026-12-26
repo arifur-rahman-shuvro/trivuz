@@ -1,3 +1,5 @@
+import type { Points } from "./score";
+
 export type Mode = "quick" | "ranked" | "team" | "ffa";
 export type Format = "standard" | "speed" | "accuracy" | "survival" | "mixed";
 export type Kind = "mixed" | "subject" | "chapter" | "topic";
@@ -9,9 +11,9 @@ export const MODES: Record<Mode, [string, string]> = {
   ffa: ["Free-for-all", "3 or 4 players"],
 };
 export const FORMATS: Record<Format, [string, string]> = {
-  standard: ["Standard", "10 questions, 30 seconds each"],
+  standard: ["Standard", "10 questions, each with its own timer"],
   speed: ["Speed", "12 seconds each; faster right answers break ties"],
-  accuracy: ["Accuracy", "45 seconds each; only right answers count"],
+  accuracy: ["Accuracy", "Each question has its own timer"],
   survival: ["Survival", "One wrong or missed answer and you are out"],
   mixed: ["Mixed", "Accuracy first, then speed"],
 };
@@ -22,7 +24,8 @@ export type Match = {
   id: string; status: "waiting" | "live" | "done" | "cancelled"; mode: Mode; format: Format; scope_name: string | null; size: number;
   seconds: number; gap: number; total: number; server_now: string; starts_at: string | null; position: number; eliminated: boolean;
   question: Question | null;
-  review: { stem: string; options: string[]; correct: number; explanation: string | null; selected: number | null }[] | null;
+  closes_at?: string | null; rules?: { correct: number; wrong: number; skip: number; bonus: number[] } | null;
+  review: { stem: string; options: string[]; correct: number; explanation: string | null; selected: number | null; points?: Points | null }[] | null;
   players: Player[];
 };
 export type Past = { id: string; mode: Mode; format: Format; scope_name: string | null; at: string; outcome: Player["outcome"]; placement: number | null; score: number; correct: number; total: number; delta: number | null };
@@ -43,11 +46,12 @@ export function nextTier(rating: number) {
 }
 
 /** Where the clock stands. `now` is server time in milliseconds. */
-export function clock(m: Pick<Match, "starts_at" | "seconds" | "gap" | "position">, now: number) {
+export function clock(m: Pick<Match, "starts_at" | "seconds" | "gap" | "position" | "closes_at">, now: number) {
   const start = m.starts_at ? Date.parse(m.starts_at) : NaN;
   if (Number.isNaN(start)) return { countdown: 0, left: 0 };
   if (now < start) return { countdown: Math.ceil((start - now) / 1000), left: 0 };
-  const closes = start + (Math.max(1, m.position) - 1) * (m.seconds + m.gap) * 1000 + m.seconds * 1000;
+  // Questions can have different timers, so the server says when this one closes.
+  const closes = m.closes_at ? Date.parse(m.closes_at) : start + (Math.max(1, m.position) - 1) * (m.seconds + m.gap) * 1000 + m.seconds * 1000;
   return { countdown: 0, left: Math.max(0, Math.min(m.seconds, Math.ceil((closes - now) / 1000))) };
 }
 

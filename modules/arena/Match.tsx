@@ -10,6 +10,7 @@ import { feedback } from "@/lib/feedback";
 import Rich from "@/ui/Rich";
 import LevelCard from "@/ui/LevelCard";
 import { rpc } from "@/lib/supabase";
+import { breakdown, type Points } from "@/lib/score";
 import { FORMATS, MODES, clock, place, type Match, type Player } from "@/lib/arena";
 
 const ROMAN = ["i", "ii", "iii", "iv", "v", "vi"];
@@ -35,6 +36,23 @@ function Board({ m }: { m: Match }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+const signed = (n: number) => `${n > 0 ? "+" : ""}${n}`;
+const RESULT = { correct: "Correct", wrong: "Wrong", skipped: "Skipped", timeout: "Time ran out" };
+
+function Breakdown({ points }: { points: Points[] }) {
+  const b = breakdown(points);
+  return (
+    <section className="card space-y-1" aria-label="How your score was made">
+      <h2 className="font-semibold">How your score was made</h2>
+      {[["Correct answers", `${b.correct} → +${b.earned}`], ["Wrong, skipped, timed out", `${b.wrong} · ${b.skipped} · ${b.timeout} → ${b.lost}`], ["Speed bonus", `+${b.bonus}`]].map(([k, v]) => (
+        <p key={k} className="flex justify-between gap-3"><span className="muted">{k}</span><span>{v}</span></p>
+      ))}
+      <p className="flex justify-between gap-3 border-t pt-1 font-bold" style={{ borderColor: "var(--line)" }}><span>Total</span><span>{b.total}</span></p>
+      <p className="muted">Accuracy {b.accuracy === null ? "–" : `${b.accuracy}%`} · average answer {b.averageSeconds === null ? "–" : `${b.averageSeconds}s`}</p>
+    </section>
   );
 }
 
@@ -87,7 +105,7 @@ function Room({ id, kind, scope }: { id: string; kind: string | null; scope: str
   const closed = m?.status === "live" && m.position > 0 && time.left === 0;
   useEffect(() => { if (closed) refresh.current(); }, [closed]);
   const key = m?.question?.correct ?? null, mySelected = m?.question?.selected ?? null;
-  useEffect(() => { if (key !== null && mySelected !== null) feedback(key === mySelected ? "right" : "wrong"); }, [key, mySelected, m?.position]);
+  useEffect(() => { if (key !== null && mySelected !== null && mySelected >= 0) feedback(key === mySelected ? "right" : "wrong"); }, [key, mySelected, m?.position]);
 
   const join = useCallback(async (rematch: boolean) => {
     if (!m) return;
@@ -163,13 +181,15 @@ function Room({ id, kind, scope }: { id: string; kind: string | null; scope: str
           <button className="btn btn-primary" disabled={busy} onClick={() => join(false)}>Play again</button>
           <button className="btn" disabled={busy} onClick={() => join(true)}>Rematch</button>
         </div>
+        {m.rules && !!m.review?.length && <Breakdown points={m.review.flatMap((q) => q.points ?? [])} />}
         <p className="muted">A rematch starts when the other players tap Rematch too.</p>
         {back}
         <LevelCard />
         <h2 className="font-semibold">Answers</h2>
         {m.review?.map((q, n) => (
           <details key={n} className="card">
-            <summary className="cursor-pointer min-h-11 content-center">{q.selected === q.correct ? "✓" : q.selected === null ? "–" : "✗"} {n + 1}. <Rich text={q.stem} /></summary>
+            <summary className="cursor-pointer min-h-11 content-center">{q.selected === q.correct ? "✓" : q.selected === null || q.selected < 0 ? "–" : "✗"} {n + 1}. <Rich text={q.stem} /></summary>
+            {q.points && <p className="font-semibold">{RESULT[q.points.result]} · {signed(q.points.base)}{q.points.bonus > 0 && ` and +${q.points.bonus} speed`}{(q.points.result === "correct" || q.points.result === "wrong") && ` · ${(q.points.ms / 1000).toFixed(1)}s of ${q.points.seconds}s`}</p>}
             <ul>{q.options.map((o, i) => <li key={i} className={i === q.correct ? "font-bold" : ""}>{L[i]}. <Rich text={o} />{i === q.correct && " ✓"}{i === q.selected && i !== q.correct && " (your answer)"}</li>)}</ul>
             {q.explanation && <p className="muted mt-2"><Rich text={q.explanation} /></p>}
           </details>
@@ -222,7 +242,9 @@ function Room({ id, kind, scope }: { id: string; kind: string | null; scope: str
             );
           })}
         </div>
-        {chosen !== null && q.correct === null && <p className="muted" role="status">Answer locked. Waiting for the others…</p>}
+        {m.rules && q.correct === null && !locked && <button className="btn w-full" onClick={() => answer(-1)}>Skip ({m.rules.skip})</button>}
+        {m.rules && q.correct === null && <p className="muted text-sm">Right +{m.rules.correct}, up to +{m.rules.bonus[0]} for speed · wrong {m.rules.wrong} · skip or time out {m.rules.skip}</p>}
+        {chosen !== null && q.correct === null && <p className="muted" role="status">{chosen < 0 ? "Skipped." : "Answer locked."} Waiting for the others…</p>}
       </article>
       {alert}
       <Board m={m} />

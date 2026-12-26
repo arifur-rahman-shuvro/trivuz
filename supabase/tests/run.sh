@@ -3,7 +3,7 @@
 set -u
 db="${DB_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}"
 psql "$db" -q -v ON_ERROR_STOP=1 -f supabase/tests/seed.sql || exit 1
-for f in flow exam_lock features reads; do
+for f in flow exam_lock features reads scoring; do
   out=$(psql "$db" -v ON_ERROR_STOP=1 -f "supabase/tests/$f.sql" 2>&1)
   case "$out" in *"ERROR:  PASSED"*) echo "ok $f" ;; *) echo "FAIL $f: $out"; exit 1 ;; esac
 done

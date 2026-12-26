@@ -16,6 +16,7 @@ export function template(path: TopicPath) {
           option_explanations: ["Unit of length", "Correct", "Unit of acceleration", "Unit of mass"],
           difficulty: "easy",
           board: "Dhaka",
+          suggested_time_limit_seconds: 30,
           year: 2025,
           steps: ["Speed = distance ÷ time", "The unit is metre ÷ second"],
         },
