@@ -5,6 +5,8 @@ import AdminShell from "@/shell/AdminShell";
 import { useMe } from "@/shell/Shell";
 import { can } from "@/lib/roles";
 import Rich from "@/ui/Rich";
+import QuestionForm from "./QuestionForm";
+import { blank, type Draft, type toItem } from "@/lib/form";
 import TopicPicker, { findPath } from "./TopicPicker";
 import { loadTree, type Subject } from "@/lib/curriculum";
 import { rpc, supabase } from "@/lib/supabase";
@@ -21,7 +23,9 @@ function Questions() {
   const [topic, setTopic] = useState(params.get("topic") ?? "");
   const [search, setSearch] = useState(params.get("q") ?? "");
   const [rows, setRows] = useState<Row[]>([]);
-  const [editing, setEditing] = useState<{ id: string; json: string } | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [status, setFilter] = useState(params.get("status") ?? "all");
   const [history, setHistory] = useState<{ id: string; list: (Version & { id: string; version: number; created_at: string })[] } | null>(null);
@@ -44,16 +48,25 @@ function Questions() {
       setError((e as Error).message);
     }
   }
-  async function save() {
-    try {
-      await rpc("admin_update_question", { p_question: editing!.id, p_item: JSON.parse(editing!.json) });
-      setEditing(null);
-      setError("");
-      load();
-    } catch (e) {
-      setError((e as Error).message);
-    }
+  async function save(id: string, item: ReturnType<typeof toItem>) {
+    await rpc("admin_update_question", { p_question: id, p_item: item });
+    setEditing(null);
+    setError("");
+    load();
   }
+  /** A new question goes through the same checks as an import, and starts as a draft. */
+  async function add(item: ReturnType<typeof toItem>) {
+    const r = await rpc<{ inserted: number; errors: { message: string }[] }>("admin_import", { p_payload: { ...findPath(tree, topic), questions: [item] }, p_publish: false, p_dry_run: false });
+    if (!r.inserted) throw new Error(r.errors[0]?.message ?? "This question is already in the bank.");
+    setAdding(false);
+    setNote("Saved as a draft.");
+    load();
+  }
+  const asDraft = ({ v }: Row): Draft => ({
+    stimulus: v.stimulus ?? "", question: v.stem, statements: v.statements.join("\n"), options: v.options.map((text, i) => ({ text, why: v.option_explanations[i] ?? "" })),
+    correct: v.correct, explanation: v.explanation ?? "", steps: (v.steps ?? []).join("\n"), difficulty: v.difficulty,
+    seconds: v.time_source === "admin" ? String(v.suggested_time_limit_seconds) : "", source: v.source ?? "", board: v.board ?? "", year: v.year ? String(v.year) : "",
+  });
   const needle = search.trim().toLowerCase();
   const shown = rows.filter((r) => (status === "all" || r.status === status)
     && (!needle || [r.id, r.v.stem, r.v.stimulus, ...r.v.options, ...r.v.statements].join("\n").toLowerCase().includes(needle)));
@@ -103,7 +116,12 @@ function Questions() {
   return (
     <>
       <h1 className="text-2xl font-bold">Questions</h1>
-      <TopicPicker tree={tree} value={topic} onChange={(v) => { setTopic(v); setEditing(null); }} />
+      <TopicPicker tree={tree} value={topic} onChange={(v) => { setTopic(v); setEditing(null); setAdding(false); setNote(""); }} />
+      {topic && (adding ? (
+        <section className="card"><h2 className="font-semibold mb-2">New question</h2><QuestionForm start={blank()} saveLabel="Save draft" onSave={add} onCancel={() => setAdding(false)} /></section>
+      ) : <button className="btn btn-primary w-full" onClick={() => { setAdding(true); setNote(""); }}>New question</button>)}
+      {!topic && <p className="muted">Choose a topic to write a new question.</p>}
+      {note && <p className="success" role="status">{note}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       <input className="input" type="search" placeholder="Search question or option text" aria-label="Search questions" value={search} onChange={(e) => setSearch(e.target.value)} />
       <select className="input" aria-label="Status" value={status} onChange={(e) => setFilter(e.target.value)}>
@@ -125,14 +143,11 @@ function Questions() {
               <option value="">No subtopic</option>{subtopics.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
             </select>
           )}
-          {editing?.id === r.id ? (
-            <>
-              <textarea className="input font-mono text-sm" rows={14} value={editing.json} onChange={(e) => setEditing({ id: r.id, json: e.target.value })} aria-label="Edit question JSON" />
-              <div className="flex gap-2"><button className="btn btn-primary" onClick={save}>Save new version</button><button className="btn" onClick={() => setEditing(null)}>Cancel</button></div>
-            </>
+          {editing === r.id ? (
+            <QuestionForm start={asDraft(r)} saveLabel="Save new version" onSave={(item) => save(r.id, item)} onCancel={() => setEditing(null)} />
           ) : (
             <div className="flex gap-2 flex-wrap">
-              {(reviewer || r.status === "draft") && <button className="btn" onClick={() => setEditing({ id: r.id, json: asJson(r) })}>Edit</button>}
+              {(reviewer || r.status === "draft") && <button className="btn" onClick={() => setEditing(r.id)}>Edit</button>}
               {reviewer && r.status !== "published" && <button className="btn" onClick={() => setStatus(r.id, "published")}>Publish</button>}
               {reviewer && r.status === "published" && <button className="btn" onClick={() => setStatus(r.id, "draft")}>Unpublish</button>}
               {reviewer && r.status !== "archived" && <button className="btn" onClick={() => setStatus(r.id, "archived")}>Archive</button>}

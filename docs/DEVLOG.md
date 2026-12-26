@@ -121,3 +121,13 @@ Answers arriving at or after the server deadline are refused; there is no grace 
 Timers: standard, accuracy and mixed use each question's solve time (capped at 180 s); speed and survival keep theirs.
 Casual speed, accuracy, survival and mixed keep their old points. Solve time is estimated by a database rule when a
 question is saved; importers and editors can set `suggested_time_limit_seconds`.
+
+## 2026-12-26 — Question Studio
+
+- Add questions: missing chapters and topics are created by the import (`admin_import`, migration `20261226104145`), all or nothing; near-duplicate names are refused.
+- Add questions: "Copy prompt for AI" (`lib/prompt.ts`). By the owner's decision no AI runs inside the app.
+- Questions: field-by-field form for new and edited questions (replaces editing raw JSON).
+
+Not built from the Question Studio brief: in-app extraction, uploads of source pages, prompt version history (dropped with in-app AI);
+multiple-answer questions (the schema and SSC/HSC papers use one answer); a separate "submitted / under review" status
+(drafts plus "sent back" notes remain); image cropping; split-screen source review.
