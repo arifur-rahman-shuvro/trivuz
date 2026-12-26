@@ -55,6 +55,10 @@ test("leaves blank context fields for evidence-based classification", () => {
   assert.match(p, /SUBJECT: Determine from the uploaded resources/);
   assert.match(p, /TOPIC: BLANK — identify automatically/);
   assert.match(p, /Existing curriculum catalogue for SSC and HSC/);
+  assert.match(p, /actual downloadable file named/);
+  assert.match(p, /Do NOT put the JSON inside a Markdown code block/);
+  assert.match(p, /normal chat reply/);
+  assert.doesNotMatch(p, /Return one valid JSON code block for import/);
   assert.match(p, /- Physics \| paper 1/);
   assert.match(p, /- Biology \| Cells/);
 });
