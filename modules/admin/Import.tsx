@@ -5,10 +5,11 @@ import AdminShell from "@/shell/AdminShell";
 import { useMe } from "@/shell/Shell";
 import { can } from "@/lib/roles";
 import Rich from "@/ui/Rich";
+import AiPrompt from "./AiPrompt";
 import ImageUpload from "./ImageUpload";
 import TopicPicker, { findPath } from "./TopicPicker";
 import { loadTree, type Subject } from "@/lib/curriculum";
-import { buildPayload, previewQuestions, template, type Preview } from "@/lib/import";
+import { buildPayload, previewQuestions, type Preview } from "@/lib/import";
 import { xlsxToTable } from "@/lib/xlsx";
 import { rpc } from "@/lib/supabase";
 
@@ -23,7 +24,6 @@ function Import() {
   const [publish, setPublish] = useState(true);
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   useEffect(() => { loadTree().then(setTree, (e) => setError(e.message)); }, []);
 
@@ -51,19 +51,10 @@ function Import() {
     <>
       <h1 className="text-2xl font-bold">Add questions</h1>
       <section className="card space-y-2">
-        <h2 className="font-semibold">1. Topic</h2>
-        <TopicPicker tree={tree} value={topic} onChange={(v) => { setTopic(v); setResult(null); setCopied(false); }} />
+        <h2 className="font-semibold">1. Topic <span className="muted font-normal">(optional when the JSON names it)</span></h2>
+        <TopicPicker tree={tree} value={topic} onChange={(v) => { setTopic(v); setResult(null); }} />
       </section>
-      {path && (
-        <section className="card space-y-2">
-          <h2 className="font-semibold">2. JSON format for this topic</h2>
-          <p className="muted">
-            Required: question, options (4 to 6), answer (A, B, C, D). Optional: explanation, option_explanations, difficulty (easy, medium, hard), board, year, source, suggested_time_limit_seconds (10 to 600; estimated if left out), statements (for i, ii, iii), steps (a list, for step-by-step solutions), subtopic (created if new), stimulus with the same group value (shared stem). Math goes between $ signs. Change level, subject, chapter or topic in the JSON and missing ones are created when you add. Tables: one row per line, like | x | y |.
-          </p>
-          <pre tabIndex={0} aria-label="JSON format" className="overflow-auto max-h-72 text-sm rounded-lg p-3" style={{ background: "var(--soft)" }}>{template(path)}</pre>
-          <button className="btn" onClick={async () => { try { await navigator.clipboard.writeText(template(path)); setCopied(true); } catch { setError("Copy failed. Select the text and copy it."); } }}>{copied ? "Copied ✓" : "Copy format"}</button>
-        </section>
-      )}
+      <AiPrompt tree={tree} path={path} />
       <ImageUpload />
       <section className="card space-y-2">
         <h2 className="font-semibold">3. Paste JSON or a table</h2>
