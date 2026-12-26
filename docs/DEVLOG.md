@@ -146,3 +146,7 @@ multiple-answer questions (the schema and SSC/HSC papers use one answer); a sepa
 - A challenge is a private room with one invite. Room matches (`matches.mode = 'private'`) change no rating and give no XP.
 - Not built: online status, friend-of-friend discovery, rematch button for room matches.
 - Migration `friends_and_private_rooms` (additive); tests in `supabase/tests/social.sql`.
+
+## 2026-12-26 — Practice filters and rank history
+- Practice: question type and "keep bank order" under More filters (`create_session` gained `p_types`, `p_order`).
+- Compete: highest rank and rating line for the last 30 ranked matches (`my_rank_history`). Placement matches set no highest rank.
