@@ -13,7 +13,7 @@ import { xlsxToTable } from "@/lib/xlsx";
 import { rpc } from "@/lib/supabase";
 
 type Note = { item: string; message: string };
-type Result = { valid: number; inserted: number; errors: Note[]; duplicates: Note[] };
+type Result = { valid: number; inserted: number; errors: Note[]; duplicates: Note[]; created: string[] };
 
 function Import() {
   const reviewer = can(useMe().role, "review");
@@ -37,9 +37,9 @@ function Import() {
     setBusy(true);
     setError("");
     try {
-      const r = await rpc<Result>("admin_import_questions", { p_payload: buildPayload(text, path), p_publish: reviewer && publish, p_dry_run: dryRun });
+      const r = await rpc<Result>("admin_import", { p_payload: buildPayload(text, path), p_publish: reviewer && publish, p_dry_run: dryRun });
       setResult(r);
-      if (r.inserted) setText("");
+      if (r.inserted) { setText(""); loadTree().then(setTree, () => {}); }
     } catch (e) {
       setError((e as Error).message);
       setResult(null);
@@ -58,7 +58,7 @@ function Import() {
         <section className="card space-y-2">
           <h2 className="font-semibold">2. JSON format for this topic</h2>
           <p className="muted">
-            Required: question, options (4 to 6), answer (A, B, C, D). Optional: explanation, option_explanations, difficulty (easy, medium, hard), board, year, source, suggested_time_limit_seconds (10 to 600; estimated if left out), statements (for i, ii, iii), steps (a list, for step-by-step solutions), subtopic (create it in Curriculum first), stimulus with the same group value (shared stem). Math goes between $ signs. Tables: one row per line, like | x | y |.
+            Required: question, options (4 to 6), answer (A, B, C, D). Optional: explanation, option_explanations, difficulty (easy, medium, hard), board, year, source, suggested_time_limit_seconds (10 to 600; estimated if left out), statements (for i, ii, iii), steps (a list, for step-by-step solutions), subtopic (created if new), stimulus with the same group value (shared stem). Math goes between $ signs. Change level, subject, chapter or topic in the JSON and missing ones are created when you add. Tables: one row per line, like | x | y |.
           </p>
           <pre tabIndex={0} aria-label="JSON format" className="overflow-auto max-h-72 text-sm rounded-lg p-3" style={{ background: "var(--soft)" }}>{template(path)}</pre>
           <button className="btn" onClick={async () => { try { await navigator.clipboard.writeText(template(path)); setCopied(true); } catch { setError("Copy failed. Select the text and copy it."); } }}>{copied ? "Copied ✓" : "Copy format"}</button>
@@ -97,6 +97,11 @@ function Import() {
         {error && <p className="error" role="alert">{error}</p>}
         {result && result.inserted > 0 && <p className="success" role="status">{result.inserted} questions added{reviewer && publish ? " and published" : " as drafts"}.</p>}
         {result && !result.inserted && !result.errors.length && <p className="success" role="status">{result.valid} {result.valid === 1 ? "question is" : "questions are"} ready.</p>}
+        {!!result?.created?.length && (
+          <div className="muted"><b>{result.inserted ? "Created" : "Will be created"} in Curriculum:</b>
+            <ul>{result.created.map((n) => <li key={n}>{n}</li>)}</ul>
+          </div>
+        )}
         {result && result.errors.length > 0 && (
           <div className="error" role="alert"><b>Nothing was added. Fix these:</b>
             <ul>{result.errors.map((n, i) => <li key={i}>{n.item}: {n.message}</li>)}</ul>
