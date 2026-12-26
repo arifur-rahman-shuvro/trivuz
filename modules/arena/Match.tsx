@@ -1,4 +1,5 @@
 "use client";
+import RoomLobby from "@/ui/RoomLobby";
 import { Confetti } from "@/ui/Celebrate";
 import { Radar } from "@/ui/Art";
 import CountUp from "@/ui/CountUp";
@@ -27,7 +28,7 @@ function Board({ m }: { m: Match }) {
     <ul className="card">
       {m.players.map((p, i) => (
         <li key={i} className={`flex items-center gap-3 py-1 ${p.me ? "font-bold" : ""} ${p.forfeited ? "opacity-50" : ""}`}>
-          {m.status === "done" && m.mode === "ffa" && <span className="w-8">{p.placement ? place(p.placement) : "–"}</span>}
+          {m.status === "done" && (m.mode === "ffa" || m.size > 2 && m.mode === "private") && <span className="w-8">{p.placement ? place(p.placement) : "–"}</span>}
           <Avatar me={face(p)} />
           <span className="flex-1 min-w-0 truncate">{p.name}{p.me && " (you)"}
             <span className="muted block text-xs">
@@ -127,7 +128,7 @@ function Room({ id, kind, scope }: { id: string; kind: string | null; scope: str
     if (m?.status === "live" && !confirm("Leave this match? It counts as a loss.")) return;
     try {
       await rpc("leave_match", { p_match: id });
-      router.replace("/arena");
+      router.replace(m?.mode === "private" ? "/friends" : "/arena");
     } catch (e) {
       setError((e as Error).message);
     }
@@ -146,13 +147,15 @@ function Room({ id, kind, scope }: { id: string; kind: string | null; scope: str
     refresh.current();
   }
 
-  const back = <Link href="/arena" className="btn w-full">Back to Arena</Link>;
+  const back = <Link href={m?.mode === "private" ? "/friends" : "/arena"} className="btn w-full">{m?.mode === "private" ? "Back to Friends" : "Back to Arena"}</Link>;
   if (!m) return <>{error ? <p className="error" role="alert">{error}</p> : <Skeleton />}{error && back}</>;
 
   const title = <p className="muted">{MODES[m.mode][0]} · {FORMATS[m.format][0]} · {m.scope_name ?? "Mixed"}</p>;
   const alert = error && <p className="error" role="alert">{error}</p>;
 
   if (m.status === "cancelled") return <>{title}<p className="card">This match was cancelled.</p>{back}</>;
+
+  if (m.status === "waiting" && m.mode === "private") return <>{title}<RoomLobby m={m} refresh={() => refresh.current()} leave={leave} /></>;
 
   if (m.status === "waiting") {
     return (
@@ -181,17 +184,19 @@ function Room({ id, kind, scope }: { id: string; kind: string | null; scope: str
           {mine.outcome === "win" && <Confetti />}
           <span className="burst"><Icon name={mine.outcome === "win" ? "trophy" : mine.outcome === "draw" ? "swords" : "target"} size={44} /></span>
           <h1 className="text-2xl font-bold">
-            {m.mode === "ffa" && mine.placement ? `You finished ${place(mine.placement)}` : mine.outcome === "win" ? "You won!" : mine.outcome === "draw" ? "It's a draw" : "You lost"}
+            {(m.mode === "ffa" || m.mode === "private" && m.size > 2) && mine.placement ? `You finished ${place(mine.placement)}` : mine.outcome === "win" ? "You won!" : mine.outcome === "draw" ? "It's a draw" : "You lost"}
           </h1>
         </div>
         <Board m={m} />
         {alert}
-        <div className="grid grid-cols-2 gap-2">
-          <button className="btn btn-primary" disabled={busy} onClick={() => join(false)}>Play again</button>
-          <button className="btn" disabled={busy} onClick={() => join(true)}>Rematch</button>
-        </div>
+        {m.mode !== "private" && (
+          <div className="grid grid-cols-2 gap-2">
+            <button className="btn btn-primary" disabled={busy} onClick={() => join(false)}>Play again</button>
+            <button className="btn" disabled={busy} onClick={() => join(true)}>Rematch</button>
+          </div>
+        )}
         {m.rules && !!m.review?.length && <Breakdown points={m.review.flatMap((q) => q.points ?? [])} />}
-        <p className="muted">A rematch starts when the other players tap Rematch too.</p>
+        {m.mode !== "private" && <p className="muted">A rematch starts when the other players tap Rematch too.</p>}
         {back}
         <LevelCard />
         <h2 className="font-semibold">Answers</h2>

@@ -139,3 +139,10 @@ multiple-answer questions (the schema and SSC/HSC papers use one answer); a sepa
 - Motion is CSS and SVG only (no animation library), and stops under reduced motion.
 - No database change.
 - Open: the briefs ask for friends and private rooms, which were excluded earlier; needs the user's decision.
+
+## 2026-12-26 — Friends, challenges and private rooms
+- Approved by the user on 2026-12-26, replacing the earlier "no friends" rule. No chat or feed.
+- Add by player ID only (students are under 18, so names are not searchable). Block, unblock and a switch to stop requests.
+- A challenge is a private room with one invite. Room matches (`matches.mode = 'private'`) change no rating and give no XP.
+- Not built: online status, friend-of-friend discovery, rematch button for room matches.
+- Migration `friends_and_private_rooms` (additive); tests in `supabase/tests/social.sql`.

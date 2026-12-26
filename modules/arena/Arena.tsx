@@ -64,7 +64,7 @@ function Arena() {
       {home?.live && <Link href={`/arena/match?id=${home.live}`} className="btn btn-primary w-full">Return to your running match</Link>}
 
       <div className="grid grid-cols-2 gap-2" role="group" aria-label="Match type">
-        {(Object.keys(MODES) as Mode[]).map((k) => (
+        {(Object.keys(MODES) as Mode[]).filter((k) => k !== "private").map((k) => (
           <button key={k} aria-pressed={mode === k} className={`card text-left cursor-pointer ${mode === k ? "chip-on" : ""}`}
             onClick={() => { setMode(k); if (k === "ranked" && format === "survival") setFormat("standard"); }}>
             <b className="block">{MODES[k][0]}</b><span className="muted text-xs">{MODES[k][1]}</span>

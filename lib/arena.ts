@@ -1,6 +1,6 @@
 import type { Points } from "./score";
 
-export type Mode = "quick" | "ranked" | "team" | "ffa";
+export type Mode = "quick" | "ranked" | "team" | "ffa" | "private";
 export type Format = "standard" | "speed" | "accuracy" | "survival" | "mixed";
 export type Kind = "mixed" | "subject" | "chapter" | "topic";
 
@@ -9,6 +9,7 @@ export const MODES: Record<Mode, [string, string]> = {
   ranked: ["Ranked 1v1", "Changes your rating"],
   team: ["2v2 Team", "Scores add up with a teammate"],
   ffa: ["Free-for-all", "3 or 4 players"],
+  private: ["Private room", "Friends only, no rating"],
 };
 export const FORMATS: Record<Format, [string, string]> = {
   standard: ["Standard", "10 questions, each with its own timer"],
@@ -18,12 +19,13 @@ export const FORMATS: Record<Format, [string, string]> = {
   mixed: ["Mixed", "Accuracy first, then speed"],
 };
 
-export type Player = { me: boolean; pid: string; name: string; avatar: string | null; team: number; forfeited: boolean; outcome: "win" | "loss" | "draw" | null; placement: number | null; delta: number | null; score: number; connected: boolean; answered: boolean };
+export type Player = { me: boolean; pid: string; name: string; avatar: string | null; team: number; forfeited: boolean; outcome: "win" | "loss" | "draw" | null; placement: number | null; delta: number | null; score: number; connected: boolean; answered: boolean; ready?: boolean };
 export type Question = { stem: string; stimulus: string | null; statements: string[]; options: string[]; selected: number | null; correct: number | null };
 export type Match = {
   id: string; status: "waiting" | "live" | "done" | "cancelled"; mode: Mode; format: Format; scope_name: string | null; size: number;
   seconds: number; gap: number; total: number; server_now: string; starts_at: string | null; position: number; eliminated: boolean;
   question: Question | null;
+  code?: string | null; hosting?: boolean;
   closes_at?: string | null; rules?: { correct: number; wrong: number; skip: number; bonus: number[] } | null;
   review: { stem: string; options: string[]; correct: number; explanation: string | null; selected: number | null; points?: Points | null }[] | null;
   players: Player[];

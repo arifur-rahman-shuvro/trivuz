@@ -63,7 +63,7 @@ function Me() {
     <>
       <h1 className="text-2xl font-bold">My Space</h1>
       <nav className="grid grid-cols-2 gap-2" aria-label="My Space">
-        {([["/notes", "Notes and formulas", "book"], ["/revise/notebook", "Mistake notebook", "note"], ["/history", "Test history", "clock"], ["/exams", "My exams", "pencil"], ["/rewards", "Badges and rewards", "medal"], ["/offline", "Offline practice", "download"], ["/inbox", "Notifications", "bell"]] as const).map(([href, label, icon]) => (
+        {([["/notes", "Notes and formulas", "book"], ["/revise/notebook", "Mistake notebook", "note"], ["/history", "Test history", "clock"], ["/exams", "My exams", "pencil"], ["/rewards", "Badges and rewards", "medal"], ["/friends", "Friends", "swords"], ["/offline", "Offline practice", "download"], ["/inbox", "Notifications", "bell"]] as const).map(([href, label, icon]) => (
           <Link key={href} href={href} className="btn !px-2 text-center"><Icon name={icon} />{label}</Link>
         ))}
       </nav>

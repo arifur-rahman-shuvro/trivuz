@@ -5,7 +5,7 @@ export const TABS: readonly Tab[] = [
   { href: "/", label: "Home", icon: "home" },
   { href: "/revise", label: "Revision", icon: "revise" },
   { href: "/practice", label: "Practice", icon: "practice", also: ["/session", "/exams"] },
-  { href: "/compete", label: "Compete", icon: "compete", also: ["/arena", "/tournaments", "/ranks", "/quests"] },
+  { href: "/compete", label: "Compete", icon: "compete", also: ["/arena", "/friends", "/tournaments", "/ranks", "/quests"] },
   { href: "/progress", label: "Progress", icon: "progress", also: ["/history"] },
 ];
 
