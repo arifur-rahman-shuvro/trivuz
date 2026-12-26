@@ -7,16 +7,54 @@ const tree = [
   { level: "SSC", name: "Biology", chapters: [{ name: "Cells", paper: null, topics: [] }] },
 ];
 
-test("lists only the chosen level's curriculum", () => {
-  const p = aiPrompt("HSC", null, tree, "Skip board questions before 2020.");
-  assert.match(p, /- Physics \| paper 1 \| Vectors \| topics: Dot product/);
-  assert.doesNotMatch(p, /Biology \|/);
-  assert.match(p, /Skip board questions before 2020\./);
+const context = (overrides = {}) => ({
+  exam: "",
+  subject: "",
+  paper: "",
+  chapter: "",
+  topic: "",
+  ...overrides,
 });
 
-test("a chosen topic replaces the catalogue", () => {
-  const p = aiPrompt("SSC", { level: "SSC", subject: "Biology", paper: null, chapter: "Cells", topic: "Mitosis" }, tree);
+test("filters the curriculum catalogue to the selected exam and includes extra instructions", () => {
+  const p = aiPrompt(
+    context({ exam: "HSC" }),
+    tree,
+    "Skip board questions before 2020.",
+  );
+
+  assert.match(p, /- Physics \\| paper 1 \\| Vectors \\| topics: Dot product/);
+  assert.doesNotMatch(p, /Biology \\|/);
+  assert.match(p, /Skip board questions before 2020\\./);
+});
+
+test("preserves explicitly supplied context and uses the selected topic in the example", () => {
+  const p = aiPrompt(
+    context({
+      exam: "SSC",
+      subject: "Biology",
+      chapter: "Cells",
+      topic: "Mitosis",
+    }),
+    tree,
+  );
+
+  assert.match(p, /EXAM: SSC/);
+  assert.match(p, /SUBJECT: Biology/);
+  assert.match(p, /CHAPTER: Cells/);
+  assert.match(p, /TOPIC: Mitosis/);
   assert.match(p, /"topic": "Mitosis"/);
-  assert.doesNotMatch(p, /CURRICULUM/);
-  assert.doesNotMatch(p, /\nALSO\n/);
+  assert.match(p, /- Biology \\| Cells \\| topics: \\(none yet\\)/);
+  assert.doesNotMatch(p, /- Physics \\|/);
+});
+
+test("leaves blank context fields for evidence-based classification", () => {
+  const p = aiPrompt(context(), tree);
+
+  assert.match(p, /EXAM: Determine from the uploaded resources/);
+  assert.match(p, /SUBJECT: Determine from the uploaded resources/);
+  assert.match(p, /TOPIC: BLANK — identify automatically/);
+  assert.match(p, /Existing curriculum catalogue for SSC and HSC/);
+  assert.match(p, /- Physics \\| paper 1/);
+  assert.match(p, /- Biology \\| Cells/);
 });
