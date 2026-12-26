@@ -29,7 +29,7 @@ export default function AiPrompt({ tree, path }: { tree: Subject[]; path: TopicP
     setContext({
       exam: path.level ?? "",
       subject: path.subject ?? "",
-      paper: path.paper == null ? "" : String(path.paper),
+      paper: path.level?.trim().toUpperCase() === "SSC" || path.paper == null ? "" : String(path.paper),
       chapter: path.chapter ?? "",
       topic: path.topic ?? "",
     });
