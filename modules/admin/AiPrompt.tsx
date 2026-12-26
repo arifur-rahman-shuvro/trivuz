@@ -36,10 +36,11 @@ export default function AiPrompt({ tree, path }: { tree: Subject[]; path: TopicP
   }, [path]);
 
   const availableSubjects = useMemo(() => tree.filter((s) => !s.archived), [tree]);
+  const isSsc = context.exam.trim().toUpperCase() === "SSC";
   const prompt = useMemo(() => aiPrompt(context, availableSubjects, extra), [context, availableSubjects, extra]);
 
   const update = (key: keyof ExamContext, value: string) => {
-    setContext((current) => ({ ...current, [key]: value }));
+    setContext((current) => ({ ...current, [key]: value, ...(key === "exam" && value.trim().toUpperCase() === "SSC" ? { paper: "" } : {}) }));
     setCopied(false);
     setContextCopied(false);
   };
@@ -47,7 +48,7 @@ export default function AiPrompt({ tree, path }: { tree: Subject[]; path: TopicP
   const contextText = [
     `EXAM: ${context.exam}`,
     `SUBJECT: ${context.subject}`,
-    `PAPER: ${context.paper}`,
+    `PAPER: ${isSsc ? "N/A (not applicable for SSC)" : context.paper}`,
     `CHAPTER: ${context.chapter}`,
     `TOPIC: ${context.topic}`,
   ].join("\n");
@@ -111,7 +112,8 @@ export default function AiPrompt({ tree, path }: { tree: Subject[]; path: TopicP
           <input className="input mt-1" value={context.subject} onChange={(e) => update("subject", e.target.value)} placeholder="e.g. Chemistry" />
         </label>
         <label className="block">Paper
-          <input className="input mt-1" value={context.paper} onChange={(e) => update("paper", e.target.value)} placeholder="1 / 2 / leave blank" />
+          <input className="input mt-1" value={isSsc ? "" : context.paper} onChange={(e) => update("paper", e.target.value)} placeholder={isSsc ? "Not applicable for SSC" : "1 / 2 / leave blank"} disabled={isSsc} aria-describedby={isSsc ? "paper-ssc-hint" : undefined} />
+          {isSsc && <span id="paper-ssc-hint" className="muted mt-1 block text-xs">SSC-এর জন্য Paper প্রযোজ্য নয়।</span>}
         </label>
         <label className="block">Chapter
           <input className="input mt-1" value={context.chapter} onChange={(e) => update("chapter", e.target.value)} placeholder="Chapter name or number" />
