@@ -59,7 +59,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   // During a test the phone screen belongs to the question.
   const focus = path === "/session" || path === "/onboarding" || path === "/arena/match";
   const account = (wide: boolean) => staff ? <SpaceSwitcher me={me} space="student" wide={wide} /> : (
-    <Link href="/me" aria-label="My profile" className={wide ? "flex items-center gap-3 px-3 py-2" : ""} aria-current={path === "/me" ? "page" : undefined}>
+    <Link href="/me" aria-label="My Space" className={wide ? "flex items-center gap-3 px-3 py-2" : ""} aria-current={path === "/me" ? "page" : undefined}>
       <Avatar me={me} />{wide && <span className="truncate">{me.display_name}</span>}
     </Link>
   );
