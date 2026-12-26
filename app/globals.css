@@ -137,3 +137,7 @@ main > * { animation:rise .3s ease both; }
   *, *::before, *::after { animation-duration:.01ms !important; animation-delay:0s !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
   .confetti { display:none; }
 }
+
+/* Previous, submit and next stay under the thumb while a long question scrolls. */
+.action-bar { position:sticky; bottom:0; z-index:10; display:flex; gap:8px; margin:0 -1rem; padding:10px 1rem max(10px, env(safe-area-inset-bottom)); background:var(--bg); border-top:1px solid var(--line); }
+.badge-ok { color:var(--ok); background:var(--okbg); }
