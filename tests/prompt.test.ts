@@ -58,6 +58,14 @@ test("leaves blank context fields for evidence-based classification", () => {
   assert.match(p, /actual downloadable file named/);
   assert.match(p, /Do NOT put the JSON inside a Markdown code block/);
   assert.match(p, /normal chat reply/);
+  assert.match(p, /exactly ONE actual downloadable file/);
+  assert.match(p, /EVERY successfully extracted question/);
+  assert.match(p, /There is NO 50-question batch limit/);
+  assert.match(p, /one JSON file/);
+  assert.match(p, /current TRIVUZ importer may enforce its own maximum of 500 questions/);
+  assert.doesNotMatch(p, /Maximum 50 questions per JSON file/);
+  assert.doesNotMatch(p, /wait for the user to say/);
+  assert.doesNotMatch(p, /separate JSON file/);
   assert.doesNotMatch(p, /Return one valid JSON code block for import/);
   assert.match(p, /- Physics \| paper 1/);
   assert.match(p, /- Biology \| Cells/);
