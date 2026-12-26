@@ -87,7 +87,7 @@ export default function AiPrompt({ tree, path }: { tree: Subject[]; path: TopicP
 </head>
 <body>
 <h1>TRIVUZ — AI Question Extraction Prompt</h1>
-<p>Version 4.0 · Generated from the current Exam Context and curriculum catalogue.</p>
+<p>Version 5.0 · Generated from the current Exam Context and curriculum catalogue.</p>
 <pre>${safePrompt}</pre>
 <script>window.onload = () => setTimeout(() => window.print(), 350);</script>
 </body>
