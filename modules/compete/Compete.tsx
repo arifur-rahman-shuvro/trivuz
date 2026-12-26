@@ -11,6 +11,7 @@ import type { Tournament } from "@/lib/tournament";
 import { rpc } from "@/lib/supabase";
 
 const PLACES = [
+  ["/friends", "Friends", "Challenges and rooms"],
   ["/tournaments", "Tournaments", "Timed rounds"],
   ["/ranks", "Leaderboards", "Where you stand"],
   ["/quests", "Quests", "Daily and weekly"],
