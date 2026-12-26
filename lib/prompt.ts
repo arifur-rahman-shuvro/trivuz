@@ -20,7 +20,7 @@ export type Catalogue = {
 
 const catalogue = (level: string, subjects: Catalogue) =>
   subjects
-    .filter((s) => s.level === level)
+    .filter((s) => !level || s.level === level)
     .flatMap((s) =>
       s.chapters.map((c) =>
         `- ${s.name}${c.paper ? ` | paper ${c.paper}` : ""} | ${c.name} | topics: ${c.topics.map((t) => `${t.name}${t.subtopics?.length ? ` [subtopics: ${t.subtopics.map((st) => st.name).join(", ")}]` : ""}`).join("; ") || "(none yet)"}`,
@@ -35,11 +35,12 @@ export function aiPrompt(context: ExamContext, subjects: Catalogue, extra = "") 
   const paper = context.paper.trim() || "Determine from the uploaded resources; use null if not applicable";
   const chapter = context.chapter.trim() || "Determine from the uploaded resources";
   const topic = context.topic.trim() || "BLANK — identify automatically from the resources and question content";
-  const level = context.exam.trim().toUpperCase() === "HSC" ? "HSC" : "SSC";
+  const requestedExam = context.exam.trim().toUpperCase();
+  const level = requestedExam === "HSC" || requestedExam === "SSC" ? requestedExam : "";
   const example = template({
-    level,
+    level: level || "HSC",
     subject: context.subject.trim() || "Subject name",
-    paper: context.paper.trim() ? Number(context.paper) || null : null,
+    paper: ["1", "2"].includes(context.paper.trim()) ? Number(context.paper.trim()) : null,
     chapter: context.chapter.trim() || "Chapter name",
     topic: context.topic.trim() || "Topic name",
   });
@@ -250,7 +251,7 @@ Rules:
 - Never invent a curriculum relationship.
 - Include block-level "academic_group" only when confidently identifiable and supported by the importer.
 
-## Existing curriculum catalogue for ${level}
+## Existing curriculum catalogue for ${level || "SSC and HSC"}
 
 ${catalogue(level, subjects)}
 
