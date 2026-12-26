@@ -35,7 +35,7 @@ function Dashboard() {
   return (
     <>
       <div>
-        <h1 className="text-2xl font-bold">Dashboard</h1>
+        <h1 className="wide-main text-2xl font-bold">Dashboard</h1>
         <p className="muted">{me.display_name} · {ROLE_LABELS[me.role]}</p>
       </div>
 

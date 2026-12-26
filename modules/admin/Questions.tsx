@@ -3,6 +3,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import AdminShell from "@/shell/AdminShell";
 import { useMe } from "@/shell/Shell";
+import { useWide } from "@/shell/useWide";
 import { can } from "@/lib/roles";
 import Rich from "@/ui/Rich";
 import QuestionForm from "./QuestionForm";
@@ -28,6 +29,9 @@ function Questions() {
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [status, setFilter] = useState(params.get("status") ?? "all");
+  const wide = useWide();
+  const [selected, setSelected] = useState("");
+  const [ticked, setTicked] = useState<Set<string>>(new Set());
   const [history, setHistory] = useState<{ id: string; list: (Version & { id: string; version: number; created_at: string })[] } | null>(null);
   useEffect(() => { loadTree().then(setTree, (e) => setError(e.message)); }, []);
 
@@ -98,6 +102,24 @@ function Questions() {
       setError((e as Error).message);
     }
   }
+  // The first match is open on a large screen; on a phone nothing opens until tapped.
+  const current = shown.find((r) => r.id === selected) ?? (wide ? shown[0] : undefined);
+  const chosen = shown.filter((r) => ticked.has(r.id));
+  function show(id: string) {
+    if (editing && !confirm("Leave the editor? Unsaved changes are lost.")) return;
+    setEditing(null);
+    setSelected(!wide && selected === id ? "" : id);
+  }
+  async function bulk(action: "publish" | "unpublish" | "archive") {
+    if (!confirm(`${action[0].toUpperCase()}${action.slice(1)} ${chosen.length} ${chosen.length === 1 ? "question" : "questions"}?`)) return;
+    try {
+      await rpc("admin_review", { p_ids: chosen.map((r) => r.id), p_action: action });
+      setTicked(new Set());
+      load();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
   const subtopics = tree.flatMap((s) => s.chapters.flatMap((c) => c.topics)).find((t) => t.id === topic)?.subtopics ?? [];
   async function setSubtopic(id: string, subtopic: string) {
     setError("");
@@ -113,24 +135,7 @@ function Questions() {
     URL.revokeObjectURL(url);
   }
 
-  return (
-    <>
-      <h1 className="text-2xl font-bold">Questions</h1>
-      <TopicPicker tree={tree} value={topic} onChange={(v) => { setTopic(v); setEditing(null); setAdding(false); setNote(""); }} />
-      {topic && (adding ? (
-        <section className="card"><h2 className="font-semibold mb-2">New question</h2><QuestionForm start={blank()} saveLabel="Save draft" onSave={add} onCancel={() => setAdding(false)} /></section>
-      ) : <button className="btn btn-primary w-full" onClick={() => { setAdding(true); setNote(""); }}>New question</button>)}
-      {!topic && <p className="muted">Choose a topic to write a new question.</p>}
-      {note && <p className="success" role="status">{note}</p>}
-      {error && <p className="error" role="alert">{error}</p>}
-      <input className="input" type="search" placeholder="Search question or option text" aria-label="Search questions" value={search} onChange={(e) => setSearch(e.target.value)} />
-      <select className="input" aria-label="Status" value={status} onChange={(e) => setFilter(e.target.value)}>
-        <option value="all">All statuses</option><option value="draft">Drafts</option><option value="published">Published</option><option value="archived">Archived</option>
-      </select>
-      {reviewer && drafts.length > 0 && <button className="btn btn-primary" onClick={publishDrafts}>Publish {drafts.length} drafts shown</button>}
-      <p className="muted">{shown.length} questions{!topic && " (searching the latest 500)"}</p>
-      {topic && rows.length > 0 && <button className="btn" onClick={download}>Download this topic (JSON)</button>}
-      {shown.map((r) => (
+  const detail = (r: Row) => (
         <article key={r.id} className="card space-y-2">
           <p className="muted">{[r.status, r.v.difficulty, r.v.board, r.v.year].filter(Boolean).join(" · ")}{r.v.suggested_time_limit_seconds && ` · ${r.v.suggested_time_limit_seconds}s (${r.v.time_source === "admin" ? "set by admin" : "estimated"})`}</p>
           {r.review_note && <p className="error">Sent back: {r.review_note}</p>}
@@ -167,7 +172,59 @@ function Questions() {
             </ol>
           )}
         </article>
-      ))}
+  );
+
+  return (
+    <>
+      <h1 className="wide-main text-2xl font-bold">Questions</h1>
+      <TopicPicker tree={tree} value={topic} onChange={(v) => { setTopic(v); setEditing(null); setAdding(false); setNote(""); }} />
+      {topic && (adding ? (
+        <section className="card"><h2 className="font-semibold mb-2">New question</h2><QuestionForm start={blank()} saveLabel="Save draft" onSave={add} onCancel={() => setAdding(false)} /></section>
+      ) : <button className="btn btn-primary w-full" onClick={() => { setAdding(true); setNote(""); }}>New question</button>)}
+      {!topic && <p className="muted">Choose a topic to write a new question.</p>}
+      {note && <p className="success" role="status">{note}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      <div className="grid gap-2 lg:grid-cols-[1fr_auto]">
+        <input className="input" type="search" placeholder="Search question or option text" aria-label="Search questions" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <div className="flex gap-1 overflow-x-auto" role="group" aria-label="Status">
+          {[["all", "All"], ["draft", "Drafts"], ["published", "Published"], ["archived", "Archived"]].map(([v, l]) => (
+            <button key={v} className={`btn whitespace-nowrap !px-3 ${status === v ? "chip-on" : ""}`} aria-pressed={status === v} onClick={() => { setFilter(v); setTicked(new Set()); }}>{l}{v !== "all" && ` ${rows.filter((r) => r.status === v).length}`}</button>
+          ))}
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="muted mr-auto">{shown.length} questions{!topic && " (searching the latest 500)"}</p>
+        {reviewer && drafts.length > 0 && <button className="btn btn-primary" onClick={publishDrafts}>Publish {drafts.length} drafts shown</button>}
+        {topic && rows.length > 0 && <button className="btn" onClick={download}>Download this topic (JSON)</button>}
+      </div>
+      {reviewer && shown.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-2 min-h-11 px-3"><input type="checkbox" checked={chosen.length === shown.length} onChange={(e) => setTicked(new Set(e.target.checked ? shown.map((r) => r.id) : []))} />Select all</label>
+          {chosen.length > 0 && <>
+            <span className="muted">{chosen.length} selected</span>
+            <button className="btn" onClick={() => bulk("publish")}>Publish</button>
+            <button className="btn" onClick={() => bulk("unpublish")}>Unpublish</button>
+            <button className="btn" onClick={() => bulk("archive")}>Archive</button>
+          </>}
+        </div>
+      )}
+      <div className="studio">
+        <ul className="studio-list" aria-label="Question list">
+          {shown.map((r) => (
+            <li key={r.id} className="space-y-2">
+              <div className="studio-row" data-on={current?.id === r.id}>
+                {reviewer && <input type="checkbox" aria-label={`Select: ${r.v.stem}`} checked={ticked.has(r.id)} onChange={() => { const next = new Set(ticked); if (!next.delete(r.id)) next.add(r.id); setTicked(next); }} />}
+                <button className="flex-1 min-w-0 text-left cursor-pointer" aria-current={current?.id === r.id ? "true" : undefined} onClick={() => show(r.id)}>
+                  <span className="clamp-2 font-medium"><Rich text={r.v.stem} /></span>
+                  <span className="muted block">{[r.status, r.v.difficulty, r.v.board, r.v.year].filter(Boolean).join(" · ")}{r.review_note && " · sent back"}</span>
+                </button>
+              </div>
+              {wide === false && current?.id === r.id && detail(r)}
+            </li>
+          ))}
+        </ul>
+        {wide && current && <div className="studio-detail">{detail(current)}</div>}
+      </div>
     </>
   );
 }

@@ -163,3 +163,11 @@ multiple-answer questions (the schema and SSC/HSC papers use one answer); a sepa
 - The practice builder starts open on large screens.
 - Fixed: the selected "Practice" item in the desktop sidebar was invisible.
 - Checked with mocked data at 390, 1280, 1440 and 1920. Not checked on a real device.
+
+## Admin studio
+
+- Sidebar with icons, full height, collapsible.
+- Questions: status tabs with counts, list beside detail on large screens (opens under the row on phones), select many to publish, unpublish or archive.
+- Review queue: list beside the draft on large screens; J next, K previous, A approve. Phones are unchanged.
+- Add questions and Dashboard use the wider space.
+- No database or permission changes. Checked with mocked data at 390, 1280 and 1440; publishing was not exercised against the real database.

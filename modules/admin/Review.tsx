@@ -3,6 +3,7 @@ import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import AdminShell from "@/shell/AdminShell";
+import { useWide } from "@/shell/useWide";
 import Rich from "@/ui/Rich";
 import { rpc, supabase } from "@/lib/supabase";
 
@@ -14,6 +15,8 @@ function Review() {
   const [total, setTotal] = useState(0);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const wide = useWide();
+  const [selected, setSelected] = useState("");
   const load = useCallback(async () => {
     const { data, count, error } = await supabase.from("questions")
       .select("id,topic_id,review_note,t:topics(name),v:question_versions!questions_current_version_id_fkey(stimulus,stem,statements,options,correct,explanation,difficulty)", { count: "exact" })
@@ -42,16 +45,24 @@ function Review() {
     setBusy(false);
   }
   const fresh = rows?.filter((r) => !r.review_note) ?? [];
+  // An approved draft leaves the list, so the next one opens by itself.
+  const at = Math.max(0, rows?.findIndex((r) => r.id === selected) ?? 0);
+  const current = rows?.[at];
+  // Keys on a keyboard: J and K move, A approves.
+  useEffect(() => {
+    if (!wide) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || (e.target as HTMLElement).closest("input, textarea, select, dialog")) return;
+      const k = e.key.toLowerCase();
+      const next = k === "j" ? rows?.[at + 1] : k === "k" ? rows?.[at - 1] : undefined;
+      if (next) setSelected(next.id);
+      else if (k === "a" && current && !busy) act([current.id], "publish");
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  });
 
-  return (
-    <>
-      <h1 className="text-2xl font-bold">Review queue</h1>
-      <p className="muted">{total} {total === 1 ? "draft" : "drafts"}. Check the answer and explanation, then approve.</p>
-      {error && <p className="error" role="alert">{error}</p>}
-      {!rows && !error && <Skeleton />}
-      {rows?.length === 0 && <p className="card">All caught up ✓</p>}
-      {fresh.length > 1 && <button className="btn btn-primary w-full" disabled={busy} onClick={() => act(fresh.map((r) => r.id), "publish")}>Approve these {fresh.length}</button>}
-      {rows?.map((r) => (
+  const detail = (r: Row) => (
         <article key={r.id} className="card space-y-2">
           <p className="muted">{r.t.name} · {r.v.difficulty}</p>
           {r.review_note && <p className="error">Sent back: {r.review_note}</p>}
@@ -67,7 +78,30 @@ function Review() {
             <button className="btn" disabled={busy} onClick={() => act([r.id], "archive")}>Archive</button>
           </div>
         </article>
-      ))}
+  );
+
+  return (
+    <>
+      <h1 className="wide-main text-2xl font-bold">Review queue</h1>
+      <p className="muted">{total} {total === 1 ? "draft" : "drafts"}. Check the answer and explanation, then approve.</p>
+      {error && <p className="error" role="alert">{error}</p>}
+      {!rows && !error && <Skeleton />}
+      {rows?.length === 0 && <p className="card">All caught up ✓</p>}
+      {fresh.length > 1 && <button className="btn btn-primary w-full" disabled={busy} onClick={() => act(fresh.map((r) => r.id), "publish")}>Approve these {fresh.length}</button>}
+      {wide && rows && rows.length > 0 && current ? (
+        <div className="studio">
+          <ul className="studio-list" aria-label="Drafts">
+            {rows.map((r) => (
+              <li key={r.id}>
+                <button className="studio-row text-left cursor-pointer" data-on={r.id === current.id} aria-current={r.id === current.id ? "true" : undefined} onClick={() => setSelected(r.id)}>
+                  <span className="min-w-0"><span className="clamp-2 font-medium"><Rich text={r.v.stem} /></span><span className="muted block">{r.t.name} · {r.v.difficulty}{r.review_note && " · sent back"}</span></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="studio-detail space-y-2">{detail(current)}<p className="muted">Keyboard: J next, K previous, A approve.</p></div>
+        </div>
+      ) : rows?.map(detail)}
     </>
   );
 }
