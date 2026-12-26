@@ -214,18 +214,22 @@ begin
 end $f$;
 
 -- Small changes to existing functions; each must find the text it replaces.
-create function pg_temp.patch(fn regprocedure, old text, new text) returns void language plpgsql as $f$
-declare d text := pg_get_functiondef(fn);
+create function pg_temp.patch(fn regprocedure, variadic pairs text[]) returns void language plpgsql as $f$
+declare d text := pg_get_functiondef(fn); i int := 1;
 begin
-  if position(old in d) = 0 then raise exception 'patch text not found in %: %', fn, old; end if;
-  execute replace(d, old, new);
+  -- All old/new pairs go in together: a half-patched body would not parse.
+  while i < array_length(pairs, 1) loop
+    if position(pairs[i] in d) = 0 then raise exception 'patch text not found in %: %', fn, pairs[i]; end if;
+    d := replace(d, pairs[i], pairs[i + 1]); i := i + 2;
+  end loop;
+  execute d;
 end $f$;
 
 -- Final score, then the tie-breakers: more correct answers, then less total response time, then a draw.
 select pg_temp.patch('public.finalize_match(uuid)', 'score = coalesce((select sum(case',
   'ms = (select sum(s.ms) from public.match_points(m.id) s where s.user_id = mp.user_id),
-    score = case when m.rules is not null then coalesce((select sum(s.base + s.bonus) from public.match_points(m.id) s where s.user_id = mp.user_id), 0) else coalesce((select sum(case');
-select pg_temp.patch('public.finalize_match(uuid)', 'where a.match_id = m.id and a.user_id = mp.user_id), 0),',
+    score = case when m.rules is not null then coalesce((select sum(s.base + s.bonus) from public.match_points(m.id) s where s.user_id = mp.user_id), 0) else coalesce((select sum(case',
+  'where a.match_id = m.id and a.user_id = mp.user_id), 0),',
   'where a.match_id = m.id and a.user_id = mp.user_id), 0) end,');
 select pg_temp.patch('public.finalize_match(uuid)', 'bool_and(forfeited) as gone from',
   'bool_and(forfeited) as gone,
@@ -248,7 +252,6 @@ select pg_temp.patch('public.parse_question(jsonb)', 'return p || jsonb_build_ob
   'if coalesce(q->>''suggested_time_limit_seconds'','''') <> '''' and (q->>''suggested_time_limit_seconds'' !~ ''^\d{2,3}$'' or (q->>''suggested_time_limit_seconds'')::int not between 10 and 600) then
     raise exception ''"suggested_time_limit_seconds" must be a whole number from 10 to 600''; end if;
   return p || jsonb_build_object(''seconds'', nullif(q->>''suggested_time_limit_seconds'',''''), ''board''');
-select pg_temp.patch(f, 'created_by, steps)', 'created_by, steps, suggested_time_limit_seconds)')
-from unnest(array['public.admin_import_questions(jsonb,boolean,boolean)', 'public.admin_update_question(uuid,jsonb)']::regprocedure[]) f;
-select pg_temp.patch(f, 'auth.uid(), p->''steps'')', 'auth.uid(), p->''steps'', (p->>''seconds'')::int)')
+select pg_temp.patch(f, 'created_by, steps)', 'created_by, steps, suggested_time_limit_seconds)',
+  'auth.uid(), p->''steps'')', 'auth.uid(), p->''steps'', (p->>''seconds'')::int)')
 from unnest(array['public.admin_import_questions(jsonb,boolean,boolean)', 'public.admin_update_question(uuid,jsonb)']::regprocedure[]) f;
