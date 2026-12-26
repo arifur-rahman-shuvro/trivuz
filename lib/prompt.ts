@@ -1,4 +1,4 @@
-import { template, type TopicPath } from "./import.ts";
+import { template } from "./import.ts";
 
 /** Bumped whenever the prompt wording or output contract changes. */
 export const PROMPT_VERSION = 3;
