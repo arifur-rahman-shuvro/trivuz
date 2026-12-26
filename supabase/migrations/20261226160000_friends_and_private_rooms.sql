@@ -255,7 +255,7 @@ begin
 end $$;
 
 -- Small changes to existing functions; each must find the text it replaces.
-create function pg_temp.patch(fn regprocedure, variadic pairs text[]) returns void language plpgsql as $f$
+create or replace function pg_temp.patch(fn regprocedure, variadic pairs text[]) returns void language plpgsql as $f$
 declare d text := pg_get_functiondef(fn); i int := 1;
 begin
   while i < array_length(pairs, 1) loop
