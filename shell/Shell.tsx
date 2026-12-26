@@ -4,6 +4,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import BottomNav from "./BottomNav";
 import Bell from "./Bell";
+import RailToggle from "./RailToggle";
+import { useWide } from "./useWide";
+import { useRail } from "./useRail";
 import SpaceSwitcher from "./SpaceSwitcher";
 import Avatar from "@/ui/Avatar";
 import Suspended from "./Suspended";
@@ -20,18 +23,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const path = usePathname();
   const { me, error } = useProfile();
-  const [wide, setWide] = useState<boolean | null>(null);
-  useEffect(() => {
-    const q = window.matchMedia("(min-width: 1024px)");
-    const set = () => setWide(q.matches);
-    set();
-    q.addEventListener("change", set);
-    return () => q.removeEventListener("change", set);
-  }, []);
+  const wide = useWide();
   const staff = !!me && can(me.role, "staff");
-  // The sidebar can shrink to icons on large screens; the choice stays on this device.
-  const [rail, setRail] = useState(() => { try { return localStorage.getItem("rail") === "1"; } catch { return false; } });
-  const collapse = () => { setRail(!rail); try { localStorage.setItem("rail", rail ? "0" : "1"); } catch {} };
+  const [rail, collapse] = useRail();
 
   // Each screen gets its own title, so screen readers and tabs can tell them apart.
   useEffect(() => {
@@ -78,9 +72,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="side-foot hidden lg:flex mt-auto flex-col gap-1">
             {wide && <Bell prefs={me.notify} wide={!rail} />}{account(!rail)}
-            <button type="button" className="rail-toggle" onClick={collapse} aria-expanded={!rail} aria-label={rail ? "Expand sidebar" : "Collapse sidebar"} title={rail ? "Expand sidebar" : "Collapse sidebar"}>
-              <span aria-hidden="true">{rail ? "»" : "«"}</span>{!rail && <span>Collapse</span>}
-            </button>
+            <RailToggle rail={rail} onClick={collapse} />
           </div>
         </aside>
         <div className={`min-w-0 ${focus ? "pb-6" : "pb-28 lg:pb-8"}`}>

@@ -49,13 +49,15 @@ function Import() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Add questions</h1>
+      <h1 className="wide-main text-2xl font-bold">Add questions</h1>
+      <div className="split"><div className="col">
       <section className="card space-y-2">
         <h2 className="font-semibold">1. Topic <span className="muted font-normal">(optional when the JSON names it)</span></h2>
         <TopicPicker tree={tree} value={topic} onChange={(v) => { setTopic(v); setResult(null); }} />
       </section>
       <AiPrompt tree={tree} path={path} />
       <ImageUpload />
+      </div><div className="col">
       <section className="card space-y-2">
         <h2 className="font-semibold">3. Paste JSON or a table</h2>
         <p className="muted">A table can be a CSV or Excel file, or cells copied from Excel or Google Sheets. First row: question, A, B, C, D, answer, then any of explanation, difficulty, board, year, source, stimulus, group, subtopic, statements and steps (split with |). Excel (.xlsx) files can be opened too.</p>
@@ -117,6 +119,7 @@ function Import() {
           ))}
         </section>
       )}
+      </div></div>
     </>
   );
 }

@@ -5,6 +5,8 @@ import { useEffect } from "react";
 import { MeContext } from "./Shell";
 import SpaceSwitcher, { rememberSpace } from "./SpaceSwitcher";
 import Suspended from "./Suspended";
+import RailToggle from "./RailToggle";
+import { useRail } from "./useRail";
 import { useProfile } from "./useProfile";
 import { ADMIN_LINKS } from "./adminNav";
 import AdminSearch from "./AdminSearch";
@@ -19,11 +21,26 @@ const ICONS: Record<string, string> = {
   "/admin/exams": "M8 4h8M9 2h6v4H9zM6 4H5v18h14V4h-1M9 12h6M9 16h4",
   "/admin/users": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20c1.5-4 5-5 8-5s6.5 1 8 5",
   "/admin/more": "M5 12h.01M12 12h.01M19 12h.01",
+  "/admin/curriculum": "M4 6h6l2 2h8v11H4z",
+  "/admin/notes": "M6 3h9l4 4v14H6zM9 12h7M9 16h7",
+  "/admin/reports": "M5 21V4h13l-2 4 2 4H5",
+  "/admin/support": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 17h.01",
+  "/admin/sources": "M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1",
+  "/admin/tournaments": "M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 14v4M8 20h8",
+  "/admin/matches": "M12 4 2 20h20zM12 10v4M12 17h.01",
+  "/admin/players": "M12 3l2.5 5.5 6 .7-4.5 4 1.2 6-5.2-3-5.2 3 1.2-6-4.5-4 6-.7z",
+  "/admin/announcements": "M4 10v4h3l9 5V5l-9 5zM19 9v6",
+  "/admin/notifications": "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
+  "/admin/gamification": "M13 3 5 14h6l-1 7 8-11h-6z",
+  "/admin/errors": "M9 9h6v7a3 3 0 0 1-6 0zM10 6h4M4 12h5M15 12h5M5 19l4-2M19 19l-4-2",
+  "/admin/audit": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2",
+  "/admin/settings": "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4",
 };
 
 /** The admin environment: its own colour, header and navigation. */
 export default function AdminShell({ children, perm = "staff" }: { children: React.ReactNode; perm?: Perm }) {
   const path = usePathname();
+  const [rail, collapse] = useRail();
   const { me, error } = useProfile();
   useEffect(() => { rememberSpace("admin"); }, []);
 
@@ -39,6 +56,7 @@ export default function AdminShell({ children, perm = "staff" }: { children: Rea
   const slots = [...bar, { href: "/admin/more", label: "More" }];
   const found = slots.findIndex((s) => s.href === path);
   const active = found >= 0 ? found : slots.length - 1;
+  const icon = (href: string, size: number) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0"><path d={ICONS[href]} /></svg>;
   const short: Record<string, string> = { "/admin": "Home", "/admin/import": "Add", "/admin/review": "Review", "/admin/users": "Users" };
 
   return (
@@ -49,18 +67,21 @@ export default function AdminShell({ children, perm = "staff" }: { children: Rea
           <Link href="/admin" className="text-xl font-bold">ত্রিভুজ <span className="admin-badge">ADMIN</span></Link>
           <div className="flex items-center gap-2"><AdminSearch links={links} /><SpaceSwitcher me={me} space="admin" /></div>
         </header>
-        <div className="mx-auto max-w-6xl lg:grid lg:grid-cols-[220px_1fr]">
-          <nav aria-label="Admin sections" className="hidden lg:block p-4 space-y-1">
-            {[...new Set(links.map((l) => l.group))].map((group) => (
-              <div key={group}>
-                <p className="muted uppercase text-xs font-semibold px-3 pt-3">{group}</p>
-                {links.filter((l) => l.group === group).map((l) => (
-                  <Link key={l.href} href={l.href} aria-current={path === l.href ? "page" : undefined} className={`block rounded-lg px-3 py-2 font-medium ${path === l.href ? "chip-on" : ""}`}>{l.label}</Link>
-                ))}
-              </div>
-            ))}
-          </nav>
-          <main id="main" tabIndex={-1} className="p-4 space-y-4 min-w-0 pb-28 lg:pb-8">
+        <div className="frame admin-frame mx-auto max-w-[1600px] lg:grid" data-rail={rail ? "1" : undefined}>
+          <aside className="admin-side">
+            <nav aria-label="Admin sections" className="admin-nav">
+              {[...new Set(links.map((l) => l.group))].map((group) => (
+                <div key={group}>
+                  <p className="admin-group">{group}</p>
+                  {links.filter((l) => l.group === group).map((l) => (
+                    <Link key={l.href} href={l.href} title={l.label} aria-current={path === l.href ? "page" : undefined} className={`admin-link ${path === l.href ? "chip-on" : ""}`}>{icon(l.href, 18)}<span>{l.label}</span></Link>
+                  ))}
+                </div>
+              ))}
+            </nav>
+            <RailToggle rail={rail} onClick={collapse} />
+          </aside>
+          <main id="main" tabIndex={-1} className="p-4 space-y-4 min-w-0 pb-28 lg:pb-8 lg:px-8 lg:mx-auto lg:w-full lg:max-w-3xl">
             {here && path !== "/admin" && (
               <nav aria-label="Breadcrumb" className="muted text-sm"><Link href="/admin" className="underline">Admin</Link> / {here.group} / <span aria-current="page">{here.label}</span></nav>
             )}
@@ -72,7 +93,7 @@ export default function AdminShell({ children, perm = "staff" }: { children: Rea
             <span aria-hidden="true" className="nav-slot" style={{ ["--i" as string]: active, width: `calc((100% - 12px) / ${slots.length})` }} />
             {slots.map((s, i) => (
               <Link key={s.href} href={s.href} aria-current={i === active ? "page" : undefined} className="nav-item">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[s.href]} /></svg>
+                {icon(s.href, 22)}
                 {short[s.href] ?? s.label}
               </Link>
             ))}
