@@ -4,10 +4,11 @@ import { useSearchParams } from "next/navigation";
 import AdminShell from "@/shell/AdminShell";
 import { useMe } from "@/shell/Shell";
 import { can } from "@/lib/roles";
+import Rich from "@/ui/Rich";
 import ImageUpload from "./ImageUpload";
 import TopicPicker, { findPath } from "./TopicPicker";
 import { loadTree, type Subject } from "@/lib/curriculum";
-import { buildPayload, template } from "@/lib/import";
+import { buildPayload, previewQuestions, template, type Preview } from "@/lib/import";
 import { xlsxToTable } from "@/lib/xlsx";
 import { rpc } from "@/lib/supabase";
 
@@ -27,6 +28,10 @@ function Import() {
   useEffect(() => { loadTree().then(setTree, (e) => setError(e.message)); }, []);
 
   const path = findPath(tree, topic);
+  let preview: Preview[] = [];
+  if (result && !result.inserted) {
+    try { preview = previewQuestions(buildPayload(text, path)); } catch {}
+  }
 
   async function send(dryRun: boolean) {
     setBusy(true);
@@ -86,12 +91,12 @@ function Import() {
         <div className="flex gap-2">
           <button className="btn flex-1" disabled={busy || !text.trim()} onClick={() => send(true)}>Check</button>
           <button className="btn btn-primary flex-1" disabled={busy || !result || result.errors.length > 0 || !result.valid || result.inserted > 0} onClick={() => send(false)}>
-            Add {result?.valid && !result.inserted ? result.valid : ""} questions
+            Add {result?.valid && !result.inserted ? result.valid : ""} {result?.valid === 1 && !result.inserted ? "question" : "questions"}
           </button>
         </div>
         {error && <p className="error" role="alert">{error}</p>}
         {result && result.inserted > 0 && <p className="success" role="status">{result.inserted} questions added{reviewer && publish ? " and published" : " as drafts"}.</p>}
-        {result && !result.inserted && !result.errors.length && <p className="success" role="status">{result.valid} questions are ready.</p>}
+        {result && !result.inserted && !result.errors.length && <p className="success" role="status">{result.valid} {result.valid === 1 ? "question is" : "questions are"} ready.</p>}
         {result && result.errors.length > 0 && (
           <div className="error" role="alert"><b>Nothing was added. Fix these:</b>
             <ul>{result.errors.map((n, i) => <li key={i}>{n.item}: {n.message}</li>)}</ul>
@@ -103,6 +108,19 @@ function Import() {
           </div>
         )}
       </section>
+      {preview.length > 0 && (
+        <section className="card space-y-3" aria-label="Preview">
+          <h2 className="font-semibold">Preview{preview.length > 20 ? ` (first 20 of ${preview.length})` : ""}</h2>
+          {preview.slice(0, 20).map((q, n) => (
+            <article key={n} className="border-t pt-2" style={{ borderColor: "var(--line)" }}>
+              {q.stimulus && <div className="muted"><Rich text={q.stimulus} /></div>}
+              <div className="font-medium">{n + 1}. <Rich text={q.question} /></div>
+              {q.statements.map((s, i) => <div key={i} className="pl-4"><Rich text={s} /></div>)}
+              <ul className="pl-4">{q.options.map((o, i) => <li key={i} className={q.answer === "ABCDEF"[i] ? "success font-semibold" : ""}>{"ABCDEF"[i]}. <Rich text={o} />{q.answer === "ABCDEF"[i] && " ✓"}</li>)}</ul>
+            </article>
+          ))}
+        </section>
+      )}
     </>
   );
 }

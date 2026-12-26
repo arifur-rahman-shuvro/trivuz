@@ -7,14 +7,22 @@ import Habits from "@/ui/Habits";
 import { rpc } from "@/lib/supabase";
 import Shell from "@/shell/Shell";
 import { chapterLabel } from "@/lib/curriculum";
-import { stat, type Stat } from "@/lib/stats";
+import { ENOUGH, stat, standing, type Stat } from "@/lib/stats";
 import { subjectTopics, useBank } from "@/lib/useBank";
+
+const TONE = { "Needs work": "badge-live", Building: "", Strong: "badge-ok" } as Record<string, string>;
 
 function Meter({ label, s }: { label: string; s: Stat }) {
   return (
     <div className="py-1">
-      <div className="flex justify-between gap-3"><span>{s.total > 0 && s.attempted === s.total && "✓ "}{label}</span><span className="muted">{s.attempted}/{s.total} done{s.accuracy !== null && ` · ${s.accuracy}% correct`}</span></div>
+      <div className="flex justify-between gap-3"><span>{s.total > 0 && s.attempted === s.total && "✓ "}{label}</span><span className="muted">{s.attempted}/{s.total} done</span></div>
       <div className="bar" role="progressbar" aria-label={`${label} completion`} aria-valuemin={0} aria-valuemax={s.total} aria-valuenow={s.attempted}><i style={{ width: `${s.total ? (100 * s.attempted) / s.total : 0}%` }} /></div>
+      {s.attempted > 0 && (
+        <div className="flex justify-between gap-3 pt-1 font-normal">
+          <span className="muted">{s.attempted - s.incorrect} of {s.attempted} right ({s.accuracy}%)</span>
+          <span className={`badge ${TONE[standing(s)] ?? ""}`}>{standing(s)}</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -54,7 +62,7 @@ function Progress() {
         {(["overview", "analysis"] as const).map((t) => <button key={t} role="tab" aria-selected={tab === t} className={`btn flex-1 capitalize ${tab === t ? "chip-on" : ""}`} onClick={() => setTab(t)}>{t}</button>)}
       </div>
       {tab === "analysis" ? <Analysis tree={data.tree} counts={data.counts} /> : <>
-      <section className="card"><Meter label="All subjects" s={all} /><p className="muted">Accuracy uses your latest answer to each question.</p><p className="muted">✓ Chapters completed: {chapters.filter((s) => s.attempted === s.total).length} of {chapters.length}</p></section>
+      <section className="card"><Meter label="All subjects" s={all} /><p className="muted">The bar is how much you have covered. The label is how well you know it, from your latest answer to each question; it needs at least {ENOUGH} answers and stays cautious until there are more.</p><p className="muted">✓ Chapters completed: {chapters.filter((s) => s.attempted === s.total).length} of {chapters.length}</p></section>
       {!all.total && <Link href="/practice" className="btn w-full">No questions yet</Link>}
       <ByDifficulty />
       <Habits />

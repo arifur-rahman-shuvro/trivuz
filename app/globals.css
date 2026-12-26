@@ -1,16 +1,14 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
-@import "@fontsource-variable/inter";
-@import "@fontsource/hind-siliguri/400.css";
-@import "@fontsource/hind-siliguri/600.css";
-@import "@fontsource/hind-siliguri/700.css";
 
+
+/* No web fonts: phones already ship good Bangla and Latin faces, and downloading them pushed pages past 2.5s on slow data. */
 :root { --bg:#f6f7fb; --card:#fff; --elevated:#eef0f8; --text:#151a26; --muted:#565d71; --line:#e1e4ee; --accent:#5b46d9; --soft:#ecebfd; --ok:#10734c; --okbg:#e2f5ec; --warn:#8a5a00; --warnbg:#fdf1d6; --bad:#b4232c; --badbg:#fdebec; --info:#1f56b8; --infobg:#e8effd;
   --radius:14px; --radius-sm:10px; --shadow:0 1px 2px rgb(16 19 27 / .05), 0 4px 16px rgb(16 19 27 / .05); --fast:140ms; --slow:220ms; }
-:root[data-theme="dark"] { --bg:#10131b; --card:#191f2b; --elevated:#252d3b; --text:#edf0f7; --muted:#a5adc0; --line:#2b3446; --accent:#8b7cff; --soft:#28264a; --ok:#22c58b; --okbg:#10322a; --warn:#f4b740; --warnbg:#352a12; --bad:#f4838a; --badbg:#3a1e24; --info:#7da7ff; --infobg:#18274a; --shadow:0 1px 2px rgb(0 0 0 / .4); }
+:root[data-theme="dark"] { --bg:#10131b; --card:#191f2b; --elevated:#252d3b; --text:#edf0f7; --muted:#a5adc0; --line:#2b3446; --accent:#8b7cff; --soft:#242242; --ok:#22c58b; --okbg:#10322a; --warn:#f4b740; --warnbg:#352a12; --bad:#f4838a; --badbg:#3a1e24; --info:#7da7ff; --infobg:#18274a; --shadow:0 1px 2px rgb(0 0 0 / .4); }
 :root[data-theme="amoled"] { --bg:#000; --card:#0c1017; --elevated:#161c27; --text:#edf0f7; --muted:#a5adc0; --line:#222a39; --accent:#8b7cff; --soft:#1d1b39; --ok:#22c58b; --okbg:#0a251e; --warn:#f4b740; --warnbg:#271f0d; --bad:#f4838a; --badbg:#2b151a; --info:#7da7ff; --infobg:#111d38; --shadow:none; }
 
-body { background:var(--bg); color:var(--text); font-family: "Inter Variable", "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif; line-height:1.6; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
+body { background:var(--bg); color:var(--text); font-family: system-ui, "Noto Sans Bengali", sans-serif; line-height:1.6; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
 h1 { letter-spacing:-.02em; line-height:1.25; }
 h2 { letter-spacing:-.01em; }
 .skeleton { background:linear-gradient(90deg, var(--elevated) 25%, var(--card) 50%, var(--elevated) 75%); background-size:200% 100%; border-radius:var(--radius); animation:shimmer 1.4s linear infinite; }
@@ -137,3 +135,7 @@ main > * { animation:rise .3s ease both; }
   *, *::before, *::after { animation-duration:.01ms !important; animation-delay:0s !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
   .confetti { display:none; }
 }
+
+/* Previous, submit and next stay under the thumb while a long question scrolls. */
+.action-bar { position:sticky; bottom:0; z-index:10; display:flex; gap:8px; margin:0 -1rem; padding:10px 1rem max(10px, env(safe-area-inset-bottom)); background:var(--bg); border-top:1px solid var(--line); }
+.badge-ok { color:var(--ok); background:var(--okbg); }

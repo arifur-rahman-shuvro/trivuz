@@ -199,8 +199,9 @@ function Session({ id }: { id: string }) {
       <div className="flex items-center justify-between gap-2">
         <Link href={exam ? "/exams" : "/"} className="btn" aria-label="Leave the test; your answers are saved">✕</Link>
         <span className="font-semibold flex-1">Question {at + 1} of {data.questions.length}</span>
-        {left !== null && <span className="font-mono text-lg" role="timer">{mmss(left)}</span>}
+        {left !== null && <span className={`font-mono text-lg ${left <= 60 ? "error" : ""}`} role="timer">{mmss(left)}</span>}
       </div>
+      {!data.finished && <div className="bar" role="progressbar" aria-label="Answered" aria-valuemin={0} aria-valuemax={data.questions.length} aria-valuenow={answeredCount}><i style={{ width: `${(100 * answeredCount) / data.questions.length}%` }} /></div>}
 
       {data.mode === "timed" && !data.finished && (
         <button className={`btn w-full ${omr ? "chip-on" : ""}`} aria-pressed={omr} onClick={() => setOmr(!omr)}>◯ OMR sheet</button>
@@ -259,7 +260,6 @@ function Session({ id }: { id: string }) {
             {(["sure", "unsure", "guess"] as const).map((v) => <button key={v} className={`btn flex-1 !px-1 capitalize ${sure === v ? "chip-on" : ""}`} aria-pressed={sure === v} onClick={() => setSure(sure === v ? null : v)}>{v}</button>)}
           </div>
         )}
-        {data.mode === "tutor" && !locked && <button className="btn btn-primary w-full" disabled={draft === null || busy} onClick={() => answer(draft!)}>Submit answer</button>}
         {q.key && q.selected !== null && q.selected !== q.key.correct && (
           <div className="border-t pt-3 space-y-2" style={{ borderColor: "var(--line)" }}>
             {q.statements.length > 0 && statementHint(q.options, q.selected, q.key.correct) && <p className="font-semibold">{statementHint(q.options, q.selected, q.key.correct)}</p>}
@@ -293,8 +293,9 @@ function Session({ id }: { id: string }) {
       )}
 
       {error && <p className="error" role="alert">{error}</p>}
-      <div className="flex gap-2">
+      <div className="action-bar">
         <button className="btn flex-1" disabled={at === 0} onClick={() => setAt(at - 1)}>Previous</button>
+        {data.mode === "tutor" && !locked && !omr && <button className="btn btn-primary flex-[2] !px-2 whitespace-nowrap" disabled={draft === null || busy} onClick={() => answer(draft!)}>Submit answer</button>}
         <button className="btn flex-1" disabled={at === data.questions.length - 1} onClick={() => setAt(at + 1)}>Next</button>
       </div>
 
