@@ -1,4 +1,7 @@
 "use client";
+import Art from "@/ui/Art";
+import CountUp from "@/ui/CountUp";
+import Icon from "@/ui/Icon";
 import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -51,7 +54,8 @@ function Revise() {
 
       <section className="card space-y-2">
         <h2 className="font-semibold">Due today</h2>
-        <div className="text-3xl font-bold">{sum.due}</div>
+        {!sum.due && <Art kind="done" />}
+        <div className="text-3xl font-bold"><CountUp to={sum.due} /></div>
         <p className="muted">{sum.week} due in the next 7 days.</p>
         {sum.due > 30 && <p>Start with 30. The oldest come first and the rest can wait; a backlog is normal after a break.</p>}
         <button className="btn btn-primary w-full" disabled={busy || !sum.due} onClick={() => revise("due")}>{sum.due > 30 ? "Revise 30 now" : "Start today’s revision"}</button>
@@ -127,7 +131,7 @@ function History() {
       <ul>
         {rows?.map((r, i) => (
           <li key={i} className="flex gap-2 py-1 border-t" style={{ borderColor: "var(--line)" }}>
-            <span aria-label={r.ok ? "Correct" : "Wrong"} className={r.ok ? "success" : "error"}>{r.ok ? "✓" : "✗"}</span>
+            <span aria-label={r.ok ? "Correct" : "Wrong"} className={r.ok ? "success" : "error"}><Icon name={r.ok ? "check" : "cross"} /></span>
             <span className="flex-1 min-w-0"><Rich text={r.stem} /><span className="muted block text-xs">{new Date(r.at).toLocaleString()}</span></span>
           </li>
         ))}

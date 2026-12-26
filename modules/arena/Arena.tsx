@@ -1,11 +1,13 @@
 "use client";
+import Art from "@/ui/Art";
+import RankEmblem from "@/ui/RankEmblem";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Shell, { useMe } from "@/shell/Shell";
 import { chapterLabel, loadTree, type Subject } from "@/lib/curriculum";
 import { rpc } from "@/lib/supabase";
-import { FORMATS, MODES, PLACEMENTS, nextTier, place, tier, type Format, type Home, type Kind, type Mode } from "@/lib/arena";
+import { FORMATS, MODES, PLACEMENTS, nextTier, place, rankOf, type Format, type Home, type Kind, type Mode } from "@/lib/arena";
 
 function Arena() {
   const me = useMe();
@@ -51,8 +53,9 @@ function Arena() {
       <h1 className="text-2xl font-bold">Arena</h1>
       {home && (
         <section className="card flex items-center justify-between gap-3">
-          <div>
-            <div className="text-xl font-bold">{tier(r?.rating ?? 1000, games)}</div>
+          <RankEmblem rank={rankOf(r?.rating ?? 1000, games)} size={56} />
+          <div className="flex-1">
+            <div className="text-xl font-bold">{rankOf(r?.rating ?? 1000, games)?.name ?? "Unranked"}</div>
             <p className="muted">{games < PLACEMENTS ? `Placement: ${games} of ${PLACEMENTS} ranked matches` : next ? `${next.need} points to ${next.name}` : "Top tier"}</p>
           </div>
           {games >= PLACEMENTS && <div className="text-right"><div className="text-xl font-bold">{r!.rating}</div><p className="muted">{r!.wins} of {games} won</p></div>}
@@ -99,7 +102,7 @@ function Arena() {
       <p className="muted">Opponents are other students online now. They see your name only if you are on the leaderboard.</p>
 
       <h2 className="font-semibold">Match history</h2>
-      {home && !home.history.length && <p className="muted">No matches yet.</p>}
+      {home && !home.history.length && <><Art kind="matches" /><p className="muted text-center">No matches yet.</p></>}
       {home?.history.map((h) => (
         <Link key={h.id} href={`/arena/match?id=${h.id}`} className="card flex items-center justify-between gap-3">
           <span className="min-w-0">

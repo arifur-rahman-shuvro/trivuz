@@ -4,11 +4,13 @@ import { clock, nextTier, place, tier } from "../lib/arena.ts";
 
 test("tier stays hidden during placement matches", () => {
   assert.equal(tier(1400, 4), "Unranked");
-  assert.equal(tier(999, 5), "Bronze");
-  assert.equal(tier(1000, 5), "Silver");
+  assert.equal(tier(0, 5), "Novice III");
+  assert.equal(tier(999, 5), "Apprentice II");
+  assert.equal(tier(1000, 5), "Apprentice I");
   assert.equal(tier(1600, 9), "Master");
-  assert.deepEqual(nextTier(1100), { name: "Gold", need: 50 });
-  assert.equal(nextTier(1700), null);
+  assert.equal(tier(1800, 9), "Luminary");
+  assert.deepEqual(nextTier(1125), { name: "Scholar I", need: 25, percent: 50 });
+  assert.equal(nextTier(1900), null);
 });
 
 test("clock counts down, then times the current question", () => {

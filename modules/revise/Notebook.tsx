@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/ui/Icon";
 import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -61,7 +62,7 @@ function Notebook() {
           {r.stimulus && <div><Rich text={r.stimulus} /></div>}
           <p className="font-medium"><Rich text={r.stem} /></p>
           {r.statements.map((s, n) => <p key={n}>{["i", "ii", "iii", "iv", "v", "vi"][n]}. <Rich text={s} /></p>)}
-          <ul>{r.options.map((o, n) => <li key={n} className={n === r.correct ? "font-bold" : ""}>{L[n]}. <Rich text={o} />{n === r.correct && " ✓"}</li>)}</ul>
+          <ul>{r.options.map((o, n) => <li key={n} className={n === r.correct ? "font-bold" : ""}>{L[n]}. <Rich text={o} />{n === r.correct && <> <Icon name="check" label="Correct answer" /></>}</li>)}</ul>
           {r.explanation && <p className="muted"><Rich text={r.explanation} /></p>}
           <Note question={r.question_id} initial={r.note ?? ""} />
         </article>

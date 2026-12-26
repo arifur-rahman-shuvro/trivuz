@@ -1,4 +1,7 @@
 "use client";
+import type { MedalKind } from "@/lib/quests";
+import Medal from "@/ui/Medal";
+import Icon, { Glyph } from "@/ui/Icon";
 import Skeleton from "@/ui/Skeleton";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -7,11 +10,11 @@ import Celebrate from "@/ui/Celebrate";
 import { chapterLabel, loadTree, type Subject } from "@/lib/curriculum";
 import { mySubjects } from "@/lib/profile";
 import { rpc, supabase } from "@/lib/supabase";
-import { MEDALS, PERIODS, daysLeft, type BossResult, type Quests as Data } from "@/lib/quests";
+import { PERIODS, daysLeft, type BossResult, type Quests as Data } from "@/lib/quests";
 import type { Progression } from "@/lib/xp";
 
 type Boss = { key: string; name: string; icon: string; about: string; scope: "chapter" | "subject" | "mine"; questions: number; pass: number; lives: number | null; seconds: number | null; xp: number };
-type Bosses = { results: BossResult[]; medals: Record<string, keyof typeof MEDALS> };
+type Bosses = { results: BossResult[]; medals: Record<string, MedalKind> };
 const TABS = ["missions", "bosses", "history"] as const;
 
 function Missions({ data }: { data: Data }) {
@@ -25,7 +28,7 @@ function Missions({ data }: { data: Data }) {
         <div className="flex justify-between gap-2"><h2 className="font-semibold">{PERIODS[period]}</h2><span className="muted">{left === 1 ? "ends tonight" : `${left} days left`}</span></div>
         {list.map((m) => (
           <div key={m.key} className="border-t py-2" style={{ borderColor: "var(--line)" }}>
-            <div className="flex justify-between gap-2"><span className="font-medium">{m.done ? "✅ " : ""}{m.name}{m.scope_name && `: ${m.scope_name}`}</span><b className="whitespace-nowrap">+{m.xp} XP</b></div>
+            <div className="flex justify-between gap-2"><span className="font-medium">{m.done && <><Icon name="check" className="text-[var(--ok)]" label="Done" /> </>}{m.name}{m.scope_name && `: ${m.scope_name}`}</span><b className="whitespace-nowrap">+{m.xp} XP</b></div>
             <div className="bar my-1"><i style={{ width: `${(100 * m.progress) / m.target}%` }} /></div>
             <div className="muted flex justify-between"><span className="capitalize">{m.tier}</span><span>{m.progress} / {m.target}</span></div>
           </div>
@@ -73,9 +76,9 @@ function Battles({ data }: { data: Bosses }) {
       {bosses.map((b) => (
         <article key={b.key} className="card space-y-2">
           <div className="flex gap-3 items-center">
-            <span className="text-3xl" aria-hidden="true">{b.icon}</span>
+            <span className="text-3xl" aria-hidden="true"><Glyph g={b.icon} size={30} /></span>
             <div className="flex-1">
-              <h2 className="font-semibold">{b.name} {data.medals[b.key] && <span aria-label={`Best: ${data.medals[b.key]} medal`}>{MEDALS[data.medals[b.key]]}</span>}</h2>
+              <h2 className="font-semibold">{b.name} {data.medals[b.key] && <Medal kind={data.medals[b.key]} />}</h2>
               <p className="muted">{b.about}</p>
             </div>
           </div>
@@ -103,7 +106,7 @@ function History({ quests, bosses }: { quests: Data; bosses: Bosses }) {
         {!bosses.results.length && <p className="muted">No battles yet.</p>}
         {bosses.results.map((r) => (
           <a key={r.session_id} href={`/session?id=${r.session_id}`} className="flex justify-between gap-2 py-2 border-t" style={{ borderColor: "var(--line)" }}>
-            <span>{r.won ? (r.medal ? MEDALS[r.medal] : "✅") : "✗"} <span className="capitalize">{r.key}</span>{r.scope_name && ` · ${r.scope_name}`}<span className="muted block text-xs capitalize">{r.tier} · {new Date(r.finished_at).toLocaleString()}</span></span>
+            <span>{r.won ? (r.medal ? <Medal kind={r.medal} /> : <Icon name="check" label="Won" />) : <Icon name="cross" label="Lost" />} <span className="capitalize">{r.key}</span>{r.scope_name && ` · ${r.scope_name}`}<span className="muted block text-xs capitalize">{r.tier} · {new Date(r.finished_at).toLocaleString()}</span></span>
             <span className="muted whitespace-nowrap">{r.correct}/{r.answered}</span>
           </a>
         ))}

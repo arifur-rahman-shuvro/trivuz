@@ -1,4 +1,6 @@
 "use client";
+import CountUp from "@/ui/CountUp";
+import Icon from "@/ui/Icon";
 import Skeleton from "@/ui/Skeleton";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -166,7 +168,7 @@ function Session({ id }: { id: string }) {
       {data.finished && !hidden && (
         <section className="card">
           {exam && <p className="muted">{exam.title}</p>}
-          <h1 className="text-2xl font-bold">{score} / {data.questions.length} correct</h1>
+          <h1 className="text-2xl font-bold"><CountUp to={score} /> / {data.questions.length} correct</h1>
           {exam && <p className="text-lg font-semibold">Marks: {marks(score, answeredCount - score, data.questions.length, exam.total_marks, exam.negative)} / {exam.total_marks}</p>}
           <p className="muted">{answeredCount - score} incorrect · {data.questions.length - answeredCount} unanswered{answeredCount > 0 && ` · ${Math.round((100 * score) / answeredCount)}% accuracy`}</p>
           {answeredCount > 0 && <p className="muted">Time {mmss(spent)} · about {Math.round(spent / answeredCount)}s per answered question</p>}
@@ -197,7 +199,7 @@ function Session({ id }: { id: string }) {
       )}
 
       <div className="flex items-center justify-between gap-2">
-        <Link href={exam ? "/exams" : "/"} className="btn" aria-label="Leave the test; your answers are saved">✕</Link>
+        <Link href={exam ? "/exams" : "/"} className="btn" aria-label="Leave the test; your answers are saved"><Icon name="cross" /></Link>
         <span className="font-semibold flex-1">Question {at + 1} of {data.questions.length}</span>
         {left !== null && <span className={`font-mono text-lg ${left <= 60 ? "error" : ""}`} role="timer">{mmss(left)}</span>}
       </div>
@@ -240,12 +242,12 @@ function Session({ id }: { id: string }) {
                 <div className="flex gap-2">
                 <button role="radio" aria-checked={chosen === i} disabled={busy || locked}
                   onClick={() => pick(i)}
-                  className={`flex-1 min-w-0 text-left rounded-xl border p-3 flex gap-3 ${chosen === i && !q.key ? "chip-on" : ""} ${!q.key && struck.has(`${q.position}:${i}`) ? "line-through opacity-50" : ""}`}
+                  className={`opt flex-1 min-w-0 text-left rounded-xl border p-3 flex gap-3 ${right ? "opt-right" : wrong ? "opt-wrong" : ""} ${chosen === i && !q.key ? "chip-on" : ""} ${!q.key && struck.has(`${q.position}:${i}`) ? "line-through opacity-50" : ""}`}
                   style={right ? { background: "var(--okbg)", borderColor: "var(--ok)" } : wrong ? { background: "var(--badbg)", borderColor: "var(--bad)" } : { borderColor: chosen === i ? "var(--accent)" : "var(--line)" }}>
                   <b>{L[shown]}</b><span className="flex-1"><Rich text={o} /></span>
-                  {right && <span>✓ Correct</span>}{wrong && <span>✗ Your answer</span>}
+                  {right && <span className="mark"><Icon name="check" /> Correct</span>}{wrong && <span className="mark"><Icon name="cross" /> Your answer</span>}
                 </button>
-                {!locked && <button className="btn !px-0 w-11 muted" aria-label={`Cross out option ${L[shown]}`} aria-pressed={struck.has(`${q.position}:${i}`)} onClick={() => strike(i)}>⊘</button>}
+                {!locked && <button className="btn !px-0 w-11 muted" aria-label={`Cross out option ${L[shown]}`} aria-pressed={struck.has(`${q.position}:${i}`)} onClick={() => strike(i)}><Icon name="block" /></button>}
                 </div>
                 {stats && <p className="muted pl-9">{Math.round((100 * stats[i]) / stats.reduce((a, b) => a + b, 0))}% of students chose this</p>}
                 {q.key?.option_explanations[i] && <p className="muted pl-9"><Rich text={q.key.option_explanations[i]} /></p>}
@@ -279,14 +281,14 @@ function Session({ id }: { id: string }) {
 
         <div className="flex gap-2">
           {!data.finished && (
-            <button className={`btn flex-1 ${q.flagged ? "chip-on" : ""}`} disabled={busy} onClick={flag}>⚑ {exam ? (q.flagged ? "Marked" : "Mark for review") : q.flagged ? "Flagged" : "Flag"}</button>
+            <button className={`btn flex-1 ${q.flagged ? "chip-on" : ""}`} disabled={busy} onClick={flag}><Icon name="flag" /> {exam ? (q.flagged ? "Marked" : "Mark for review") : q.flagged ? "Flagged" : "Flag"}</button>
           )}
           <button className={`btn flex-1 ${q.bookmarked ? "chip-on" : ""}`} disabled={busy} onClick={() => run(async () => {
             const res = q.bookmarked
               ? await supabase.from("bookmarks").delete().eq("user_id", me.id).eq("question_id", q.question_id)
               : await supabase.from("bookmarks").insert({ question_id: q.question_id });
             if (res.error) throw new Error(res.error.message);
-          })}>★ {q.bookmarked ? "Saved" : "Bookmark"}</button>
+          })}><Icon name="star" className={q.bookmarked ? "fill-current" : ""} /> {q.bookmarked ? "Saved" : "Bookmark"}</button>
         </div>
         <Report key={q.question_id} question={q.question_id} />
       </article>
@@ -304,7 +306,7 @@ function Session({ id }: { id: string }) {
           <button key={x.position} onClick={() => setAt(i)} className="btn !px-0 w-11" aria-label={`Question ${i + 1}${x.selected !== null ? ", answered" : ""}${x.flagged ? ", flagged" : ""}`}
             style={{ borderColor: i === at ? "var(--accent)" : undefined, borderWidth: i === at ? 2 : 1,
               background: x.key ? (x.selected === x.key.correct ? "var(--okbg)" : x.selected === null ? undefined : "var(--badbg)") : x.selected !== null ? "var(--soft)" : undefined }}>
-            {i + 1}{x.flagged ? "⚑" : ""}
+            {i + 1}{x.flagged && <Icon name="flag" size={12} label="marked" />}
           </button>
         ))}
       </nav>

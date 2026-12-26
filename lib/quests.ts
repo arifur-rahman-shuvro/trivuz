@@ -4,7 +4,7 @@ export type BossRules = { key: string; name: string; icon: string; tier: string;
 export type BossResult = { session_id: string; key: string; tier: string; scope_name: string | null; won: boolean; correct: number; answered: number; need: number; medal: "gold" | "silver" | "bronze" | null; xp: number; finished_at: string };
 
 export const PERIODS = { daily: "Today", weekly: "This week", monthly: "This month", season: "This season" } as const;
-export const MEDALS = { gold: "🥇", silver: "🥈", bronze: "🥉" } as const;
+export type MedalKind = "gold" | "silver" | "bronze";
 
 /** Whole days left, counting today. `ends` is the first day after the period. */
 export const daysLeft = (ends: string, today: string) => Math.max(0, Math.round((Date.parse(ends) - Date.parse(today)) / 86400000));

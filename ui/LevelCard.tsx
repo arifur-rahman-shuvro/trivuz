@@ -1,4 +1,5 @@
 "use client";
+import Icon, { Glyph } from "./Icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Celebrate from "./Celebrate";
@@ -10,7 +11,7 @@ export function LevelBar({ p }: { p: Progression }) {
   const g = levelProgress(p.xp, p.level, p.step);
   return (
     <>
-      <div className="flex justify-between gap-2"><b>Level {p.level} {"★".repeat(prestige(p.level))}</b><span className="muted">{g.into} / {g.need} XP</span></div>
+      <div className="flex justify-between gap-2"><b>Level {p.level} {Array.from({ length: prestige(p.level) }, (_, i) => <Icon key={i} name="star" label="prestige star" />)}</b><span className="muted">{g.into} / {g.need} XP</span></div>
       <div className="bar my-1" role="progressbar" aria-label="Progress to next level" aria-valuenow={g.percent} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${g.percent}%` }} /></div>
     </>
   );
@@ -51,7 +52,7 @@ export default function LevelCard() {
         <LevelBar p={p} />
         {gained > 0 && <p className="xp-gain" role="status">+{gained} XP</p>}
         <div className="muted flex justify-between"><span>+{p.today_xp} XP today{p.multiplier > 100 && ` · ×${p.multiplier / 100} streak bonus`}</span><span>{p.badges.length} badges →</span></div>
-        {recent.length > 0 && <p className="text-sm mt-1">Recent: {recent.map((a) => `${a.icon} ${a.name}`).join(" · ")}</p>}
+        {recent.length > 0 && <p className="text-sm mt-1">Recent: {recent.map((a) => <span key={a.key} className="mr-2"><Glyph g={a.icon} size={14} /> {a.name}</span>)}</p>}
       </Link>
       <Celebrate data={p} missions={q?.new} />
     </>

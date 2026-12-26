@@ -1,4 +1,5 @@
 "use client";
+import Icon, { Glyph } from "@/ui/Icon";
 import { useCallback, useEffect, useState } from "react";
 import AdminShell from "@/shell/AdminShell";
 import { supabase } from "@/lib/supabase";
@@ -46,7 +47,7 @@ function Gamification() {
         {rules.map((r) => <label key={r.key} className="flex justify-between items-center gap-3"><span>{r.name}</span>{number(r.value, r.name, (n) => save("xp_rules", r.key, { value: n }), r.key === "level_step" ? 1 : 0)}</label>)}
       </section>
       <details className="card">
-        <summary className="cursor-pointer min-h-11 content-center font-semibold">🎯 Missions</summary>
+        <summary className="cursor-pointer min-h-11 content-center font-semibold"><Icon name="target" /> Missions</summary>
         {missions.map((m) => (
           <div key={m.key} className="py-2 border-t" style={{ borderColor: "var(--line)" }}>
             <label className="flex items-center gap-2"><input type="checkbox" checked={m.active} onChange={(e) => save("quest_templates", m.key, { active: e.target.checked })} /><span>{m.name}<span className="muted"> · {m.period}</span></span></label>
@@ -55,10 +56,10 @@ function Gamification() {
         ))}
       </details>
       <details className="card">
-        <summary className="cursor-pointer min-h-11 content-center font-semibold">🐉 Boss battles</summary>
+        <summary className="cursor-pointer min-h-11 content-center font-semibold"><Icon name="dragon" /> Boss battles</summary>
         {bosses.map((b) => (
           <div key={b.key} className="py-2 border-t" style={{ borderColor: "var(--line)" }}>
-            <label className="flex items-center gap-2"><input type="checkbox" checked={b.active} onChange={(e) => save("boss_templates", b.key, { active: e.target.checked })} />{b.icon} {b.name}</label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={b.active} onChange={(e) => save("boss_templates", b.key, { active: e.target.checked })} /><Glyph g={b.icon} /> {b.name}</label>
             <div className="flex flex-wrap items-center gap-2">
               <span className="muted">Questions</span>{number(b.questions, `${b.name} questions`, (n) => save("boss_templates", b.key, { questions: n }), 5)}
               <span className="muted">Win %</span>{number(b.pass, `${b.name} win percent`, (n) => save("boss_templates", b.key, { pass: n }), 1)}
@@ -73,7 +74,7 @@ function Gamification() {
         const family = badges.filter((b) => b.metric === m);
         return (
           <details key={m} className="card">
-            <summary className="cursor-pointer min-h-11 content-center font-semibold">{family[0].icon} {family[0].name.replace(/ [IV]+$/, "")} <span className="muted">({family[0].unit})</span></summary>
+            <summary className="cursor-pointer min-h-11 content-center font-semibold"><Glyph g={family[0].icon} /> {family[0].name.replace(/ [IV]+$/, "")} <span className="muted">({family[0].unit})</span></summary>
             {family.map((b) => (
               <div key={b.key} className="flex items-center gap-2 py-1">
                 <label className="flex items-center gap-2 flex-1"><input type="checkbox" checked={b.active} onChange={(e) => save("achievements", b.key, { active: e.target.checked })} />{TIERS[b.tier - 1]}</label>

@@ -1,4 +1,6 @@
 "use client";
+import Art from "@/ui/Art";
+import Medal from "@/ui/Medal";
 import Skeleton from "@/ui/Skeleton";
 import { useEffect, useState } from "react";
 import Shell, { useMe } from "@/shell/Shell";
@@ -65,12 +67,12 @@ function Ranks() {
       {!board && !error && <Skeleton />}
       {board?.mine && <p className="card chip-on">You: <b>{unit(board.mine.value)}</b>{board.mine.listed ? ` · rank ${board.mine.rank}` : ` · would be rank ${board.mine.rank}`}</p>}
       {board && !board.mine && board.minimum && <p className="muted">Answer at least {board.minimum} questions in this period to get an accuracy rank.</p>}
-      {board && !board.rows.length && <p className="card">Nobody is ranked here yet.</p>}
+      {board && !board.rows.length && <div className="card"><Art kind="list" /><p className="text-center">Nobody is ranked here yet.</p></div>}
       {board && board.rows.length > 0 && (
-        <ol className="card">
+        <ol className="card stagger">
           {board.rows.map((r) => (
             <li key={r.rank} className={`flex items-center gap-3 py-2 ${r.me ? "font-bold" : ""}`}>
-              <span className="w-8 text-center">{["🥇", "🥈", "🥉"][r.rank - 1] ?? r.rank}</span>
+              <span className="w-8 text-center">{r.rank <= 3 ? <Medal kind={(["gold", "silver", "bronze"] as const)[r.rank - 1]} /> : r.rank}</span>
               <Avatar me={{ display_name: r.name, avatar: r.avatar, frame: r.frame, accessory: r.accessory, photo_path: r.me ? me.photo_path : null }} />
               <span className="flex-1 min-w-0 truncate">{r.name}{r.me && " (you)"}<span className="muted block text-xs">{r.level}{r.answers ? ` · ${r.answers} answers` : ""}</span></span>
               <span>{unit(r.value)}</span>

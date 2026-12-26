@@ -80,7 +80,7 @@ function Exams() {
                 <li key={a.id}>
                   <Link href={`/session?id=${a.id}`} className="card block space-y-1">
                     <span className="flex justify-between gap-3"><b>{a.title}</b><span>{!a.finished ? "Running" : a.released ? `${a.score}/${a.total_marks}` : "Result later"}</span></span>
-                    <span className="muted block">{when(a.created_at)}{a.released && ` · ✓ ${a.correct} · ✗ ${a.wrong} · blank ${a.unanswered}`}{change !== null && ` · ${change >= 0 ? "+" : ""}${change} since last try`}</span>
+                    <span className="muted block">{when(a.created_at)}{a.released && ` · ${a.correct} right · ${a.wrong} wrong · blank ${a.unanswered}`}{change !== null && ` · ${change >= 0 ? "+" : ""}${change} since last try`}</span>
                     {a.released && <span className="bar block"><i style={{ width: `${Math.max(0, percent(a)!)}%`, display: "block" }} /></span>}
                   </Link>
                 </li>

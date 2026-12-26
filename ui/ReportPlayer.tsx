@@ -1,4 +1,5 @@
 "use client";
+import Icon from "./Icon";
 import { useState } from "react";
 import { rpc } from "@/lib/supabase";
 
@@ -18,7 +19,7 @@ export default function ReportPlayer({ id, name }: { id: string; name: string })
   }
   return (
     <>
-      <button type="button" className="muted min-h-11 min-w-8" aria-label={`Report ${name}`} onClick={() => { setState(""); setOpen(true); }}>⚑</button>
+      <button type="button" className="muted min-h-11 min-w-8" aria-label={`Report ${name}`} onClick={() => { setState(""); setOpen(true); }}><Icon name="flag" /></button>
       {open && (
         <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/50 p-3" onClick={() => setOpen(false)} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
           <div role="dialog" aria-modal="true" aria-label={`Report ${name}`} className="card w-full max-w-sm space-y-2 text-left font-normal" onClick={(e) => e.stopPropagation()}>

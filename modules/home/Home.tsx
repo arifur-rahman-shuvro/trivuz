@@ -1,4 +1,6 @@
 "use client";
+import Art from "@/ui/Art";
+import Icon from "@/ui/Icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Shell, { useMe } from "@/shell/Shell";
@@ -76,13 +78,13 @@ function Home() {
       <InstallCard />
 
       <section className="card space-y-2">
-        <div className="flex justify-between gap-3"><h2 className="font-semibold">Today</h2><span className="font-semibold">🔥 {dash?.streak ?? 0}-day streak</span></div>
+        <div className="flex justify-between gap-3"><h2 className="font-semibold">Today</h2><span className="font-semibold"><Icon name="flame" /> {dash?.streak ?? 0}-day streak</span></div>
         <p>{dash?.today_answered ?? 0} of {me.daily_target} questions{dash && dash.today_answered > 0 ? ` · ${dash.today_correct} correct` : ""}</p>
         <div className="bar" role="progressbar" aria-label="Daily target" aria-valuemin={0} aria-valuemax={100} aria-valuenow={done}><i style={{ width: `${done}%` }} /></div>
-        {done >= 100 && <p className="muted">Daily target reached ✓</p>}
+        {done >= 100 && <p className="muted">Daily target reached</p>}
         {dash && me.weekly_target && (
           <>
-            <p>This week: {dash.week_answered} of {me.weekly_target}{dash.week_answered >= me.weekly_target ? " ✓" : ""}</p>
+            <p>This week: {dash.week_answered} of {me.weekly_target}{dash.week_answered >= me.weekly_target ? " · done" : ""}</p>
             <div className="bar" role="progressbar" aria-label="Weekly target" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round((100 * dash.week_answered) / me.weekly_target))}><i style={{ width: `${Math.min(100, (100 * dash.week_answered) / me.weekly_target)}%` }} /></div>
           </>
         )}
@@ -130,7 +132,7 @@ function Home() {
         <h2 className="font-semibold">Recent tests</h2>
         {!!rows?.length && <Link href="/history" className="muted underline min-h-11 content-center">See all</Link>}
       </div>
-      {rows && rows.length === 0 && <p className="muted">No tests yet.</p>}
+      {rows && rows.length === 0 && <><Art kind="list" /><p className="muted text-center">No tests yet.</p></>}
       <SessionList rows={rows?.slice(0, 3) ?? []} />
     </>
   );

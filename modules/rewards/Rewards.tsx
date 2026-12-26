@@ -1,4 +1,5 @@
 "use client";
+import Icon, { Glyph } from "@/ui/Icon";
 import Skeleton from "@/ui/Skeleton";
 import { useEffect, useState } from "react";
 import Shell, { useMe } from "@/shell/Shell";
@@ -23,14 +24,14 @@ function Badges({ p }: { p: Progression }) {
   return (
     <>
       <p className="muted">{won.size} of {all.filter((b) => b.active).length} unlocked</p>
-      {trophies.length > 0 && <section className="card"><h2 className="font-semibold">🏆 Trophies</h2><p>{trophies.map((b) => `${b.icon} ${b.name}`).join(" · ")}</p></section>}
+      {trophies.length > 0 && <section className="card"><h2 className="font-semibold"><Icon name="trophy" /> Trophies</h2><p>{trophies.map((b) => b.name).join(" · ")}</p></section>}
       {families.filter((f) => f.length).map((family) => {
         const have = p.metrics[family[0].metric] ?? 0;
         const next = family.find((b) => !won.has(b.key));
         return (
           <section key={family[0].metric} className="card">
             <div className="flex items-center gap-3">
-              <span className="text-3xl" aria-hidden="true">{family[0].icon}</span>
+              <span aria-hidden="true" style={{ color: "var(--accent)" }}><Glyph g={family[0].icon} size={30} /></span>
               <div className="flex-1">
                 <h2 className="font-semibold">{family[0].name.replace(/ [IV]+$/, "")}</h2>
                 <p className="muted">{next ? `${Math.min(have, next.threshold)} / ${next.threshold} ${next.unit} · +${next.xp} XP` : `All done: ${have} ${family[0].unit}`}</p>
@@ -38,7 +39,7 @@ function Badges({ p }: { p: Progression }) {
             </div>
             {next && <div className="bar my-2"><i style={{ width: `${Math.min(100, (100 * have) / next.threshold)}%` }} /></div>}
             <div className="flex gap-1">
-              {family.map((b) => <span key={b.key} className={`flex-1 text-center text-xs rounded-md py-1 border ${won.has(b.key) ? "chip-on font-semibold" : "muted opacity-60"}`} style={{ borderColor: "var(--line)" }} title={`${b.name}: ${b.threshold} ${b.unit}`}>{won.has(b.key) ? "✓ " : ""}{TIERS[b.tier - 1]}</span>)}
+              {family.map((b) => <span key={b.key} className={`flex-1 text-center text-xs rounded-md py-1 border ${won.has(b.key) ? "chip-on font-semibold" : "muted opacity-60"}`} style={{ borderColor: "var(--line)" }} title={`${b.name}: ${b.threshold} ${b.unit}`}>{won.has(b.key) && <Icon name="check" size={11} />} {TIERS[b.tier - 1]}</span>)}
             </div>
           </section>
         );
@@ -72,7 +73,7 @@ function Skills() {
             const done = topics.every((x) => x.step === 4);
             return (
               <div key={c.id} className="skill-chapter">
-                <h3 className="font-semibold">{done ? "🏅 " : ""}{chapterLabel(c)}</h3>
+                <h3 className="font-semibold">{done && <><Icon name="medal" label="Mastered" /> </>}{chapterLabel(c)}</h3>
                 {topics.map((x) => (
                   <div key={x.t.id} className="skill-node" data-step={x.step}>
                     <div className="flex justify-between gap-2"><span>{x.t.name}</span><span className="muted">{MASTERY[x.step]}</span></div>
@@ -102,9 +103,9 @@ function Style({ p, worn, wear }: { p: Progression; worn: Worn; wear: (patch: Pa
           return (
             <button key={c.key} className={`btn !px-1 flex flex-col items-center ${on ? "chip-on" : ""}`} disabled={!open} aria-pressed={on} onClick={() => wear({ [kind]: on ? null : c.key })}>
               {kind === "frame" && <span className="h-6 w-6 rounded-full" style={{ boxShadow: `inset 0 0 0 4px ${c.value}` }} />}
-              {kind === "accessory" && <span className="text-2xl">{c.value}</span>}
+              {kind === "accessory" && <Glyph g={c.value} size={26} />}
               <span className="text-sm">{c.label}</span>
-              {!open && <span className="muted text-xs">🔒 {c.min_badges ? `${c.min_badges} badges` : `Level ${c.min_level}`}</span>}
+              {!open && <span className="muted text-xs"><Icon name="lock" size={12} /> {c.min_badges ? `${c.min_badges} badges` : `Level ${c.min_level}`}</span>}
             </button>
           );
         })}
@@ -115,7 +116,7 @@ function Style({ p, worn, wear }: { p: Progression; worn: Worn; wear: (patch: Pa
     <>
       <section className="card">
         <h2 className="font-semibold mb-2">Picture</h2>
-        <div className="flex flex-wrap gap-2">{AVATARS.map((a) => <button key={a} className={`btn !px-0 w-11 text-xl ${worn.avatar === a ? "chip-on" : ""}`} aria-pressed={worn.avatar === a} aria-label={`Picture ${a}`} onClick={() => wear({ avatar: worn.avatar === a ? null : a })}>{a}</button>)}</div>
+        <div className="flex flex-wrap gap-2">{AVATARS.map((a) => <button key={a} className={`btn !px-0 w-11 text-xl ${worn.avatar === a ? "chip-on" : ""}`} aria-pressed={worn.avatar === a} aria-label={`Picture ${AVATARS.indexOf(a) + 1}`} onClick={() => wear({ avatar: worn.avatar === a ? null : a })}><Glyph g={a} size={26} /></button>)}</div>
       </section>
       {group("title", "Title")}
       {group("frame", "Frame")}
@@ -152,8 +153,8 @@ function Rewards() {
         </div>
         <LevelBar p={p} />
         <div className="grid grid-cols-3 text-center">
-          <div><b>🔥 {p.streak}</b><div className="muted">day streak</div></div>
-          <div><b>🗓️ {p.week_streak}</b><div className="muted">week streak</div></div>
+          <div><b><Icon name="flame" /> {p.streak}</b><div className="muted">day streak</div></div>
+          <div><b><Icon name="calendar" /> {p.week_streak}</b><div className="muted">week streak</div></div>
           <div><b>×{p.multiplier / 100}</b><div className="muted">XP bonus</div></div>
         </div>
         {p.multiplier === 100 && <p className="muted">Study 7 days in a row to earn ×1.2 XP, 30 days for ×1.5.</p>}

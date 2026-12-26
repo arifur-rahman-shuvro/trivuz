@@ -131,3 +131,11 @@ question is saved; importers and editors can set `suggested_time_limit_seconds`.
 Not built from the Question Studio brief: in-app extraction, uploads of source pages, prompt version history (dropped with in-app AI);
 multiple-answer questions (the schema and SSC/HSC papers use one answer); a separate "submitted / under review" status
 (drafts plus "sent back" notes remain); image cropping; split-screen source review.
+
+## 2026-12-26 — Motion, SVG identity, academic ranks
+- Scope: the rebuild and transformation briefs, without the 20-theme collection (user, 2026-12-26).
+- Emojis on student screens replaced by one SVG icon set (`ui/Icon.tsx`); stored badge, boss and avatar emojis are drawn as icons, no data change.
+- Ranks are now Novice III to Luminary (`lib/rank.ts`), a label over the unchanged match rating. Emblems in `ui/RankEmblem.tsx`.
+- Motion is CSS and SVG only (no animation library), and stops under reduced motion.
+- No database change.
+- Open: the briefs ask for friends and private rooms, which were excluded earlier; needs the user's decision.

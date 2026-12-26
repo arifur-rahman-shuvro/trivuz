@@ -1,4 +1,5 @@
 "use client";
+import Icon from "./Icon";
 import { useEffect, useState } from "react";
 
 type Prompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
@@ -28,7 +29,7 @@ export default function InstallCard({ always }: { always?: boolean }) {
   if (!state || state.installed || (!always && (state.hidden || (!state.prompt && !state.ios)))) return null;
   return (
     <section className="card space-y-2">
-      <h2 className="font-semibold">📲 Install the app</h2>
+      <h2 className="font-semibold"><Icon name="install" /> Install the app</h2>
       <p className="muted">
         {state.prompt ? "Open ত্রিভুজ from your home screen, full screen like any app."
           : state.ios ? "In Safari, tap Share, then “Add to Home Screen”."

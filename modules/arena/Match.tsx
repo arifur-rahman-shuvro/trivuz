@@ -1,4 +1,8 @@
 "use client";
+import { Confetti } from "@/ui/Celebrate";
+import { Radar } from "@/ui/Art";
+import CountUp from "@/ui/CountUp";
+import Icon from "@/ui/Icon";
 import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -28,10 +32,10 @@ function Board({ m }: { m: Match }) {
           <span className="flex-1 min-w-0 truncate">{p.name}{p.me && " (you)"}
             <span className="muted block text-xs">
               {m.mode === "team" && (p.team === mine?.team ? "Your team" : "Other team")}
-              {p.forfeited ? " Left" : m.status === "live" ? (!p.connected ? " Reconnecting…" : p.answered ? " Answered ✓" : "") : ""}
+              {p.forfeited ? " Left" : m.status === "live" ? (!p.connected ? " Reconnecting…" : p.answered ? " · Answered" : "") : ""}
             </span>
           </span>
-          <span className="text-right">{p.score}{p.delta !== null && <span className="muted block text-xs">{p.delta > 0 ? "+" : ""}{p.delta} rating</span>}</span>
+          <span className="text-right"><span key={p.score} className="tick font-semibold">{m.status === "done" ? <CountUp to={p.score} /> : p.score}</span>{p.delta !== null && <span className="muted block text-xs">{p.delta > 0 ? "+" : ""}{p.delta} rating</span>}</span>
           {!p.me && m.status === "done" && <ReportPlayer id={p.pid} name={p.name} />}
         </li>
       ))}
@@ -45,7 +49,7 @@ const RESULT = { correct: "Correct", wrong: "Wrong", skipped: "Skipped", timeout
 function Breakdown({ points }: { points: Points[] }) {
   const b = breakdown(points);
   return (
-    <section className="card space-y-1" aria-label="How your score was made">
+    <section className="card space-y-1 stagger" aria-label="How your score was made">
       <h2 className="font-semibold">How your score was made</h2>
       {[["Correct answers", `${b.correct} → +${b.earned}`], ["Wrong, skipped, timed out", `${b.wrong} · ${b.skipped} · ${b.timeout} → ${b.lost}`], ["Speed bonus", `+${b.bonus}`]].map(([k, v]) => (
         <p key={k} className="flex justify-between gap-3"><span className="muted">{k}</span><span>{v}</span></p>
@@ -155,6 +159,7 @@ function Room({ id, kind, scope }: { id: string; kind: string | null; scope: str
       <>
         {title}
         <section className="card text-center space-y-2" role="status">
+          <Radar><Avatar me={face(m.players.find((p) => p.me) ?? m.players[0])} large /></Radar>
           <h1 className="text-2xl font-bold">Waiting for players</h1>
           <p>{m.players.length} of {m.size} joined{m.mode === "ffa" ? " (starts with 3 after 30 seconds)" : ""}</p>
           <p className="muted">Keep this screen open. There are no bots, so it starts when another student joins.</p>
@@ -172,9 +177,13 @@ function Room({ id, kind, scope }: { id: string; kind: string | null; scope: str
     return (
       <>
         {title}
-        <h1 className="text-2xl font-bold text-center">
-          {m.mode === "ffa" && mine.placement ? `You finished ${place(mine.placement)}` : mine.outcome === "win" ? "You won! 🎉" : mine.outcome === "draw" ? "It's a draw" : "You lost"}
-        </h1>
+        <div className="relative text-center space-y-2 py-2">
+          {mine.outcome === "win" && <Confetti />}
+          <span className="burst"><Icon name={mine.outcome === "win" ? "trophy" : mine.outcome === "draw" ? "swords" : "target"} size={44} /></span>
+          <h1 className="text-2xl font-bold">
+            {m.mode === "ffa" && mine.placement ? `You finished ${place(mine.placement)}` : mine.outcome === "win" ? "You won!" : mine.outcome === "draw" ? "It's a draw" : "You lost"}
+          </h1>
+        </div>
         <Board m={m} />
         {alert}
         <div className="grid grid-cols-2 gap-2">
@@ -188,9 +197,9 @@ function Room({ id, kind, scope }: { id: string; kind: string | null; scope: str
         <h2 className="font-semibold">Answers</h2>
         {m.review?.map((q, n) => (
           <details key={n} className="card">
-            <summary className="cursor-pointer min-h-11 content-center">{q.selected === q.correct ? "✓" : q.selected === null || q.selected < 0 ? "–" : "✗"} {n + 1}. <Rich text={q.stem} /></summary>
+            <summary className="cursor-pointer min-h-11 content-center">{q.selected === q.correct ? <Icon name="check" className="text-[var(--ok)]" label="Correct" /> : q.selected === null || q.selected < 0 ? "–" : <Icon name="cross" className="text-[var(--bad)]" label="Wrong" />} {n + 1}. <Rich text={q.stem} /></summary>
             {q.points && <p className="font-semibold">{RESULT[q.points.result]} · {signed(q.points.base)}{q.points.bonus > 0 && ` and +${q.points.bonus} speed`}{(q.points.result === "correct" || q.points.result === "wrong") && ` · ${(q.points.ms / 1000).toFixed(1)}s of ${q.points.seconds}s`}</p>}
-            <ul>{q.options.map((o, i) => <li key={i} className={i === q.correct ? "font-bold" : ""}>{L[i]}. <Rich text={o} />{i === q.correct && " ✓"}{i === q.selected && i !== q.correct && " (your answer)"}</li>)}</ul>
+            <ul>{q.options.map((o, i) => <li key={i} className={i === q.correct ? "font-bold" : ""}>{L[i]}. <Rich text={o} />{i === q.correct && <> <Icon name="check" label="Correct answer" /></>}{i === q.selected && i !== q.correct && " (your answer)"}</li>)}</ul>
             {q.explanation && <p className="muted mt-2"><Rich text={q.explanation} /></p>}
           </details>
         ))}
@@ -204,8 +213,9 @@ function Room({ id, kind, scope }: { id: string; kind: string | null; scope: str
       <>
         {title}
         <section className="card text-center" role="status">
+          {m.players.length === 2 && <div className="versus py-2"><Avatar me={face(m.players[0])} large /><b>VS</b><Avatar me={face(m.players[1])} large /></div>}
           <p>Get ready</p>
-          <p className="text-6xl font-bold">{time.countdown || "…"}</p>
+          <p className="text-6xl font-bold"><span key={time.countdown} className="tick">{time.countdown || "…"}</span></p>
         </section>
         <Board m={m} />
         {alert}
@@ -219,11 +229,11 @@ function Room({ id, kind, scope }: { id: string; kind: string | null; scope: str
   return (
     <>
       <div className="flex items-center justify-between gap-2">
-        <button className="btn" onClick={leave} aria-label="Leave the match">✕</button>
+        <button className="btn" onClick={leave} aria-label="Leave the match"><Icon name="cross" /></button>
         <span className="font-semibold flex-1">Question {m.position} of {m.total}</span>
-        <span className="font-mono text-xl" role="timer">{time.left}s</span>
+        <span className={`font-mono text-xl ${time.left <= 5 ? "time-low" : ""}`} role="timer">{time.left}s</span>
       </div>
-      <div className="bar" aria-hidden="true"><i style={{ width: `${(100 * time.left) / m.seconds}%` }} /></div>
+      <div className={`bar bar-time ${time.left <= 5 ? "low" : ""}`} aria-hidden="true"><i style={{ width: `${(100 * time.left) / m.seconds}%` }} /></div>
       {m.eliminated && <p className="card chip-on" role="status">You are out. Watch how it ends.</p>}
       <article className="card space-y-3">
         {q.stimulus && <div className="rounded-lg p-3" style={{ background: "var(--soft)" }}><Rich text={q.stimulus} /></div>}
@@ -235,9 +245,9 @@ function Room({ id, kind, scope }: { id: string; kind: string | null; scope: str
             const wrong = q.correct !== null && chosen === i && !right;
             return (
               <button key={`${m.position}:${i}`} role="radio" aria-checked={chosen === i} disabled={locked} onClick={() => answer(i)}
-                className="w-full text-left rounded-xl border p-3 flex gap-3"
+                className={`opt w-full text-left rounded-xl border p-3 flex gap-3 ${right ? "opt-right" : wrong ? "opt-wrong" : ""}`}
                 style={right ? { background: "var(--okbg)", borderColor: "var(--ok)" } : wrong ? { background: "var(--badbg)", borderColor: "var(--bad)" } : chosen === i ? { background: "var(--soft)", borderColor: "var(--accent)" } : { borderColor: "var(--line)" }}>
-                <b>{L[i]}</b><span className="flex-1"><Rich text={o} /></span>{right && <span>✓</span>}{wrong && <span>✗</span>}
+                <b>{L[i]}</b><span className="flex-1"><Rich text={o} /></span>{right && <span className="mark"><Icon name="check" label="Correct" /></span>}{wrong && <span className="mark"><Icon name="cross" label="Wrong" /></span>}
               </button>
             );
           })}
