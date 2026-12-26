@@ -35,7 +35,7 @@
 | End to end (smoke) | `node e2e/smoke.cjs http://localhost:3000` after `npm run build && npx next start` |
 | Page load | `node scripts/load.mjs http://localhost:3000` |
 | Database security | run `supabase/tests/security.sql` |
-| Database flow (integration) | run `supabase/tests/flow.sql`; “PASSED” in the error means it worked |
+| Database flow, exam lock, features | `sh supabase/tests/run.sh` on a local database (CI does this on every change) |
 | Database speed | run `supabase/tests/load.sql` (rolls itself back) |
 
 ## Not yet set up
