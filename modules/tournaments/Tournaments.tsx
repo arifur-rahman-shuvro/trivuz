@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/ui/Icon";
 import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -33,7 +34,7 @@ function Tournaments() {
               <span className="muted block">{CATEGORIES[t.category]} · {FORMATS[t.format]}</span>
               <b className="block">{t.title}</b>
               <span className="muted block">{phase(t)} · starts {when(t.starts_at)} · {t.players} joined</span>
-              {t.placement && <span className="block">🏅 You: place {t.placement}</span>}
+              {t.placement && <span className="block"><Icon name="medal" /> You: place {t.placement}</span>}
             </Link>
           ))}
         </section>

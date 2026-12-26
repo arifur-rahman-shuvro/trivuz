@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/ui/Icon";
 import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -15,7 +16,7 @@ const TONE = { "Needs work": "badge-live", Building: "", Strong: "badge-ok" } as
 function Meter({ label, s }: { label: string; s: Stat }) {
   return (
     <div className="py-1">
-      <div className="flex justify-between gap-3"><span>{s.total > 0 && s.attempted === s.total && "✓ "}{label}</span><span className="muted">{s.attempted}/{s.total} done</span></div>
+      <div className="flex justify-between gap-3"><span>{s.total > 0 && s.attempted === s.total && <><Icon name="check" label="All covered" /> </>}{label}</span><span className="muted">{s.attempted}/{s.total} done</span></div>
       <div className="bar" role="progressbar" aria-label={`${label} completion`} aria-valuemin={0} aria-valuemax={s.total} aria-valuenow={s.attempted}><i style={{ width: `${s.total ? (100 * s.attempted) / s.total : 0}%` }} /></div>
       {s.attempted > 0 && (
         <div className="flex justify-between gap-3 pt-1 font-normal">

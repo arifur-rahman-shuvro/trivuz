@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/ui/Icon";
 import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -57,7 +58,7 @@ function Detail({ id }: { id: string }) {
         <p><b>{phase(t, Date.parse(t.server_now))}</b> · {t.players} of {t.max_players} joined</p>
         {t.status === "cancelled" && <p>{t.cancel_reason}</p>}
         {t.status === "published" && <p className="muted">Register before {when(t.reg_closes_at)}. Starts {when(t.starts_at)}.</p>}
-        {t.placement && <p>🏅 You finished in place {t.placement}{t.status === "completed" ? " (provisional)" : ""}</p>}
+        {t.placement && <p><Icon name="medal" /> You finished in place {t.placement}{t.status === "completed" ? " (provisional)" : ""}</p>}
         {open && !t.registered && me.role === "student" && (
           <>
             <button className="btn btn-primary w-full" disabled={busy} onClick={() => run(() => rpc("register_tournament", { p_id: id }))}>Register</button>

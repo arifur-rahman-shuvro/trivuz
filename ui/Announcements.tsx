@@ -1,4 +1,5 @@
 "use client";
+import Icon from "./Icon";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
@@ -15,11 +16,11 @@ export default function Announcements({ level }: { level: string | null }) {
   }, [level]);
   return rows.map((r) => (
     <section key={r.id} className="card flex gap-3 items-start" style={{ borderColor: "var(--accent)" }}>
-      <div className="flex-1"><h2 className="font-semibold">📣 {r.title}</h2>{r.body && <p>{r.body}</p>}</div>
+      <div className="flex-1"><h2 className="font-semibold"><Icon name="megaphone" /> {r.title}</h2>{r.body && <p>{r.body}</p>}</div>
       <button className="btn" aria-label={`Dismiss ${r.title}`} onClick={() => {
         setRows(rows.filter((x) => x.id !== r.id));
         try { localStorage.setItem("dismissed", JSON.stringify([...seen(), r.id].slice(-50))); } catch {}
-      }}>✕</button>
+      }}><Icon name="cross" /></button>
     </section>
   ));
 }

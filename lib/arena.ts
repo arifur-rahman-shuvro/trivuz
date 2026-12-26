@@ -31,19 +31,7 @@ export type Match = {
 export type Past = { id: string; mode: Mode; format: Format; scope_name: string | null; at: string; outcome: Player["outcome"]; placement: number | null; score: number; correct: number; total: number; delta: number | null };
 export type Home = { rating: { rating: number; games: number; wins: number } | null; live: string | null; history: Past[] };
 
-export const PLACEMENTS = 5;
-const TIERS = [["Master", 1600], ["Diamond", 1450], ["Platinum", 1300], ["Gold", 1150], ["Silver", 1000], ["Bronze", 0]] as const;
-
-/** No tier is shown until the placement matches are played. */
-export function tier(rating: number, games: number) {
-  if (games < PLACEMENTS) return "Unranked";
-  return TIERS.find(([, from]) => rating >= from)![0];
-}
-/** The next tier and the points still needed, or null at the top. */
-export function nextTier(rating: number) {
-  const next = [...TIERS].reverse().find(([, from]) => from > rating);
-  return next ? { name: next[0], need: next[1] - rating } : null;
-}
+export { PLACEMENTS, nextTier, rankOf, tier } from "./rank.ts";
 
 /** Where the clock stands. `now` is server time in milliseconds. */
 export function clock(m: Pick<Match, "starts_at" | "seconds" | "gap" | "position" | "closes_at">, now: number) {

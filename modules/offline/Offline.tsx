@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/ui/Icon";
 import { useEffect, useRef, useState } from "react";
 import Rich from "@/ui/Rich";
 import { feedback } from "@/lib/feedback";
@@ -100,7 +101,7 @@ export default function Offline() {
         <>
           <p className="font-semibold">Question {Math.min(at, list.length - 1) + 1} of {list.length} <span className="muted">· {done.filter((x) => pack!.answers[x.version_id] === x.correct).length}/{done.length} correct</span></p>
           <article className="card space-y-3">
-            <p className="muted">{q.subject} · {q.chapter} · {q.topic} · {q.difficulty}{q.bookmarked && " · ★"}</p>
+            <p className="muted">{q.subject} · {q.chapter} · {q.topic} · {q.difficulty}{q.bookmarked && <> · <Icon name="star" size={12} className="fill-current" label="Bookmarked" /></>}</p>
             {q.stimulus && <div className="rounded-lg p-3" style={{ background: "var(--soft)" }}><Rich text={q.stimulus} /></div>}
             <div className="text-lg font-medium"><Rich text={q.stem} /></div>
             {q.statements.length > 0 && <ol>{q.statements.map((s, i) => <li key={i}>{ROMAN[i] ?? i + 1}. <Rich text={s} /></li>)}</ol>}
@@ -114,7 +115,7 @@ export default function Offline() {
                     <button role="radio" aria-checked={chosen === i} disabled={shown} className="w-full text-left rounded-xl border p-3 flex gap-3"
                       style={right ? { background: "var(--okbg)", borderColor: "var(--ok)" } : wrong ? { background: "var(--badbg)", borderColor: "var(--bad)" } : { borderColor: "var(--line)" }}
                       onClick={() => (feedback(i === q.correct ? "right" : "wrong"), answerOffline(q.version_id, i, Math.round((Date.now() - shownAt.current) / 1000)).catch((e) => setMsg({ ok: false, text: e.message })))}>
-                      <b>{L[i]}</b><span className="flex-1"><Rich text={o} /></span>{right && <span>✓ Correct</span>}{wrong && <span>✗ Your answer</span>}
+                      <b>{L[i]}</b><span className="flex-1"><Rich text={o} /></span>{right && <span><Icon name="check" /> Correct</span>}{wrong && <span><Icon name="cross" /> Your answer</span>}
                     </button>
                     {shown && q.option_explanations[i] && <p className="muted pl-9"><Rich text={q.option_explanations[i]} /></p>}
                   </div>

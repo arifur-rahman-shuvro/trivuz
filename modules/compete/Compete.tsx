@@ -1,10 +1,12 @@
 "use client";
+import { Confetti } from "@/ui/Celebrate";
+import RankEmblem from "@/ui/RankEmblem";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Shell from "@/shell/Shell";
 import LevelCard from "@/ui/LevelCard";
 import Skeleton from "@/ui/Skeleton";
-import { PLACEMENTS, nextTier, place, tier, type Home } from "@/lib/arena";
+import { PLACEMENTS, nextTier, place, rankOf, type Home } from "@/lib/arena";
 import type { Tournament } from "@/lib/tournament";
 import { rpc } from "@/lib/supabase";
 
@@ -24,7 +26,18 @@ function Compete() {
     rpc<{ items: Tournament[] }>("tournaments_list").then((d) => setCups(d.items), () => {});
   }, []);
   const r = arena?.rating;
-  const next = r && r.games >= PLACEMENTS ? nextTier(r.rating) : null;
+  const rank = rankOf(r?.rating ?? 1000, r?.games ?? 0);
+  const next = rank ? nextTier(r!.rating) : null;
+  // A promotion is celebrated once on this device.
+  const [promoted, setPromoted] = useState(false);
+  useEffect(() => {
+    if (!rank) return;
+    try {
+      const seen = localStorage.getItem("seenRank");
+      setPromoted(seen !== null && rank.from > Number(seen));
+      localStorage.setItem("seenRank", String(rank.from));
+    } catch {}
+  }, [rank]);
   const active = cups.filter((t) => t.status === "running" || t.status === "published")
     .sort((a, b) => Number(b.status === "running") - Number(a.status === "running") || a.starts_at.localeCompare(b.starts_at)).slice(0, 3);
   return (
@@ -32,16 +45,31 @@ function Compete() {
       <h1 className="text-2xl font-bold">Compete</h1>
       {error && <p className="error" role="alert">{error}</p>}
       {!arena && !error && <Skeleton rows={2} />}
+      {promoted && rank && (
+        <section className="card card-hero text-center space-y-2 relative" role="status">
+          <Confetti />
+          <RankEmblem rank={rank} size={104} className="emblem-in" />
+          <h2 className="text-xl font-bold">Promoted to {rank.name}</h2>
+          <p className="muted">{rank.about}</p>
+        </section>
+      )}
       {arena && (
         <section className="card card-hero space-y-3">
           <div className="eyebrow">This season</div>
+          <div className="flex items-center gap-4">
+            <RankEmblem rank={rank} size={84} className="emblem-in" />
+            <div className="min-w-0 flex-1">
+              <div className="text-xl font-bold">{rank?.name ?? "Unranked"}</div>
+              <p className="muted">{rank ? rank.about : "Your rank appears after placement"}</p>
+              {next && <><div className="bar my-1" role="progressbar" aria-label="Progress to next rank" aria-valuemin={0} aria-valuemax={100} aria-valuenow={next.percent}><i style={{ width: `${next.percent}%` }} /></div><p className="muted">{next.need} points to {next.name}</p></>}
+            </div>
+          </div>
           <div className="grid grid-cols-3 gap-2 text-center">
-            <div><div className="stat">{tier(r?.rating ?? 1000, r?.games ?? 0)}</div><div className="muted">Rank</div></div>
+            <div><div className="stat">{r?.games ?? 0}</div><div className="muted">Matches</div></div>
             <div><div className="stat">{r && r.games >= PLACEMENTS ? r.rating : "–"}</div><div className="muted">Rating</div></div>
-            <div><div className="stat">{r?.games ? `${r.wins}/${r.games}` : "–"}</div><div className="muted">Wins</div></div>
+            <div><div className="stat">{r?.games ? r.wins : "–"}</div><div className="muted">Wins</div></div>
           </div>
           {(r?.games ?? 0) < PLACEMENTS && <p className="muted">Play {PLACEMENTS - (r?.games ?? 0)} more ranked {PLACEMENTS - (r?.games ?? 0) === 1 ? "match" : "matches"} to get a rank.</p>}
-          {next && <p className="muted">{next.need} points to {next.name}.</p>}
           <Link href={arena.live ? `/arena/match?id=${arena.live}` : "/arena"} className="btn btn-primary w-full">{arena.live ? "Rejoin live match" : "Find a match"}</Link>
         </section>
       )}
