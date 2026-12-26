@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
@@ -40,7 +41,7 @@ function Detail({ id }: { id: string }) {
     }
   }
 
-  if (!t) return error ? <p className="error" role="alert">{error}</p> : <p className="muted">Loading…</p>;
+  if (!t) return error ? <p className="error" role="alert">{error}</p> : <Skeleton />;
 
   const open = phase(t, Date.parse(t.server_now)) === "Registration open";
   const paired = t.format !== "single";

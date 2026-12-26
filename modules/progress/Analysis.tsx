@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import { useEffect, useState } from "react";
 import { useMe } from "@/shell/Shell";
 import { rpc } from "@/lib/supabase";
@@ -68,7 +69,7 @@ export default function Analysis({ tree, counts }: { tree: Subject[]; counts: Co
     rpc<Analytics>("my_analytics").then(setData, (e) => setError(e.message));
     rpc<Due[]>("my_revision").then(setRevision, () => {});
   }, []);
-  if (!data) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>;
+  if (!data) return error ? <p className="error">{error}</p> : <Skeleton />;
 
   const { rows, today } = data;
   const topics = new Map(tree.flatMap((s) => s.chapters.flatMap((c) => c.topics.map((t) => [t.id, { topic: t.name, chapter: c.name, subject: `${s.level} ${s.name}` }] as const))));

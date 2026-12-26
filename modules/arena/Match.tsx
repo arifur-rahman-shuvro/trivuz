@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
@@ -124,7 +125,7 @@ function Room({ id, kind, scope }: { id: string; kind: string | null; scope: str
   }
 
   const back = <Link href="/arena" className="btn w-full">Back to Arena</Link>;
-  if (!m) return <>{error ? <p className="error" role="alert">{error}</p> : <p className="muted">Loading…</p>}{error && back}</>;
+  if (!m) return <>{error ? <p className="error" role="alert">{error}</p> : <Skeleton />}{error && back}</>;
 
   const title = <p className="muted">{MODES[m.mode][0]} · {FORMATS[m.format][0]} · {m.scope_name ?? "Mixed"}</p>;
   const alert = error && <p className="error" role="alert">{error}</p>;

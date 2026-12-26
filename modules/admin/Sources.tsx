@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import { useCallback, useEffect, useState } from "react";
 import AdminShell from "@/shell/AdminShell";
 import { useMe } from "@/shell/Shell";
@@ -19,7 +20,7 @@ function Sources() {
       <h1 className="text-2xl font-bold">Question sources</h1>
       <p className="muted">Where questions came from, taken from the “source” field. Renaming fixes the spelling everywhere; giving two sources the same name merges them.</p>
       {error && <p className="error" role="alert">{error}</p>}
-      {!rows && !error && <p className="muted">Loading…</p>}
+      {!rows && !error && <Skeleton />}
       {rows?.length === 0 && <p className="card muted">No questions yet.</p>}
       {rows?.map((r) => (
         <article key={r.source} className="card flex justify-between items-center gap-3">

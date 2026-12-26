@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Shell, { useMe } from "@/shell/Shell";
@@ -35,7 +36,7 @@ function Inbox() {
       <h1 className="text-2xl font-bold">Notifications</h1>
       {error && <p className="error" role="alert">{error}</p>}
       <PushToggle />
-      {!data && !error && <p className="muted">Loading…</p>}
+      {!data && !error && <Skeleton />}
       {data && !data.items.length && <p className="card">Nothing new.</p>}
       {data?.items.map((n) => (
         <Link key={n.id} href={n.href} className={`card block ${n.read ? "" : "chip-on"}`}>

@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import { useEffect, useState } from "react";
 import Shell from "@/shell/Shell";
 import NoteList from "@/ui/NoteList";
@@ -17,7 +18,7 @@ function Notes() {
       <p className="muted">Once opened, they can also be read on the Offline page.</p>
       {error && <p className="error" role="alert">Showing the copy saved on this device.</p>}
       <input className="input" type="search" placeholder="Search notes" aria-label="Search notes" value={search} onChange={(e) => setSearch(e.target.value)} />
-      {!notes && <p className="muted">Loading…</p>}
+      {!notes && <Skeleton />}
       {notes && !shown.length && <p className="card muted">No notes here yet.</p>}
       <NoteList notes={shown} />
     </>

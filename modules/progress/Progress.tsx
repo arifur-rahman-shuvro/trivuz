@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Analysis from "./Analysis";
@@ -42,7 +43,7 @@ function ByDifficulty() {
 function Progress() {
   const { data, error } = useBank();
   const [tab, setTab] = useState<"overview" | "analysis">("overview");
-  if (!data) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>;
+  if (!data) return error ? <p className="error">{error}</p> : <Skeleton />;
   const all = stat(data.counts, data.tree.flatMap(subjectTopics));
   const chapters = data.tree.flatMap((s) => s.chapters).map((c) => stat(data.counts, c.topics.map((t) => t.id))).filter((s) => s.total > 0);
   return (

@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import AdminShell from "@/shell/AdminShell";
@@ -33,7 +34,7 @@ function Reports() {
     <>
       <h1 className="text-2xl font-bold">Reports</h1>
       {error && <p className="error" role="alert">{error}</p>}
-      {!rows && !error && <p className="muted">Loading…</p>}
+      {!rows && !error && <Skeleton />}
       {rows?.length === 0 && <p className="muted">No open reports.</p>}
       {rows?.map((r) => (
         <article key={r.id} className="card space-y-2">

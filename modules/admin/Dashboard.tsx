@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import AdminShell from "@/shell/AdminShell";
@@ -19,7 +20,7 @@ function Dashboard() {
   const [d, setD] = useState<Overview | null>(null);
   const [error, setError] = useState("");
   useEffect(() => { rpc<Overview>("admin_overview").then(setD, (e) => setError(e.message)); }, []);
-  if (!d) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>;
+  if (!d) return error ? <p className="error">{error}</p> : <Skeleton />;
 
   const content = can(me.role, "content");
   const peak = Math.max(1, ...d.answers.map((a) => a.n));

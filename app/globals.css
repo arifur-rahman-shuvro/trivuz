@@ -1,13 +1,29 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource/hind-siliguri/400.css";
+@import "@fontsource/hind-siliguri/600.css";
+@import "@fontsource/hind-siliguri/700.css";
 
-:root { --bg:#f7f7fb; --card:#fff; --text:#17182a; --muted:#646880; --line:#e3e3ee; --accent:#6d4ae0; --soft:#efeafd; --ok:#16794a; --okbg:#e4f5ec; --bad:#b3261e; --badbg:#fdeceb; }
-:root[data-theme="dark"] { --bg:#11121a; --card:#1a1c27; --text:#eceef6; --muted:#a2a6bd; --line:#2d3040; --accent:#9d84f5; --soft:#282344; --ok:#6fd8a4; --okbg:#163527; --bad:#ff9d96; --badbg:#3d1d1d; }
-:root[data-theme="amoled"] { --bg:#000; --card:#0b0b10; --text:#eceef6; --muted:#a2a6bd; --line:#23242f; --accent:#9d84f5; --soft:#1d1933; --ok:#6fd8a4; --okbg:#0e271b; --bad:#ff9d96; --badbg:#2c1212; }
+:root { --bg:#f6f7fb; --card:#fff; --elevated:#eef0f8; --text:#151a26; --muted:#565d71; --line:#e1e4ee; --accent:#5b46d9; --soft:#ecebfd; --ok:#10734c; --okbg:#e2f5ec; --warn:#8a5a00; --warnbg:#fdf1d6; --bad:#b4232c; --badbg:#fdebec; --info:#1f56b8; --infobg:#e8effd;
+  --radius:14px; --radius-sm:10px; --shadow:0 1px 2px rgb(16 19 27 / .05), 0 4px 16px rgb(16 19 27 / .05); --fast:140ms; --slow:220ms; }
+:root[data-theme="dark"] { --bg:#10131b; --card:#191f2b; --elevated:#252d3b; --text:#edf0f7; --muted:#a5adc0; --line:#2b3446; --accent:#8b7cff; --soft:#28264a; --ok:#22c58b; --okbg:#10322a; --warn:#f4b740; --warnbg:#352a12; --bad:#f4838a; --badbg:#3a1e24; --info:#7da7ff; --infobg:#18274a; --shadow:0 1px 2px rgb(0 0 0 / .4); }
+:root[data-theme="amoled"] { --bg:#000; --card:#0c1017; --elevated:#161c27; --text:#edf0f7; --muted:#a5adc0; --line:#222a39; --accent:#8b7cff; --soft:#1d1b39; --ok:#22c58b; --okbg:#0a251e; --warn:#f4b740; --warnbg:#271f0d; --bad:#f4838a; --badbg:#2b151a; --info:#7da7ff; --infobg:#111d38; --shadow:none; }
 
-body { background:var(--bg); color:var(--text); font-family: Inter, "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif; line-height:1.6; }
-.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
-.btn { min-height:44px; padding:0 16px; border-radius:10px; border:1px solid var(--line); background:var(--card); font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+body { background:var(--bg); color:var(--text); font-family: "Inter Variable", "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif; line-height:1.6; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
+h1 { letter-spacing:-.02em; line-height:1.25; }
+h2 { letter-spacing:-.01em; }
+.skeleton { background:linear-gradient(90deg, var(--elevated) 25%, var(--card) 50%, var(--elevated) 75%); background-size:200% 100%; border-radius:var(--radius); animation:shimmer 1.4s linear infinite; }
+@keyframes shimmer { to { background-position:-200% 0; } }
+.badge { display:inline-flex; align-items:center; gap:4px; padding:1px 10px; border-radius:99px; font-size:12px; font-weight:700; background:var(--soft); color:var(--accent); }
+.badge-live { background:var(--badbg); color:var(--bad); }
+.stat { font-size:clamp(1.15rem, 5.5vw, 1.5rem); font-weight:800; letter-spacing:-.02em; line-height:1.2; }
+.eyebrow { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); }
+.card-link { display:block; transition:transform var(--fast) ease, border-color var(--fast) ease; }
+@media (hover:hover) { .card-link:hover { transform:translateY(-2px); border-color:var(--accent); } .btn:not(:disabled):hover { border-color:var(--accent); } }
+.btn:not(:disabled):active, .card-link:active { transform:scale(.98); }
+.card { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); }
+.btn { min-height:44px; padding:0 16px; border-radius:var(--radius-sm); border:1px solid var(--line); background:var(--card); font-weight:600; cursor:pointer; transition:transform var(--fast) ease, border-color var(--fast) ease; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
 .btn:disabled { opacity:.45; cursor:not-allowed; }
 .btn-primary { background:var(--accent); border-color:var(--accent); color:#fff; }
 :root[data-theme="dark"] .btn-primary, :root[data-theme="amoled"] .btn-primary { color:#100c22; }
@@ -21,7 +37,7 @@ input[type=checkbox], input[type=radio] { width:18px; height:18px; accent-color:
 
 .nav-bar { position:relative; display:grid; grid-template-columns:repeat(5,1fr); padding:6px; border-radius:18px; border:1px solid var(--line); background:color-mix(in srgb, var(--card) 85%, transparent); backdrop-filter:blur(10px); box-shadow:0 8px 24px rgb(0 0 0 / .14); max-width:520px; margin:0 auto; }
 .nav-slot { position:absolute; top:6px; bottom:6px; left:6px; width:calc((100% - 12px) / 5); border-radius:12px; background:var(--accent); transform:translateX(calc(var(--i) * 100%)); transition:transform .25s ease; }
-.nav-item { position:relative; min-height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12px; font-weight:600; color:var(--muted); }
+.nav-item { position:relative; min-width:0; min-height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12px; font-weight:600; color:var(--muted); }
 .nav-item[aria-current="page"] { color:#fff; }
 :root[data-theme="dark"] .nav-item[aria-current="page"], :root[data-theme="amoled"] .nav-item[aria-current="page"] { color:#100c22; }
 @media (min-width:1024px) {
@@ -30,6 +46,8 @@ input[type=checkbox], input[type=radio] { width:18px; height:18px; accent-color:
   .nav-item { flex-direction:row; justify-content:flex-start; gap:12px; min-height:44px; padding:0 12px; border-radius:10px; font-size:14px; }
   .nav-item[aria-current="page"] { background:var(--accent); }
   .nav-practice .nav-icon, :root[data-theme] .nav-practice .nav-icon { width:auto; height:auto; margin:0; border:0; background:none; box-shadow:none; color:inherit; }
+  :root[data-theme] .nav-practice:not([aria-current="page"]) .nav-icon { color:inherit; }
+  :root[data-theme] .nav-practice[aria-current="page"] .nav-icon { color:inherit; }
   .nav-practice[aria-current="page"], :root[data-theme="light"] .nav-practice[aria-current="page"] { color:#fff; }
   :root[data-theme="dark"] .nav-practice[aria-current="page"], :root[data-theme="amoled"] .nav-practice[aria-current="page"] { color:#100c22; }
 }

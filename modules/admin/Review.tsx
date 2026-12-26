@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import AdminShell from "@/shell/AdminShell";
@@ -47,7 +48,7 @@ function Review() {
       <h1 className="text-2xl font-bold">Review queue</h1>
       <p className="muted">{total} {total === 1 ? "draft" : "drafts"}. Check the answer and explanation, then approve.</p>
       {error && <p className="error" role="alert">{error}</p>}
-      {!rows && !error && <p className="muted">Loading…</p>}
+      {!rows && !error && <Skeleton />}
       {rows?.length === 0 && <p className="card">All caught up ✓</p>}
       {fresh.length > 1 && <button className="btn btn-primary w-full" disabled={busy} onClick={() => act(fresh.map((r) => r.id), "publish")}>Approve these {fresh.length}</button>}
       {rows?.map((r) => (

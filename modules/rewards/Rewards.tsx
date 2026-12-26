@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import { useEffect, useState } from "react";
 import Shell, { useMe } from "@/shell/Shell";
 import Avatar from "@/ui/Avatar";
@@ -55,7 +56,7 @@ function Skills() {
     Promise.all([loadTree(), rpc<Count[]>("qbank_counts")]).then(([t, c]) => { setTree(t); setCounts(c); }, (e) => setError(e.message));
   }, []);
   if (error) return <p className="error">{error}</p>;
-  if (!counts) return <p className="muted">Loading…</p>;
+  if (!counts) return <Skeleton />;
   const level = (ids: string[]) => { const s = stat(counts, ids); return { ...s, step: mastery(s.total, s.attempted, s.attempted - s.incorrect) }; };
   const subjects = mySubjects(tree, me);
   return (
@@ -132,7 +133,7 @@ function Rewards() {
   const [error, setError] = useState("");
   useEffect(() => { const t = new URLSearchParams(location.search).get("tab"); if (TABS.includes(t as (typeof TABS)[number])) setTab(t as (typeof TABS)[number]); }, []);
   useEffect(() => { rpc<Progression>("my_progression").then(setP, (e) => setError(e.message)); }, []);
-  if (!p) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>;
+  if (!p) return error ? <p className="error">{error}</p> : <Skeleton />;
 
   async function wear(patch: Partial<Worn>) {
     const { error } = await supabase.from("profiles").update(patch).eq("id", me.id);

@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import AdminShell from "@/shell/AdminShell";
@@ -22,7 +23,7 @@ function Support() {
       <h1 className="text-2xl font-bold">Support and quality</h1>
       {error && <p className="error" role="alert">{error}</p>}
       <h2 className="font-semibold text-lg">Problem reports</h2>
-      {!rows && !error && <p className="muted">Loading…</p>}
+      {!rows && !error && <Skeleton />}
       {rows?.length === 0 && <p className="card">No reports.</p>}
       {rows?.map((r) => (
         <article key={r.id} className="card space-y-1">

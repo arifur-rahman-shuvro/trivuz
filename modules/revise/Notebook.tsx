@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Shell from "@/shell/Shell";
@@ -51,7 +52,7 @@ function Notebook() {
         <button className="btn whitespace-nowrap" disabled={!shown.length} onClick={() => window.print()}>Print / PDF</button>
       </div>
       {error && <p className="error">{error}</p>}
-      {!rows && !error && <p className="muted">Loading…</p>}
+      {!rows && !error && <Skeleton />}
       {rows && !rows.length && <p className="muted">No mistakes yet.</p>}
       {shown.map((r, i) => (
         <article key={r.question_id} className="card space-y-2 break-inside-avoid">
