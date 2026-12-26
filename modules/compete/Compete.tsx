@@ -8,6 +8,7 @@ import LevelCard from "@/ui/LevelCard";
 import Skeleton from "@/ui/Skeleton";
 import { PLACEMENTS, nextTier, place, rankOf, type Home } from "@/lib/arena";
 import type { Tournament } from "@/lib/tournament";
+import RankHistory from "@/ui/RankHistory";
 import { rpc } from "@/lib/supabase";
 
 const PLACES = [
@@ -74,6 +75,7 @@ function Compete() {
           <Link href={arena.live ? `/arena/match?id=${arena.live}` : "/arena"} className="btn btn-primary w-full">{arena.live ? "Rejoin live match" : "Find a match"}</Link>
         </section>
       )}
+      {arena && <RankHistory />}
       {active.length > 0 && (
         <section className="card space-y-1">
           <h2 className="font-semibold">Tournaments</h2>

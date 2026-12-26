@@ -12,6 +12,7 @@ import type { Count } from "@/lib/stats";
 
 const FILTERS = [["all", "All"], ["unused", "Unused"], ["attempted", "Attempted"], ["incorrect", "Incorrect"], ["bookmarked", "Bookmarked"]] as const;
 const LEVELS = ["easy", "medium", "hard"];
+const TYPES = [["single", "Single answer"], ["statements", "Statements (i, ii, iii)"], ["passage", "Passage based"]] as const;
 
 function Practice() {
   const router = useRouter();
@@ -26,6 +27,8 @@ function Practice() {
   const [count, setCount] = useState(20);
   const [boards, setBoards] = useState<string[]>([]);
   const [years, setYears] = useState<number[]>([]);
+  const [types, setTypes] = useState<string[]>([]);
+  const [ordered, setOrdered] = useState(false);
   const [error, setError] = useState("");
   const [paper, setPaper] = useState(0);
   const [syllabus, setSyllabus] = useState(false);
@@ -77,7 +80,7 @@ function Practice() {
   const narrow = (patch: () => void) => { patch(); setPicked(new Set()); setSubs(new Set()); };
   const everything = subjects?.flatMap(subjectTopics) ?? [];
   const bank = counts.filter((c) => everything.includes(c.topic_id)).reduce((n, c) => n + c.total, 0);
-  const create = (topics: string[], f: string, levels: string[], n: number, m: string, extra: { p_boards?: string[]; p_years?: number[]; p_subtopics?: string[] } = {}) =>
+  const create = (topics: string[], f: string, levels: string[], n: number, m: string, extra: { p_boards?: string[]; p_years?: number[]; p_subtopics?: string[]; p_types?: string[]; p_order?: "oldest" } = {}) =>
     open(() => rpc<string>("create_session", { p_topics: topics, p_filter: f, p_difficulty: levels, p_count: n, p_mode: m, ...extra }));
   const allBoards = [...new Set(counts.flatMap((c) => (c.board ? [c.board] : [])))].sort();
   const allYears = [...new Set(counts.flatMap((c) => (c.year ? [c.year] : [])))].sort((a, b) => b - a);
@@ -141,8 +144,20 @@ function Practice() {
             ))}
           </div>
         </div>
+        <details>
+          <summary className="cursor-pointer min-h-11 content-center font-semibold">More filters</summary>
+          <div className="space-y-3 pt-1">
+            <div>
+              <h2 className="font-semibold mb-1">Question type <span className="muted">(none selected means any)</span></h2>
+              <div className="flex flex-wrap gap-2">
+                {TYPES.map(([v, l]) => <button key={v} className={`btn ${types.includes(v) ? "chip-on" : ""}`} aria-pressed={types.includes(v)} onClick={() => setTypes(types.includes(v) ? types.filter((x) => x !== v) : [...types, v])}>{l}</button>)}
+              </div>
+            </div>
+            <label className="flex items-center gap-2 min-h-11 cursor-pointer"><input type="checkbox" checked={ordered} onChange={(e) => setOrdered(e.target.checked)} />Keep the question bank&apos;s order (not shuffled)</label>
         {chips("Board", allBoards, boards, setBoards)}
         {chips("Year", allYears, years, setYears)}
+          </div>
+        </details>
       </section>
 
       <section className="card">
@@ -189,9 +204,9 @@ function Practice() {
         <label className="block">Number of questions (up to 100)
           <input className="input" type="number" min={1} max={100} value={count} onChange={(e) => setCount(Number(e.target.value))} />
         </label>
-        <p className="muted">{available} available in your selection.</p>
+        <p className="muted">{types.length ? "Up to " : ""}{available} available in your selection.</p>
         <button className="btn btn-primary w-full" disabled={busy || !available || !difficulty.length || count < 1} onClick={() => create([...picked], filter, difficulty, Math.min(100, Math.max(1, count)), mode,
-          { ...(boards.length && { p_boards: boards }), ...(years.length && { p_years: years }), ...(loose.length && { p_subtopics: loose }) })}>Start test</button>
+          { ...(boards.length && { p_boards: boards }), ...(years.length && { p_years: years }), ...(loose.length && { p_subtopics: loose }), ...(types.length && { p_types: types }), ...(ordered && { p_order: "oldest" as const }) })}>Start test</button>
       </section>
       </div>
       </details>
