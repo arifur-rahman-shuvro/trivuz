@@ -59,7 +59,12 @@ function Me() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">My profile</h1>
+      <h1 className="text-2xl font-bold">My Space</h1>
+      <nav className="grid grid-cols-2 gap-2" aria-label="My Space">
+        {[["/notes", "📘 Notes and formulas"], ["/revise/notebook", "📓 Mistake notebook"], ["/history", "🕘 Test history"], ["/exams", "📝 My exams"], ["/rewards", "🏅 Badges and rewards"], ["/offline", "📥 Offline practice"], ["/inbox", "🔔 Notifications"]].map(([href, label]) => (
+          <Link key={href} href={href} className="btn !px-2 text-center">{label}</Link>
+        ))}
+      </nav>
       <InstallCard always />
       <section className="card flex items-center gap-3">
         <Avatar me={{ display_name: me.display_name, avatar: me.avatar, frame: me.frame, accessory: me.accessory, photo_path: photo }} large />
@@ -138,7 +143,6 @@ function Me() {
         <input type="checkbox" checked={saveData} onChange={(e) => { setSaveData(e.target.checked); try { localStorage.setItem("lowData", e.target.checked ? "1" : "0"); } catch {} }} />
         <span>Low data mode<span className="muted block">Pictures load only when you tap them. Saved on this device.</span></span>
       </label>
-      <Link href="/offline" className="btn w-full">Offline practice</Link>
       {can(me.role, "staff") && (
         <button className="btn w-full" onClick={() => { rememberSpace("admin"); router.push("/admin"); }}>⇄ Switch to Admin panel</button>
       )}

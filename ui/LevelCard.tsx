@@ -16,7 +16,7 @@ export function LevelBar({ p }: { p: Progression }) {
   );
 }
 
-/** Settles missions and XP, then links to Quests and Rewards. */
+/** Settles missions and XP, then links to Rewards. */
 export default function LevelCard() {
   const [p, setP] = useState<Progression | null>(null);
   const [q, setQ] = useState<Quests | null>(null);
@@ -45,7 +45,6 @@ export default function LevelCard() {
     })();
   }, []);
   if (!p) return null;
-  const daily = q?.active.filter((m) => m.period === "daily") ?? [];
   return (
     <>
       <Link href="/rewards" className="card card-hero block">
@@ -54,13 +53,6 @@ export default function LevelCard() {
         <div className="muted flex justify-between"><span>+{p.today_xp} XP today{p.multiplier > 100 && ` · ×${p.multiplier / 100} streak bonus`}</span><span>{p.badges.length} badges →</span></div>
         {recent.length > 0 && <p className="text-sm mt-1">Recent: {recent.map((a) => `${a.icon} ${a.name}`).join(" · ")}</p>}
       </Link>
-      <div className="grid grid-cols-2 gap-2">
-        <Link href="/arena" className="btn !px-1 text-center">⚔️ Arena</Link>
-        <Link href="/quests" className="btn !px-1 text-center whitespace-nowrap">🎯 Quests {daily.length > 0 && `${daily.filter((m) => m.done).length}/${daily.length}`}</Link>
-        <Link href="/quests?tab=bosses" className="btn !px-1 text-center">🐉 Boss</Link>
-        <Link href="/ranks" className="btn !px-1 text-center">🏆 Ranks</Link>
-        <Link href="/tournaments" className="btn col-span-2">🥇 Tournaments</Link>
-      </div>
       <Celebrate data={p} missions={q?.new} />
     </>
   );

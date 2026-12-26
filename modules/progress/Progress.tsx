@@ -47,6 +47,7 @@ function Progress() {
   return (
     <>
       <h1 className="text-2xl font-bold">Progress</h1>
+      <Link href="/history" className="card block font-semibold">Test history →</Link>
       <div className="flex gap-2" role="tablist">
         {(["overview", "analysis"] as const).map((t) => <button key={t} role="tab" aria-selected={tab === t} className={`btn flex-1 capitalize ${tab === t ? "chip-on" : ""}`} onClick={() => setTab(t)}>{t}</button>)}
       </div>

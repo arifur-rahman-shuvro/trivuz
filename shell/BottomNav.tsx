@@ -8,7 +8,7 @@ const PATHS: Record<Tab["icon"], string> = {
   practice: "M8 5v14l11-7z",
   revise: "M4 12a8 8 0 1 1 2.5 5.8M4 19v-5h5",
   progress: "M5 20v-7M12 20V4M19 20v-10",
-  history: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
+  compete: "M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 14v4M8 20h8",
 };
 
 /** Floating bar on phones with a sliding highlight; a vertical list in the sidebar on large screens. */

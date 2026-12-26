@@ -47,7 +47,7 @@ export default function SpaceSwitcher({ me, space, wide }: { me: Profile; space:
           <p className="font-semibold">Switch to</p>
           {choice("student", me.display_name, "Student view", initial(me))}
           {choice("admin", "ত্রিভুজ Admin", ROLE_LABELS[me.role], "▲")}
-          <Link href="/me" className="btn w-full" onClick={() => rememberSpace("student")}>My profile</Link>
+          <Link href="/me" className="btn w-full" onClick={() => rememberSpace("student")}>My Space</Link>
           <button className="btn w-full" onClick={async () => { await signOut(); router.replace("/login"); }}>Log out</button>
           <button className="btn w-full" onClick={() => dialog.current?.close()}>Close</button>
         </div>

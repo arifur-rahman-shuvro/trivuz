@@ -6,7 +6,8 @@ import { stat } from "../lib/stats.ts";
 test("sub-pages light their parent tab", () => {
   assert.equal(activeTab("/"), 0);
   assert.equal(activeTab("/session"), 2);
-  assert.equal(activeTab("/history"), 3);
+  assert.equal(activeTab("/arena/match"), 3);
+  assert.equal(activeTab("/history"), 4);
 });
 test("profile and admin pages light no tab", () => {
   assert.equal(activeTab("/me"), -1);
