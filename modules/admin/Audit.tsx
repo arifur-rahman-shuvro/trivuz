@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import { useEffect, useState } from "react";
 import AdminShell from "@/shell/AdminShell";
 import { rpc, supabase } from "@/lib/supabase";
@@ -24,7 +25,7 @@ function Audit() {
         <option value="">Everything</option><option value="questions">Questions</option><option value="profiles">Accounts and roles</option><option value="exams">Exams</option><option value="topics">Topics</option><option value="feature_flags">Settings</option>
       </select>
       {error && <p className="error">{error}</p>}
-      {!rows && !error && <p className="muted">Loading…</p>}
+      {!rows && !error && <Skeleton />}
       {rows?.length === 0 && <p className="muted">Nothing recorded yet.</p>}
       <ul className="space-y-2">
         {rows?.map((r) => (

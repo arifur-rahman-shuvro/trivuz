@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -104,7 +105,7 @@ function Session({ id }: { id: string }) {
     setBusy(false);
   }
 
-  if (!data) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>;
+  if (!data) return error ? <p className="error">{error}</p> : <Skeleton />;
 
   const q = data.questions[at];
   const L = letters(q);

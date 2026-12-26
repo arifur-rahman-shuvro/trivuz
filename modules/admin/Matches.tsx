@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import { useEffect, useState } from "react";
 import AdminShell from "@/shell/AdminShell";
 import { rpc } from "@/lib/supabase";
@@ -16,7 +17,7 @@ function Matches() {
       <h1 className="text-2xl font-bold">Match flags</h1>
       <p className="muted">Unusual patterns in Arena matches. A flag is a reason to look, not proof of cheating.</p>
       {error && <p className="error" role="alert">{error}</p>}
-      {!rows && !error && <p className="muted">Loading…</p>}
+      {!rows && !error && <Skeleton />}
       {rows?.length === 0 && <p className="card">Nothing suspicious so far.</p>}
       {fast.length > 0 && <h2 className="font-semibold text-lg">Very fast right answers (7 days)</h2>}
       {fast.map((r) => (

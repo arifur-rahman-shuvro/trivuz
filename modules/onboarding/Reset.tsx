@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -14,7 +15,7 @@ export default function Reset() {
   return (
     <main className="mx-auto max-w-sm p-4 pt-12">
       <h1 className="text-2xl font-bold mb-4">Choose a new password</h1>
-      {ready === null && <p className="muted">Loading…</p>}
+      {ready === null && <Skeleton />}
       {ready === false && <p className="error">This link has expired or was already used. <Link href="/login" className="underline">Ask for a new one</Link>.</p>}
       {ready && (
         <form className="card space-y-3" onSubmit={async (e) => {

@@ -1,27 +1,78 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import Shell from "@/shell/Shell";
 import LevelCard from "@/ui/LevelCard";
+import Skeleton from "@/ui/Skeleton";
+import { PLACEMENTS, nextTier, place, tier, type Home } from "@/lib/arena";
+import type { Tournament } from "@/lib/tournament";
+import { rpc } from "@/lib/supabase";
 
 const PLACES = [
-  ["/arena", "⚔️ Arena", "Battle another student on the same questions, live."],
-  ["/tournaments", "🥇 Tournaments", "Timed rounds with a ranked result."],
-  ["/ranks", "🏆 Leaderboards", "See where you stand."],
-  ["/quests", "🎯 Quests", "Daily and weekly goals."],
-  ["/quests?tab=bosses", "🐉 Boss battles", "Beat a hard set with limited lives."],
+  ["/tournaments", "Tournaments", "Timed rounds"],
+  ["/ranks", "Leaderboards", "Where you stand"],
+  ["/quests", "Quests", "Daily and weekly"],
+  ["/quests?tab=bosses", "Boss battles", "Limited lives"],
 ];
 
 function Compete() {
+  const [arena, setArena] = useState<Home | null>(null);
+  const [cups, setCups] = useState<Tournament[]>([]);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    rpc<Home>("arena_home").then(setArena, (e) => setError(e.message));
+    rpc<{ items: Tournament[] }>("tournaments_list").then((d) => setCups(d.items), () => {});
+  }, []);
+  const r = arena?.rating;
+  const next = r && r.games >= PLACEMENTS ? nextTier(r.rating) : null;
+  const active = cups.filter((t) => t.status === "running" || t.status === "published")
+    .sort((a, b) => Number(b.status === "running") - Number(a.status === "running") || a.starts_at.localeCompare(b.starts_at)).slice(0, 3);
   return (
     <>
       <h1 className="text-2xl font-bold">Compete</h1>
+      {error && <p className="error" role="alert">{error}</p>}
+      {!arena && !error && <Skeleton rows={2} />}
+      {arena && (
+        <section className="card card-hero space-y-3">
+          <div className="eyebrow">This season</div>
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div><div className="stat">{tier(r?.rating ?? 1000, r?.games ?? 0)}</div><div className="muted">Rank</div></div>
+            <div><div className="stat">{r && r.games >= PLACEMENTS ? r.rating : "–"}</div><div className="muted">Rating</div></div>
+            <div><div className="stat">{r?.games ? `${r.wins}/${r.games}` : "–"}</div><div className="muted">Wins</div></div>
+          </div>
+          {(r?.games ?? 0) < PLACEMENTS && <p className="muted">Play {PLACEMENTS - (r?.games ?? 0)} more ranked {PLACEMENTS - (r?.games ?? 0) === 1 ? "match" : "matches"} to get a rank.</p>}
+          {next && <p className="muted">{next.need} points to {next.name}.</p>}
+          <Link href={arena.live ? `/arena/match?id=${arena.live}` : "/arena"} className="btn btn-primary w-full">{arena.live ? "Rejoin live match" : "Find a match"}</Link>
+        </section>
+      )}
+      {active.length > 0 && (
+        <section className="card space-y-1">
+          <h2 className="font-semibold">Tournaments</h2>
+          {active.map((t) => (
+            <Link key={t.id} href={`/tournaments/view?id=${t.id}`} className="flex items-center justify-between gap-3 min-h-11">
+              <span>{t.title}<span className="muted block">{t.status === "running" ? "Running now" : `Starts ${new Date(t.starts_at).toLocaleString()}`}{t.registered && " · you are in"}</span></span>
+              <span className={`badge ${t.status === "running" ? "badge-live" : ""}`}>{t.status === "running" ? "Live" : "Soon"}</span>
+            </Link>
+          ))}
+        </section>
+      )}
+      <div className="grid grid-cols-2 gap-3">
+        {PLACES.map(([href, title, about]) => (
+          <Link key={href} href={href} className="card card-link"><b>{title}</b><span className="muted block">{about}</span></Link>
+        ))}
+      </div>
+      {!!arena?.history.length && (
+        <section className="card">
+          <h2 className="font-semibold">Recent matches</h2>
+          {arena.history.slice(0, 3).map((m) => (
+            <Link key={m.id} href={`/arena/match?id=${m.id}`} className="flex justify-between gap-3 min-h-11 items-center">
+              <span>{m.scope_name ?? "Mixed"}<span className="muted block">{m.correct}/{m.total} right</span></span>
+              <b>{m.outcome === "win" ? "Won" : m.outcome === "loss" ? "Lost" : m.outcome === "draw" ? "Draw" : m.placement ? place(m.placement) : "–"}</b>
+            </Link>
+          ))}
+        </section>
+      )}
       <LevelCard />
-      {PLACES.map(([href, title, about]) => (
-        <Link key={href} href={href} className="card block">
-          <b>{title} →</b>
-          <span className="muted block">{about}</span>
-        </Link>
-      ))}
     </>
   );
 }

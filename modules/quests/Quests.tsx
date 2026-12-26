@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Shell, { useMe } from "@/shell/Shell";
@@ -146,7 +147,7 @@ function Quests() {
         {TABS.map((t) => <button key={t} role="tab" aria-selected={tab === t} className={`btn flex-1 capitalize ${tab === t ? "chip-on" : ""}`} onClick={() => setTab(t)}>{t}</button>)}
       </div>
       {error && <p className="error" role="alert">{error}</p>}
-      {!error && (!quests || !bosses) && <p className="muted">Loading…</p>}
+      {!error && (!quests || !bosses) && <Skeleton />}
       {quests && tab === "missions" && <Missions data={quests} />}
       {bosses && tab === "bosses" && <Battles data={bosses} />}
       {quests && bosses && tab === "history" && <History quests={quests} bosses={bosses} />}

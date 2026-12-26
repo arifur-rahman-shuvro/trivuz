@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -19,7 +20,7 @@ function Revise() {
   const [failed, setFailed] = useState("");
   useEffect(() => { rpc<Rev[]>("my_revision").then(setRows, (e) => setFailed(e.message)); }, []);
 
-  if (!data || !rows) return error || failed ? <p className="error">{error || failed}</p> : <p className="muted">Loading…</p>;
+  if (!data || !rows) return error || failed ? <p className="error">{error || failed}</p> : <Skeleton />;
   const all = data.tree.flatMap(subjectTopics);
   const s = stat(data.counts, all);
   const sum = summarize(rows);
@@ -121,7 +122,7 @@ function History() {
   return (
     <details className="card" onToggle={(e) => { if (e.currentTarget.open && !rows) rpc<Done[]>("revision_history").then(setRows, () => setRows([])); }}>
       <summary className="cursor-pointer min-h-11 content-center font-semibold">Revision history</summary>
-      {!rows && <p className="muted">Loading…</p>}
+      {!rows && <Skeleton />}
       {rows?.length === 0 && <p className="muted">Questions you get wrong and try again will be listed here.</p>}
       <ul>
         {rows?.map((r, i) => (

@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Shell from "@/shell/Shell";
@@ -22,7 +23,7 @@ function Tournaments() {
     <>
       <h1 className="text-2xl font-bold">Tournaments</h1>
       {error && <p className="error" role="alert">{error}</p>}
-      {!items && !error && <p className="muted">Loading…</p>}
+      {!items && !error && <Skeleton />}
       {items?.length === 0 && <p className="card">No tournaments yet. New ones show up here and in your notifications.</p>}
       {groups.map(([title, list]) => list.length > 0 && (
         <section key={title} className="space-y-2">

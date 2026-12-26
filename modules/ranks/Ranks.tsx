@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import { useEffect, useState } from "react";
 import Shell, { useMe } from "@/shell/Shell";
 import Avatar from "@/ui/Avatar";
@@ -61,7 +62,7 @@ function Ranks() {
         {scoped && picked && value(chapter, [["", "All chapters"], ...picked.chapters.map((c) => [c.id, chapterLabel(c)] as const)], setChapter, "Chapter")}
       </div>
       {error && <p className="error" role="alert">{error}</p>}
-      {!board && !error && <p className="muted">Loading…</p>}
+      {!board && !error && <Skeleton />}
       {board?.mine && <p className="card chip-on">You: <b>{unit(board.mine.value)}</b>{board.mine.listed ? ` · rank ${board.mine.rank}` : ` · would be rank ${board.mine.rank}`}</p>}
       {board && !board.mine && board.minimum && <p className="muted">Answer at least {board.minimum} questions in this period to get an accuracy rank.</p>}
       {board && !board.rows.length && <p className="card">Nobody is ranked here yet.</p>}

@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -157,7 +158,7 @@ function Practice() {
         {current?.some((s) => s.chapters.some((c) => c.in_syllabus === false)) && (
           <label className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={syllabus} onChange={(e) => narrow(() => setSyllabus(e.target.checked))} />Board syllabus chapters only</label>
         )}
-        {!tree && !error && <p className="muted">Loading…</p>}
+        {!tree && !error && <Skeleton />}
         {tree?.length === 0 && <p className="muted">No subjects yet. An admin needs to add them.</p>}
         {subjects?.map((s) => (
           <div key={s.id} className="border-t mt-2 pt-1" style={{ borderColor: "var(--line)" }}>

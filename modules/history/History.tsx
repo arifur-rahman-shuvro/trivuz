@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Shell from "@/shell/Shell";
@@ -21,7 +22,7 @@ function History() {
         {FILTERS.map((f) => <button key={f} className={`btn flex-1 ${filter === f ? "chip-on" : ""}`} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</button>)}
       </div>
       {error && <p className="error">{error}</p>}
-      {!rows && !error && <p className="muted">Loading…</p>}
+      {!rows && !error && <Skeleton />}
       {rows && !shown.length && <p className="muted">No tests here yet. <Link href="/practice" className="underline">Start practising</Link></p>}
       <SessionList rows={shown} />
       {!!rows?.length && <p className="muted">Your latest 30 tests.</p>}

@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -40,7 +41,7 @@ function Exams() {
     <>
       <h1 className="text-2xl font-bold">Exams and mock tests</h1>
       {error && <p className="error" role="alert">{error}</p>}
-      {!exams && !error && <p className="muted">Loading…</p>}
+      {!exams && !error && <Skeleton />}
       {exams?.length === 0 && <p className="muted">No exams yet. You can still build a timed test in <Link href="/practice" className="underline">Practice</Link>.</p>}
       {exams && new Set(exams.map((e) => e.kind)).size > 1 && (
         <select className="input" aria-label="Kind of exam" value={kind} onChange={(e) => setKind(e.target.value)}>

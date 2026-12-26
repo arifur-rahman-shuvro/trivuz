@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import { useCallback, useEffect, useState } from "react";
 import AdminShell from "@/shell/AdminShell";
 import { useMe } from "@/shell/Shell";
@@ -35,7 +36,7 @@ function Users() {
         {[["all", "All"], ["staff", "Staff"], ["suspended", "Suspended"]].map(([v, l]) => <button key={v} className={`btn flex-1 ${only === v ? "chip-on" : ""}`} aria-pressed={only === v} onClick={() => setOnly(v)}>{l}</button>)}
       </div>
       {error && <p className="error" role="alert">{error}</p>}
-      {!users && !error && <p className="muted">Loading…</p>}
+      {!users && !error && <Skeleton />}
       {users && <p className="muted">{shown.length} shown (newest 100 at most)</p>}
       {shown.map((u) => (
         <article key={u.id} className="card space-y-2">

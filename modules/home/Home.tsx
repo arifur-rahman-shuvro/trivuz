@@ -10,6 +10,9 @@ import { stat } from "@/lib/stats";
 import { subjectTopics, useBank } from "@/lib/useBank";
 import Announcements from "@/ui/Announcements";
 import InstallCard from "@/ui/InstallCard";
+import { nextStep } from "@/lib/next";
+import type { Insights } from "@/lib/insights";
+import type { Home as ArenaHome } from "@/lib/arena";
 import LevelCard from "@/ui/LevelCard";
 import Mastery from "@/ui/Mastery";
 import type { Tournament } from "@/lib/tournament";
@@ -27,11 +30,15 @@ function Home() {
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [error, setError] = useState("");
   const [cups, setCups] = useState<Tournament[]>([]);
+  const [weak, setWeak] = useState<Insights["weak"][number] | null>(null);
+  const [live, setLive] = useState<string | null>(null);
   useEffect(() => {
     rpc<Row[]>("my_sessions").then(setRows, (e) => setError(e.message));
     rpc<Dash>("my_dashboard").then(setDash, (e) => setError(e.message));
     // The rest is extra: a failure just leaves the card out.
     rpc<Rev[]>("my_revision").then((r) => setDue(summarize(r).due), () => {});
+    rpc<Insights>("my_insights").then((d) => setWeak(d.weak?.[0] ?? null), () => {});
+    rpc<ArenaHome>("arena_home").then((d) => setLive(d.live), () => {});
     rpc<Attempt[]>("my_exam_attempts").then(setAttempts, () => {});
     rpc<{ items: Tournament[] }>("tournaments_list").then((d) => setCups(d.items), () => {});
     supabase.from("exams").select("*").eq("status", "published").is("tournament_id", null).order("opens_at").limit(100).then(({ data }) => setExams((data ?? []) as Exam[]));
@@ -43,6 +50,9 @@ function Home() {
   const results = attempts.filter((a) => a.finished && a.released).slice(0, 3);
   const nextCups = cups.filter((t) => (t.status === "published" || t.status === "running") && (!t.level || t.level === me.level)).sort((a, b) => a.starts_at.localeCompare(b.starts_at)).slice(0, 3);
   const open = rows?.find((r) => !r.finished);
+  const openExam = upcoming.find((e) => windowState(e) === "open" && e.closes_at && !attempts.some((a) => a.exam_id === e.id));
+  // Wait for the basics, so the suggestion does not jump around.
+  const step = dash && rows ? nextStep({ openSession: open?.id ?? null, liveMatch: live, openExam: openExam?.title ?? null, due, weak, todayAnswered: dash.today_answered, dailyTarget: me.daily_target }) : null;
   const done = dash ? Math.min(100, Math.round((100 * dash.today_answered) / me.daily_target)) : 0;
 
   return (
@@ -50,8 +60,20 @@ function Home() {
       <h1 className="text-2xl font-bold">Hello, {me.display_name}</h1>
       {error && <p className="error">{error}</p>}
       <Announcements level={me.level} />
+      {step ? (
+        <section className="card card-hero space-y-2" aria-label="Next best action">
+          <div className="eyebrow">Next best action</div>
+          <h2 className="text-xl font-bold">{step.title}</h2>
+          <p className="muted">{step.why}</p>
+          <Link href={step.href} className="btn btn-primary w-full">{step.label}</Link>
+        </section>
+      ) : !error && <div className="skeleton h-40" />}
+      <div className="grid grid-cols-3 gap-3">
+        <Link href="/practice" className="btn !px-1">Practice</Link>
+        <Link href="/revise" className="btn !px-1">Revision</Link>
+        <Link href="/exams" className="btn !px-1">Exams</Link>
+      </div>
       <InstallCard />
-      <LevelCard />
 
       <section className="card space-y-2">
         <div className="flex justify-between gap-3"><h2 className="font-semibold">Today</h2><span className="font-semibold">🔥 {dash?.streak ?? 0}-day streak</span></div>
@@ -73,22 +95,13 @@ function Home() {
         </section>
       )}
 
-      {open ? <Link href={`/session?id=${open.id}`} className="btn btn-primary w-full">Continue your last test</Link>
-        : <Link href="/practice" className="btn btn-primary w-full">Start a 10-minute mission</Link>}
-      {due > 0 && <Link href="/revise" className="card block chip-on"><b>{due} {due === 1 ? "question" : "questions"} due for revision today →</b></Link>}
-      <div className="grid grid-cols-3 gap-3">
-        <Link href="/practice" className="btn !px-1">New test</Link>
-        <Link href="/exams" className="btn !px-1">Exams</Link>
-        <Link href="/offline" className="btn !px-1">Offline</Link>
-      </div>
-      <Link href="/notes" className="btn w-full">📘 Notes and formula sheets</Link>
-
       <div className="grid grid-cols-3 gap-3">
         {[["Solved", dash?.total_answered ?? "–"], ["Accuracy", dash?.total_checked ? Math.round((100 * dash.total_correct) / dash.total_checked) + "%" : "–"], ["Study time", dash ? studyTime(dash.total_seconds) : "–"]].map(([k, v]) => (
-          <div key={k} className="card"><div className="muted">{k}</div><div className="text-xl font-bold">{v}</div></div>
+          <div key={k} className="card"><div className="muted">{k}</div><div className="stat">{v}</div></div>
         ))}
       </div>
 
+      <LevelCard />
       {upcoming.length > 0 && (
         <section className="card">
           <h2 className="font-semibold">Scheduled exams</h2>

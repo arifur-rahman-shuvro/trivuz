@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "@/ui/Skeleton";
 import { useCallback, useEffect, useState } from "react";
 import AdminShell from "@/shell/AdminShell";
 import { rpc } from "@/lib/supabase";
@@ -25,7 +26,7 @@ function Players() {
     <>
       <h1 className="text-2xl font-bold">Players and ranks</h1>
       {error && <p className="error" role="alert">{error}</p>}
-      {!data && !error && <p className="muted">Loading…</p>}
+      {!data && !error && <Skeleton />}
       {data && (
         <>
           <h2 className="font-semibold text-lg">Player reports ({data.reports.length})</h2>

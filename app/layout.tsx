@@ -4,7 +4,7 @@ import ErrorReport from "@/ui/ErrorReport";
 import type { Metadata, Viewport } from "next";
 
 export const metadata: Metadata = { title: "ত্রিভুজ", description: "SSC and HSC MCQ practice", icons: { icon: "/icon-192.png", apple: "/icon-192.png" }, appleWebApp: { capable: true, title: "ত্রিভুজ" } };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#6d4ae0" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#5b46d9" };
 
 const themeScript = `try{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var d=document.documentElement.dataset;d.theme=t;d.accent=localStorage.getItem("accent")||"violet";d.textSize=localStorage.getItem("textSize")||""}catch(e){}`;
 // Runs before the app loads, because the browser may offer installation that early.
