@@ -138,6 +138,7 @@ export const failed = (item: Item) => item.issues.some((i) => i.level === "error
 export function toPayload(pkg: Package, skip: Set<number>, url: (a: Asset) => string) {
   const blocks = new Map<Record<string, unknown>, Record<string, unknown>[]>();
   const used = new Map<string, Asset>();
+  const numbers = new Map<Record<string, unknown>, number[]>();
   for (const item of pkg.items) {
     if (skip.has(item.n)) continue;
     const { media: _media, import_id: _id, review_flags: _flags, ...q } = item.question;
@@ -150,6 +151,7 @@ export function toPayload(pkg: Package, skip: Set<number>, url: (a: Asset) => st
       else q[role] = add(q[role]);
     }
     blocks.set(item.block, [...(blocks.get(item.block) ?? []), { ...q, options }]);
+    numbers.set(item.block, [...(numbers.get(item.block) ?? []), item.n]);
   }
-  return { payload: [...blocks].map(([block, questions]) => ({ ...block, questions })), pictures: [...used.values()] };
+  return { payload: [...blocks].map(([block, questions]) => ({ ...block, questions })), pictures: [...used.values()], order: [...blocks.keys()].map((b) => numbers.get(b)!) };
 }

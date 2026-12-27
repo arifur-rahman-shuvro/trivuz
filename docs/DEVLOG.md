@@ -188,3 +188,9 @@ multiple-answer questions (the schema and SSC/HSC papers use one answer); a sepa
   archived, marked `removed` and moved to a hidden holding topic, so results stay. Admin only, type DELETE to confirm.
 - Archived filter asks the server, counts are exact, tabs wrap on phones, "Restore to draft" added.
 - Migration `delete_curriculum`.
+
+## Fix problems in place, delete questions
+
+- Add questions: each problem or duplicate is shown with its whole question and Edit, Delete and Edit JSON (paste and two-file flows).
+- Admins can delete questions: from the list (one or many) and from near duplicates, including all exact copies.
+- Migration `delete_questions`: `admin_delete_questions`; import errors now carry block and question numbers.

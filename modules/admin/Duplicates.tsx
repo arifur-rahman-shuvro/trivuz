@@ -6,7 +6,7 @@ import { rpc } from "@/lib/supabase";
 import Rich from "@/ui/Rich";
 
 /** Pairs of live questions that read almost the same. */
-export default function Duplicates({ reviewer, onChange }: { reviewer: boolean; onChange: () => void }) {
+export default function Duplicates({ reviewer, admin, onChange }: { reviewer: boolean; admin: boolean; onChange: () => void }) {
   const [found, setFound] = useState<{ pairs: Match[]; byId: Map<string, Similar> } | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -14,16 +14,24 @@ export default function Duplicates({ reviewer, onChange }: { reviewer: boolean; 
   }, []);
 
   const drop = (m: Match) => setFound((f) => f && { ...f, pairs: f.pairs.filter((x) => x !== m) });
-  async function archive(id: string) {
+  async function act(ids: string[], remove: boolean) {
+    if (remove && !confirm(`Delete ${ids.length === 1 ? "this question" : `${ids.length} questions`} for good? This cannot be undone.`)) return;
     setError("");
     try {
-      await rpc("admin_review", { p_ids: [id], p_action: "archive" });
-      setFound((f) => f && { ...f, pairs: f.pairs.filter((x) => x.a !== id && x.b !== id) });
+      if (remove) await rpc("admin_delete_questions", { p_ids: ids });
+      else await rpc("admin_review", { p_ids: ids, p_action: "archive" });
+      setFound((f) => f && { ...f, pairs: f.pairs.filter((x) => !ids.includes(x.a) && !ids.includes(x.b)) });
       onChange();
     } catch (e) {
       setError((e as Error).message);
     }
   }
+  // Word for word the same, options too: one of the two can safely go.
+  const same = (m: Match) => {
+    const options = (id: string) => [...found!.byId.get(id)!.options].map((o) => o.trim().toLowerCase()).sort().join("|");
+    return m.score === 1 && options(m.a) === options(m.b);
+  };
+  const copies = [...new Set(found?.pairs.filter(same).map((m) => m.a) ?? [])].slice(0, 500);
 
   return (
     <section className="card space-y-2" aria-label="Near duplicates">
@@ -31,6 +39,7 @@ export default function Duplicates({ reviewer, onChange }: { reviewer: boolean; 
       {error && <p className="error" role="alert">{error}</p>}
       {!found && !error && <p className="muted" role="status">Comparing all questions…</p>}
       {found?.pairs.length === 0 && <p className="muted">No near duplicates found.</p>}
+      {admin && copies.length > 1 && <button className="btn" onClick={() => act(copies, true)}>Delete {copies.length} exact copies (one of each stays)</button>}
       {found?.pairs.slice(0, 30).map((m) => (
         <div key={m.a + m.b} className="border-t pt-2 space-y-2" style={{ borderColor: "var(--line)" }}>
           <p className="muted">{Math.round(m.score * 100)}% alike</p>
@@ -41,7 +50,10 @@ export default function Duplicates({ reviewer, onChange }: { reviewer: boolean; 
                 <div key={id} className="studio-row flex-col">
                   <p className="font-medium"><Rich text={q.stem} /></p>
                   <p className="muted">{q.options.join(" · ")}</p>
-                  {reviewer && <button className="btn" onClick={() => archive(id)}>Archive this one</button>}
+                  <div className="flex flex-wrap gap-2">
+                    {admin && <button className="btn" onClick={() => act([id], true)}>Delete</button>}
+                    {reviewer && <button className="btn" onClick={() => act([id], false)}>Archive</button>}
+                  </div>
                 </div>
               );
             })}

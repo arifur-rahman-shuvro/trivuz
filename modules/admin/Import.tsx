@@ -6,16 +6,17 @@ import { useMe } from "@/shell/Shell";
 import { can } from "@/lib/roles";
 import Rich from "@/ui/Rich";
 import AiPrompt from "./AiPrompt";
+import ProblemCard from "./ProblemCard";
 import ImageUpload from "./ImageUpload";
 import PackageImport from "./PackageImport";
 import Tabs from "@/ui/Tabs";
 import TopicPicker, { findPath } from "./TopicPicker";
 import { loadTree, type Subject } from "@/lib/curriculum";
-import { buildPayload, previewQuestions, type Preview } from "@/lib/import";
+import { buildPayload, changeQuestions, previewQuestions, questionAt, type Preview, type Raw } from "@/lib/import";
 import { xlsxToTable } from "@/lib/xlsx";
 import { rpc } from "@/lib/supabase";
 
-type Note = { item: string; message: string };
+type Note = { item: string; message: string; block?: number; q?: number };
 type Result = { valid: number; inserted: number; errors: Note[]; duplicates: Note[]; created: string[] };
 
 function Import() {
@@ -36,11 +37,11 @@ function Import() {
     try { preview = previewQuestions(buildPayload(text, path)); } catch {}
   }
 
-  async function send(dryRun: boolean) {
+  async function send(dryRun: boolean, input = text) {
     setBusy(true);
     setError("");
     try {
-      const r = await rpc<Result>("admin_import", { p_payload: buildPayload(text, path), p_publish: reviewer && publish, p_dry_run: dryRun });
+      const r = await rpc<Result>("admin_import", { p_payload: buildPayload(input, path), p_publish: reviewer && publish, p_dry_run: dryRun });
       setResult(r);
       if (r.inserted) { setText(""); loadTree().then(setTree, () => {}); }
     } catch (e) {
@@ -48,6 +49,33 @@ function Import() {
       setResult(null);
     }
     setBusy(false);
+  }
+
+  // Each problem with the question it belongs to, so it can be fixed right here.
+  let payload: unknown = null;
+  if (result && !result.inserted) {
+    try { payload = buildPayload(text, path); } catch {}
+  }
+  const cards = new Map<string, { block: number; q: number; question: Raw; problems: string[]; duplicate: boolean }>();
+  const loose: Note[] = [];
+  const collect = (notes: Note[], duplicate: boolean) => {
+    for (const n of notes) {
+      const question = payload && n.block && n.q ? questionAt(payload, n.block, n.q) : undefined;
+      if (!question) { if (!duplicate) loose.push(n); continue; }
+      const key = `${n.block}:${n.q}`;
+      const card = cards.get(key) ?? { block: n.block!, q: n.q!, question, problems: [], duplicate };
+      card.problems.push(duplicate ? "Already in the question bank (it will be left out)." : n.message);
+      cards.set(key, card);
+    }
+  };
+  if (result && !result.inserted) { collect(result.errors, false); collect(result.duplicates, true); }
+  const duplicates = [...cards.values()].filter((c) => c.duplicate);
+
+  /** Writes the change into the pasted text and checks again. */
+  function change(changes: { block: number; q: number; next: Raw | null }[]) {
+    const next = changeQuestions(payload, changes);
+    setText(next);
+    send(true, next);
   }
 
   return (
@@ -101,18 +129,23 @@ function Import() {
             <ul>{result.created.map((n) => <li key={n}>{n}</li>)}</ul>
           </div>
         )}
-        {result && result.errors.length > 0 && (
+        {loose.length > 0 && (
           <div className="error" role="alert"><b>Nothing was added. Fix these:</b>
-            <ul>{result.errors.map((n, i) => <li key={i}>{n.item}: {n.message}</li>)}</ul>
+            <ul>{loose.map((n, i) => <li key={i}>{n.item}: {n.message}</li>)}</ul>
           </div>
         )}
-        {result && result.duplicates.length > 0 && (
-          <div className="muted"><b>{result.duplicates.length} duplicates skipped:</b>
-            <ul>{result.duplicates.map((n, i) => <li key={i}>{n.item}: {n.message}</li>)}</ul>
+        {cards.size > 0 && (
+          <div className="space-y-2">
+            <h3 className="font-semibold">{cards.size} {cards.size === 1 ? "question needs" : "questions need"} a look</h3>
+            {duplicates.length > 1 && <button className="btn" disabled={busy} onClick={() => change(duplicates.map((c) => ({ block: c.block, q: c.q, next: null })))}>Delete all {duplicates.length} duplicates</button>}
+            {[...cards.values()].map((c) => (
+              <ProblemCard key={`${c.block}:${c.q}:${c.problems.join()}`} label={result && (payload as { length?: number })?.length ? `Block ${c.block}, question ${c.q}` : `Question ${c.q}`} q={c.question} problems={c.problems} busy={busy}
+                onSave={(next) => change([{ block: c.block, q: c.q, next }])} onDelete={() => change([{ block: c.block, q: c.q, next: null }])} />
+            ))}
           </div>
         )}
       </section>
-      {preview.length > 0 && (
+      {preview.length > 0 && cards.size === 0 && (
         <section className="card space-y-3" aria-label="Preview">
           <h2 className="font-semibold">Preview{preview.length > 20 ? ` (first 20 of ${preview.length})` : ""}</h2>
           {preview.slice(0, 20).map((q, n) => (
