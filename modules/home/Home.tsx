@@ -1,5 +1,8 @@
 "use client";
 import Art from "@/ui/Art";
+import HeroArt from "@/ui/HeroArt";
+import { ActivityCard, WeekStrip } from "@/ui/Activity";
+import type { Analytics } from "@/lib/analytics";
 import Icon from "@/ui/Icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -34,7 +37,9 @@ function Home() {
   const [cups, setCups] = useState<Tournament[]>([]);
   const [weak, setWeak] = useState<Insights["weak"][number] | null>(null);
   const [live, setLive] = useState<string | null>(null);
+  const [activity, setActivity] = useState<Analytics | null>(null);
   useEffect(() => {
+    rpc<Analytics>("my_analytics").then(setActivity, () => {});
     rpc<Row[]>("my_sessions").then(setRows, (e) => setError(e.message));
     rpc<Dash>("my_dashboard").then(setDash, (e) => setError(e.message));
     // The rest is extra: a failure just leaves the card out.
@@ -59,25 +64,35 @@ function Home() {
 
   return (
     <>
-      <h1 className="wide-main text-2xl font-bold">Hello, {me.display_name}</h1>
+      <h1 className="text-2xl font-bold">Hello, {me.display_name}</h1>
       {error && <p className="error">{error}</p>}
       <Announcements level={me.level} />
-      <div className="split"><div className="col">
+      <div className="dash">
+      <div className="col">
       {step ? (
         <section className="card card-hero space-y-2" aria-label="Next best action">
+          <HeroArt />
           <div className="eyebrow">Next best action</div>
           <h2 className="text-xl font-bold">{step.title}</h2>
           <p className="muted">{step.why}</p>
           <Link href={step.href} className="btn btn-primary w-full">{step.label}</Link>
         </section>
       ) : !error && <div className="skeleton h-40" />}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="tiles grid grid-cols-3 gap-3">
+        {[["Solved", dash?.total_answered ?? "–"], ["Accuracy", dash?.total_checked ? Math.round((100 * dash.total_correct) / dash.total_checked) + "%" : "–"], ["Study time", dash ? studyTime(dash.total_seconds) : "–"]].map(([k, v]) => (
+          <div key={k} className="card"><div className="muted">{k}</div><div className="stat">{v}</div></div>
+        ))}
+      </div>
+
+      <div className="quick grid grid-cols-3 gap-3">
         <Link href="/practice" className="btn !px-1">Practice</Link>
         <Link href="/revise" className="btn !px-1">Revision</Link>
         <Link href="/exams" className="btn !px-1">Exams</Link>
       </div>
+      <LevelCard />
       <InstallCard />
-
+      </div><div className="col dash-mid">
+      {activity ? <ActivityCard data={activity} /> : null}
       <section className="card space-y-2">
         <div className="flex justify-between gap-3"><h2 className="font-semibold">Today</h2><span className="font-semibold"><Icon name="flame" /> {dash?.streak ?? 0}-day streak</span></div>
         <p>{dash?.today_answered ?? 0} of {me.daily_target} questions{dash && dash.today_answered > 0 ? ` · ${dash.today_correct} correct` : ""}</p>
@@ -91,6 +106,14 @@ function Home() {
         )}
       </section>
 
+      <div className="flex items-center justify-between">
+        <h2 className="font-semibold">Recent tests</h2>
+        {!!rows?.length && <Link href="/history" className="muted underline min-h-11 content-center">See all</Link>}
+      </div>
+      {rows && rows.length === 0 && <><Art kind="list" /><p className="muted text-center">No tests yet.</p></>}
+      <SessionList rows={rows?.slice(0, 3) ?? []} />
+      </div><div className="col dash-side">
+      {activity && <WeekStrip data={activity} />}
       {plan && (
         <section className="card">
           <h2 className="font-semibold">{plan.days === 0 ? "Exam today. Good luck!" : `${plan.days} ${plan.days === 1 ? "day" : "days"} to your exam`}</h2>
@@ -98,14 +121,6 @@ function Home() {
         </section>
       )}
 
-      <div className="grid grid-cols-3 gap-3">
-        {[["Solved", dash?.total_answered ?? "–"], ["Accuracy", dash?.total_checked ? Math.round((100 * dash.total_correct) / dash.total_checked) + "%" : "–"], ["Study time", dash ? studyTime(dash.total_seconds) : "–"]].map(([k, v]) => (
-          <div key={k} className="card"><div className="muted">{k}</div><div className="stat">{v}</div></div>
-        ))}
-      </div>
-
-      <LevelCard />
-      </div><div className="col">
       {upcoming.length > 0 && (
         <section className="card">
           <h2 className="font-semibold">Scheduled exams</h2>
@@ -122,7 +137,6 @@ function Home() {
           ))}
         </section>
       )}
-      {bank.data && <Mastery subjects={mySubjects(bank.data.tree, me)} counts={bank.data.counts} />}
       {results.length > 0 && (
         <section className="card">
           <h2 className="font-semibold">Recent exam results</h2>
@@ -130,13 +144,9 @@ function Home() {
         </section>
       )}
 
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold">Recent tests</h2>
-        {!!rows?.length && <Link href="/history" className="muted underline min-h-11 content-center">See all</Link>}
+      {bank.data && <Mastery subjects={mySubjects(bank.data.tree, me)} counts={bank.data.counts} />}
       </div>
-      {rows && rows.length === 0 && <><Art kind="list" /><p className="muted text-center">No tests yet.</p></>}
-      <SessionList rows={rows?.slice(0, 3) ?? []} />
-      </div></div>
+      </div>
     </>
   );
 }

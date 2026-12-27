@@ -55,7 +55,7 @@ function Ranks() {
         <span>Show me on the leaderboard<span className="muted block">{me.role !== "student" ? "Staff accounts are never ranked." : "Others see only your display name, picture, class and score. Off unless you turn it on."}</span></span>
       </label>
       <div className="flex gap-2" role="group" aria-label="Rank by">
-        {METRICS.map(([v, l]) => <button key={v} className={`btn flex-1 ${metric === v ? "chip-on" : ""}`} aria-pressed={metric === v} onClick={() => { setMetric(v); if (v === "badges" || v === "rating") { setSubject(""); setChapter(""); } }}>{l}</button>)}
+        {METRICS.map(([v, l]) => <button key={v} className={`btn flex-1 min-w-0 !px-1 text-sm ${metric === v ? "chip-on" : ""}`} aria-pressed={metric === v} onClick={() => { setMetric(v); if (v === "badges" || v === "rating") { setSubject(""); setChapter(""); } }}>{l}</button>)}
       </div>
       <div className="grid grid-cols-2 gap-2">
         {metric !== "rating" && value(period, PERIODS, setPeriod, "Period")}
