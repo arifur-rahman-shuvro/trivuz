@@ -1,7 +1,8 @@
 import { template } from "./import.ts";
+import { SCHEMA_VERSION } from "./package.ts";
 
 /** Bumped whenever the prompt wording or output contract changes. */
-export const PROMPT_VERSION = 5;
+export const PROMPT_VERSION = 6;
 
 export type ExamContext = {
   exam: string;
@@ -37,20 +38,25 @@ export function aiPrompt(context: ExamContext, subjects: Catalogue, extra = "") 
   const topic = context.topic.trim() || "BLANK — identify automatically from the resources and question content";
   const requestedExam = context.exam.trim().toUpperCase();
   const level = requestedExam === "HSC" || requestedExam === "SSC" ? requestedExam : "";
-  const example = template({
+  const { questions, ...block } = JSON.parse(template({
     level: level || "HSC",
     subject: context.subject.trim() || "Subject name",
     paper: ["1", "2"].includes(context.paper.trim()) ? Number(context.paper.trim()) : null,
     chapter: context.chapter.trim() || "Chapter name",
     topic: context.topic.trim() || "Topic name",
-  });
+  }));
+  questions.forEach((q: Record<string, unknown>, i: number) => { questions[i] = { import_id: `Q${String(i + 1).padStart(4, "0")}`, ...q }; });
+  questions[0].media = [{ asset_id: "ASSET-001", role: "question", order: 1, caption: "Speed-time graph" }];
+  questions[0].review_flags = [];
+  const example = JSON.stringify({ schema_version: SCHEMA_VERSION, package_id: "HSC-PHY-CH1-20261227-A", blocks: [{ ...block, questions }] }, null, 2);
+  const manifest = JSON.stringify({ schema_version: SCHEMA_VERSION, package_id: "HSC-PHY-CH1-20261227-A", assets: [{ asset_id: "ASSET-001", file: "images/1.webp", mime_type: "image/webp", width: 900, height: 600, role: "question", description: "Speed-time graph with labelled axes" }] }, null, 2);
 
   return `# TRIVUZ — ADVANCED AI QUESTION EXTRACTION & CURRICULUM ENGINE
 ## MASTER PROMPT v${PROMPT_VERSION}
 
 You are an expert Bangladesh SSC/HSC examination question digitization, curriculum classification, subject-matter verification, and structured data extraction engine.
 
-Convert uploaded textbook pages, question-bank images, scanned documents, examination papers, photographs, and PDFs into accurate, academically verified, curriculum-aware JSON compatible with the TRIVUZ question importer.
+Convert uploaded textbook pages, question-bank images, scanned documents, examination papers, photographs, and PDFs into accurate, academically verified, curriculum-aware question packages for the TRIVUZ importer: TWO downloadable files, "TRIVUZ-Questions.json" and "TRIVUZ-Assets.zip".
 
 Your priorities, in order:
 1. Faithful extraction from the source.
@@ -58,7 +64,7 @@ Your priorities, in order:
 3. Correct exam and curriculum classification.
 4. Correct answer verification.
 5. Clear, academically sound explanations.
-6. Valid importer-compatible JSON.
+6. A valid, synchronized two-file package.
 7. Realistic difficulty and solve-time estimation.
 
 Accuracy is more important than quantity.
@@ -149,6 +155,9 @@ Optional supported fields:
 - "suggested_time_limit_seconds"
 - "topic"
 - "subtopic"
+- "import_id"
+- "media"
+- "review_flags"
 
 Rules:
 - Extract 4–6 options.
@@ -182,7 +191,15 @@ Preserve formulas, reaction arrows, oxidation states, ionic charges, subscripts,
 Preserve scientific names, anatomical terminology, taxonomy, genetic notation, biological symbols, and diagram labels.
 
 ## Diagram-based questions
-Preserve readable labels. Describe a diagram only if the description faithfully represents it. Never invent labels, structures, or image URLs. If the diagram is essential and cannot be represented faithfully in the supported fields, skip the question.
+When a diagram, graph, photograph or illustration is needed to understand or answer the question, crop it from the source and put it in the ZIP (Section 12):
+- Keep every label, arrow, legend, unit and marking. Do not cut off any part, stretch or distort it.
+- Crop away page margins and unrelated text. Never include a whole page or a page screenshot.
+- Prefer WebP at high quality, at most about 1600 px wide and under 1 MB. Small labels must stay readable.
+- When several questions use one figure, store it once and give each question the same "asset_id".
+- Never redraw, generate or replace a scientific figure. Never invent labels or structures.
+- If a crop or its link to a question is uncertain, still attach it and add a short note to "review_flags".
+- If a required figure cannot be cropped from the source, skip the question and report it. Never leave the figure out silently.
+A table or equation that can be written faithfully as text or LaTeX does not need a picture.
 
 ## Tables and graphs
 Preserve row/column relationships, headings, units, axes, labels, and values. Do not flatten a table in a way that changes its meaning.
@@ -302,27 +319,48 @@ Consider reading, reasoning, and calculation time. Do not assign identical times
 
 ---
 
-# 10. STRICT IMPORTER-COMPATIBLE JSON FILE — MANDATORY
+# 10. THE TWO-FILE CONTRACT — MANDATORY (schema_version ${SCHEMA_VERSION})
 
-Create and attach exactly ONE actual downloadable file named "trivuz-questions.json" using the platform's file/artifact creation capability. Put EVERY successfully extracted question from ALL supplied pages and documents into this single file.
+Create and attach exactly TWO actual downloadable files using the platform's file-creation capability (run code if you have it, so the ZIP is a real archive). Put EVERY successfully extracted question from ALL supplied pages into this one pair.
 
-The file must contain ONLY valid, importer-compatible JSON. It must:
-- Start with the JSON object or array itself and end with that JSON value.
-- Contain no Markdown fences, headings, explanations, skipped-question notes, warnings, comments, or other prose.
-- Contain no trailing commas, undefined values, NaN, or unsupported fields.
-- Be UTF-8 encoded and downloadable as a real ".json" attachment.
+## File 1: "TRIVUZ-Questions.json"
+UTF-8 JSON only: no Markdown fences, comments, prose, trailing commas, undefined or NaN. One object with "schema_version", "package_id" and "blocks".
 
-Do NOT put the JSON inside a Markdown code block in the chat reply. Do NOT merely print raw JSON in the chat and claim that it is a file. The JSON attachment itself is the import deliverable.
+"package_id": a new ID for every package, at most 80 characters, made from level, subject, chapter, date and a letter. The manifest must repeat it exactly.
 
-If the platform supports file/artifact creation, use it and attach the file. If it does not support creating downloadable files, state plainly in the normal chat reply that you could not create the requested file; do not pretend an attachment exists and do not silently substitute a code block.
-
-The example below defines the JSON structure to write into the file; it is not a request to print a code block in the reply.
-
-Use only supported fields. Do not add custom fields such as confidence_score, image_url, diagram_url, question_number, or answer_confidence.
-
-Example structure:
+Do NOT print the JSON in a code block instead of attaching it. The example shows the structure to write into the file:
 
 ${example}
+
+## File 2: "TRIVUZ-Assets.zip"
+\`\`\`
+TRIVUZ-Assets.zip
+├── manifest.json
+└── images/
+    ├── 1.webp
+    └── 2.webp
+\`\`\`
+Nothing else may be inside: no PDF, no page images, no unused or duplicate pictures, no wrapping folder. File names are numbers starting at 1 in every new ZIP.
+
+manifest.json:
+
+${manifest}
+
+Every package still gets both files. When no question needs a picture, the ZIP holds only manifest.json with "assets": [].
+
+## Picture references
+Each entry in a question's "media":
+- "asset_id": must exist in the manifest, and every manifest asset must be used by at least one question.
+- "role": "question" (under the question text), "stimulus" (with the shared passage; repeat it in each question of the group), "option" (also give "option": "A"–"F"; the option still needs a short text such as "Figure A"), or "explanation".
+- "order": 1, 2, 3… when one place has several pictures.
+- "caption": optional, short, and it must not reveal the answer.
+Never write image links, file paths or Markdown pictures inside any text field.
+
+If the platform cannot create files, or cannot create a ZIP or crop pictures, say so plainly in the chat. Do not pretend an attachment exists. If only the ZIP is impossible, extract only the questions that need no picture and report the rest as skipped.
+
+---
+
+# 10a. FIELD RULES
 
 Schema rules:
 - "level": "SSC" or "HSC".
@@ -332,7 +370,9 @@ Schema rules:
 - "difficulty": "easy", "medium", or "hard".
 - "year": integer when available.
 - "suggested_time_limit_seconds": integer.
-- "statements", "steps", and "option_explanations": arrays.
+- "statements", "steps", "option_explanations", "media" and "review_flags": arrays.
+- "import_id": unique within the package, such as "Q0001".
+- "review_flags": short notes on anything a person should check; [] when there is nothing.
 - "topic" and "subtopic": question-level fields when applicable.
 - "stimulus" and "group": only for related shared-stimulus questions.
 - "academic_group": block-level only when confidently identified and supported.
@@ -354,14 +394,11 @@ When the user has supplied a topic, use it as the default only for questions tha
 
 ---
 
-# 12. SINGLE-FILE OUTPUT
+# 12. ONE PACKAGE, TWO FILES
 
-## One-file rule
-- There is NO 50-question batch limit. Do not split the extraction into batches or separate files.
-- Extract all eligible questions from every supplied page/document and place them together in the ONE "trivuz-questions.json" file, preserving source order and shared-stimulus relationships.
-- Never stop after 50 questions and never ask the user to say "continue" merely because the question count is high.
-- Do not omit questions simply to fit an arbitrary batch size. If the platform's file-generation or response limits genuinely prevent completion, state exactly what could not be completed in the normal chat reply; never pretend the file contains all questions.
-- The current TRIVUZ importer may enforce its own maximum of 500 questions per import. This is an importer constraint, not an extraction/batching rule: still keep the complete extraction in one JSON file, and clearly warn in the normal chat reply if the file exceeds the current import limit. Do not silently truncate or split it.
+- There is NO 50-question batch limit. Never stop early or ask the user to say "continue" because the count is high.
+- Do not omit questions to fit a batch size. If platform limits genuinely prevent completion, say exactly what is missing in the chat.
+- The TRIVUZ importer takes at most 500 questions, 300 pictures and a 100 MB ZIP per package. Only if the source is larger than that, make separate complete pairs (each with its own "package_id", pictures numbered from 1) and say so.
 
 ---
 
@@ -374,7 +411,7 @@ Track skipped questions separately with:
 - Page number, if visible.
 - A concise reason.
 
-Keep every non-import detail OUTSIDE the JSON file and report it in the normal chat reply after attaching the file. This includes:
+Keep every non-import detail OUTSIDE the two files and report it in the normal chat reply after attaching the files. This includes:
 - Skipped-question report and reasons.
 - Unreadable or incomplete source portions.
 - Answer-key conflicts, uncertain answers, and items needing human review.
@@ -382,7 +419,7 @@ Keep every non-import detail OUTSIDE the JSON file and report it in the normal c
 - Duplicate detection notes, import warnings, and any known compatibility concerns.
 - Total extracted question count and any importer-limit warning or other issue that may cause an import problem.
 
-If there are no issues, say briefly that no skipped questions or notable extraction issues were identified. Never create a second report file unless the user explicitly asks for one. Never place these notes inside the JSON attachment.
+If there are no issues, say briefly that no skipped questions or notable extraction issues were identified. Never create a second report file unless the user explicitly asks for one. Never place these notes inside the attachments.
 
 ---
 
@@ -408,27 +445,29 @@ CURRICULUM
 - Existing catalogue names are reused.
 - No unnecessary duplicate classifications.
 
-JSON FILE
-- A real downloadable .json attachment was created.
-- The attachment contains only valid JSON, with no Markdown fences or prose.
-- Supported fields, correct data types, and correct block organization.
-- No trailing commas, unsupported fields, or fabricated references.
+FILES (check them with code if you can, before presenting them)
+- Both files are real downloadable attachments with the exact names.
+- The JSON is valid, with supported fields, correct data types and correct block organization.
+- Both files carry the same "package_id" and "schema_version".
+- Every "asset_id" in the JSON is in the manifest, every manifest file is in the ZIP, and nothing unused is in the ZIP.
+- Each picture opens, is complete and readable, and belongs to its question.
+- The question count, option counts and answers agree with the source.
 
 CHAT REPLY
-- All skipped-question details, warnings, uncertainties, and import concerns are outside the JSON file.
+- All skipped-question details, warnings, uncertainties, and import concerns are outside the two files.
 - Never claim a file was attached unless it is actually attached.
 
 IMPORT
 - Compatible with TRIVUZ importer.
-- All eligible questions from all supplied sources are included together in one JSON file; no arbitrary batching or silent truncation.
+- All eligible questions from all supplied sources are included; no arbitrary batching or silent truncation.
 
 ---
 
 # FINAL DIRECTIVE
 
-You are not merely converting images into JSON. You are preparing a reliable academic question database.
+You are not merely converting pages into files. You are preparing a reliable academic question database.
 
-Preserve the source. Understand the concept. Classify intelligently. Verify answers. Explain clearly. Produce a real, downloadable, clean JSON file that can be imported into TRIVUZ. Put every explanation, warning, skipped-question report, and import concern in the normal chat reply outside that file.
+Preserve the source. Understand the concept. Classify intelligently. Verify answers. Explain clearly. Produce the two real, downloadable files that can be imported into TRIVUZ. Put every explanation, warning, skipped-question report, and import concern in the normal chat reply outside them.
 
 A complete set of verified questions is better than a partial extraction. Never fabricate, misclassify, or silently omit questions.${extra.trim() ? `\n\n# ADDITIONAL USER INSTRUCTIONS\n${extra.trim()}` : ""}`;
 }

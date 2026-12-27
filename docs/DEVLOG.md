@@ -171,3 +171,12 @@ multiple-answer questions (the schema and SSC/HSC papers use one answer); a sepa
 - Review queue: list beside the draft on large screens; J next, K previous, A approve. Phones are unchanged.
 - Add questions and Dashboard use the wider space.
 - No database or permission changes. Checked with mocked data at 390, 1280 and 1440; publishing was not exercised against the real database.
+
+## Two-file question import
+
+- `TRIVUZ-Questions.json` + `TRIVUZ-Assets.zip`, documented in `docs/QUESTION_PACKAGE.md`. AI prompt v6 asks for both.
+- Admin, Add questions: check, review (edit or skip), approve, history, undo. Pasting JSON or a table still works.
+- Pictures can be enlarged on every screen and show a message if they fail to load.
+- Migration `import_batches` (additive).
+- Not built: near-duplicate (fuzzy) detection, storage usage screen, unused-picture cleanup, picture cropping or replacing inside the review, saving a half-reviewed package.
+- Checked with a mocked server and a made-up package; no real AI output or real upload has been tried.

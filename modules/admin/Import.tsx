@@ -7,6 +7,8 @@ import { can } from "@/lib/roles";
 import Rich from "@/ui/Rich";
 import AiPrompt from "./AiPrompt";
 import ImageUpload from "./ImageUpload";
+import PackageImport from "./PackageImport";
+import Tabs from "@/ui/Tabs";
 import TopicPicker, { findPath } from "./TopicPicker";
 import { loadTree, type Subject } from "@/lib/curriculum";
 import { buildPayload, previewQuestions, type Preview } from "@/lib/import";
@@ -25,6 +27,7 @@ function Import() {
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState<"Two files" | "Paste or table">("Two files");
   useEffect(() => { loadTree().then(setTree, (e) => setError(e.message)); }, []);
 
   const path = findPath(tree, topic);
@@ -56,8 +59,11 @@ function Import() {
         <TopicPicker tree={tree} value={topic} onChange={(v) => { setTopic(v); setResult(null); }} />
       </section>
       <AiPrompt tree={tree} path={path} />
-      <ImageUpload />
       </div><div className="col">
+      <Tabs tabs={["Two files", "Paste or table"] as const} value={tab} onChange={setTab} label="How to add" />
+      <div className="col" hidden={tab !== "Two files"}><PackageImport reviewer={reviewer} onImported={() => loadTree().then(setTree, () => {})} /></div>
+      {tab === "Paste or table" && <>
+      <ImageUpload />
       <section className="card space-y-2">
         <h2 className="font-semibold">3. Paste JSON or a table</h2>
         <p className="muted">A table can be a CSV or Excel file, or cells copied from Excel or Google Sheets. First row: question, A, B, C, D, answer, then any of explanation, difficulty, board, year, source, stimulus, group, subtopic, statements and steps (split with |). Excel (.xlsx) files can be opened too.</p>
@@ -119,6 +125,7 @@ function Import() {
           ))}
         </section>
       )}
+      </>}
       </div></div>
     </>
   );
