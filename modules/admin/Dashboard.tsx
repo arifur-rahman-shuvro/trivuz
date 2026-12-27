@@ -78,7 +78,7 @@ function Dashboard() {
             <h2 className="font-semibold">Topics that need questions</h2>
             <p className="muted">Fewer than 10 published.</p>
             {!d.thin_topics.length && <p className="muted mt-2">Every topic has at least 10.</p>}
-            {d.thin_topics.map((t) => (
+            {d.thin_topics.filter((t) => t.name !== "Removed").map((t) => (
               <Link key={t.id} href={`/admin/import?topic=${t.id}`} className="flex justify-between gap-3 min-h-11 items-center border-t" style={{ borderColor: "var(--line)" }}><span>{t.name}</span><b>{t.n}</b></Link>
             ))}
           </section>

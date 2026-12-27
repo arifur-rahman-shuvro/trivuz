@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import AdminShell from "@/shell/AdminShell";
 import { useMe } from "@/shell/Shell";
-import { supabase } from "@/lib/supabase";
+import { rpc, supabase } from "@/lib/supabase";
 import { chapterLabel, loadTree, type Subject } from "@/lib/curriculum";
 
 function AddName({ placeholder, onAdd }: { placeholder: string; onAdd: (name: string) => Promise<boolean> }) {
@@ -29,14 +29,28 @@ function Curriculum() {
 
   async function run(q: PromiseLike<{ error: { code?: string; message: string } | null }>) {
     const { error } = await q;
-    setError(!error ? "" : error.code === "23505" ? "That name already exists." : error.code === "23503" ? "This still has questions, so it cannot be deleted. Archive or move them first." : error.message);
+    setError(!error ? "" : error.code === "23505" ? "That name already exists." : error.message);
     await load();
     return !error;
+  }
+  /** Shows what would go, then asks for the name before anything is deleted. */
+  async function remove(kind: string, id: string, name: string, paper?: number) {
+    setError("");
+    try {
+      const args = { p_kind: kind, p_id: id, p_paper: paper ?? null };
+      const n = await rpc<{ questions: number; kept: number }>("admin_delete_curriculum", { ...args, p_dry_run: true });
+      const typed = prompt(`Delete "${name}" and everything inside it? ${n.questions} questions will be deleted${kind === "chapter" || kind === "paper" || kind === "subject" ? ", with its notes" : ""}.${n.kept ? ` ${n.kept} of them are in students' past tests, exams or matches: they disappear from the app but stay in those results.` : ""} This cannot be undone.\n\nType DELETE to confirm.`);
+      if (typed?.trim().toUpperCase() !== "DELETE") return;
+      await rpc("admin_delete_curriculum", { ...args, p_dry_run: false });
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    await load();
   }
   const tools = (table: string, id: string, name: string) => (
     <span className="flex gap-1">
       <button className="btn" aria-label={`Rename ${name}`} onClick={() => { const n = prompt("New name", name)?.trim(); if (n) run(supabase.from(table).update({ name: n }).eq("id", id)); }}>✎</button>
-      {me.role === "admin" && <button className="btn" aria-label={`Delete ${name}`} onClick={() => { if (confirm(`Delete "${name}" and everything inside it?`)) run(supabase.from(table).delete().eq("id", id)); }}>✕</button>}
+      {me.role === "admin" && <button className="btn" aria-label={`Delete ${name}`} onClick={() => remove(table.slice(0, -1), id, name)}>✕</button>}
     </span>
   );
 
@@ -68,6 +82,11 @@ function Curriculum() {
                 const name = prompt(`New curriculum version of ${s.name}. Chapters and topics are copied, questions stay with the old one. Name it:`, "NCTB ")?.trim();
                 if (name && name !== "NCTB") run(supabase.rpc("admin_new_curriculum_version", { p_subject: s.id, p_curriculum: name, p_year: prompt("Academic year (optional)") ?? "" }));
               }}>New version</button>}
+            </div>
+          )}
+          {me.role === "admin" && (
+            <div className="flex flex-wrap gap-2">
+              {[1, 2].filter((p) => s.chapters.some((c) => c.paper === p)).map((p) => <button key={p} className="btn" onClick={() => remove("paper", s.id, `${s.name} Paper ${p}`, p)}>Delete Paper {p}</button>)}
             </div>
           )}
           {s.chapters.map((c) => (

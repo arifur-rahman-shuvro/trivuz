@@ -6,7 +6,7 @@ export type Chapter = { id: string; name: string; paper: number | null; position
 export type Subject = { id: string; level: string; name: string; group_name: string | null; position: number; curriculum?: string; academic_year?: string | null; optional?: boolean; archived?: boolean; chapters: Chapter[] };
 
 export async function loadTree(): Promise<Subject[]> {
-  const { data, error } = await supabase.from("subjects").select("*, chapters(*, topics(*, subtopics(*)))").order("level").order("position").order("created_at");
+  const { data, error } = await supabase.from("subjects").select("*, chapters(*, topics(*, subtopics(*)))").neq("curriculum", "trash").order("level").order("position").order("created_at");
   if (error) throw new Error(error.message);
   const byOrder = (a: any, b: any) => a.position - b.position || a.created_at.localeCompare(b.created_at);
   for (const s of data as any[]) {
