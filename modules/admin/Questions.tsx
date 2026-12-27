@@ -11,6 +11,7 @@ import { blank, type Draft, type toItem } from "@/lib/form";
 import TopicPicker, { findPath } from "./TopicPicker";
 import { loadTree, type Subject } from "@/lib/curriculum";
 import { rpc, supabase } from "@/lib/supabase";
+import Duplicates from "./Duplicates";
 
 type Version = { stem: string; stimulus: string | null; statements: string[]; options: string[]; correct: number; explanation: string | null; option_explanations: string[]; difficulty: string; source: string | null; board: string | null; year: number | null; steps?: string[]; suggested_time_limit_seconds?: number; time_source?: string };
 type Row = { id: string; status: string; review_note: string | null; group_id: string | null; subtopic_id?: string | null; v: Version };
@@ -34,14 +35,25 @@ function Questions() {
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   const [history, setHistory] = useState<{ id: string; list: (Version & { id: string; version: number; created_at: string })[] } | null>(null);
   useEffect(() => { loadTree().then(setTree, (e) => setError(e.message)); }, []);
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [finding, setFinding] = useState(false);
 
   const load = useCallback(async () => {
     let query = supabase.from("questions").select("id,status,review_note,group_id,subtopic_id,v:question_versions!questions_current_version_id_fkey(*)");
     if (topic) query = query.eq("topic_id", topic);
+    query = query.eq("removed", false);
+    // Asked from the server, so old archived questions are found too, not only those among the latest 500.
+    if (status !== "all") query = query.eq("status", status);
     const { data, error } = await query.order("created_at", { ascending: false }).limit(500);
     if (error) setError(error.message);
     else setRows(data as unknown as Row[]);
-  }, [topic]);
+    const found = await Promise.all(["draft", "published", "archived"].map(async (s) => {
+      let count = supabase.from("questions").select("id", { count: "exact", head: true }).eq("removed", false).eq("status", s);
+      if (topic) count = count.eq("topic_id", topic);
+      return [s, (await count).count ?? 0] as const;
+    }));
+    setCounts(Object.fromEntries(found));
+  }, [topic, status]);
   useEffect(() => { load(); }, [load]);
 
   async function setStatus(id: string, status: string) {
@@ -127,6 +139,7 @@ function Questions() {
   }
   /** Saves the chosen topic in the same shape that "Add questions" accepts. */
   function download() {
+    if (status !== "all") return setError("Choose All before downloading.");
     const path = findPath(tree, topic)!;
     const questions = rows.filter((r) => r.status !== "archived").reverse().map((r) => ({ ...JSON.parse(asJson(r)), ...(r.group_id && { group: r.group_id }), ...(r.subtopic_id && { subtopic: subtopics.find((x) => x.id === r.subtopic_id)?.name }) }));
     const url = URL.createObjectURL(new Blob([JSON.stringify({ ...path, questions }, null, 2)], { type: "application/json" }));
@@ -153,6 +166,7 @@ function Questions() {
           ) : (
             <div className="flex gap-2 flex-wrap">
               {(reviewer || r.status === "draft") && <button className="btn" onClick={() => setEditing(r.id)}>Edit</button>}
+              {reviewer && r.status === "archived" && <button className="btn" onClick={() => setStatus(r.id, "draft")}>Restore to draft</button>}
               {reviewer && r.status !== "published" && <button className="btn" onClick={() => setStatus(r.id, "published")}>Publish</button>}
               {reviewer && r.status === "published" && <button className="btn" onClick={() => setStatus(r.id, "draft")}>Unpublish</button>}
               {reviewer && r.status !== "archived" && <button className="btn" onClick={() => setStatus(r.id, "archived")}>Archive</button>}
@@ -186,15 +200,16 @@ function Questions() {
       {error && <p className="error" role="alert">{error}</p>}
       <div className="grid gap-2 lg:grid-cols-[1fr_auto]">
         <input className="input" type="search" placeholder="Search question or option text" aria-label="Search questions" value={search} onChange={(e) => setSearch(e.target.value)} />
-        <div className="flex gap-1 overflow-x-auto" role="group" aria-label="Status">
+        <div className="flex flex-wrap gap-1" role="group" aria-label="Status">
           {[["all", "All"], ["draft", "Drafts"], ["published", "Published"], ["archived", "Archived"]].map(([v, l]) => (
-            <button key={v} className={`btn whitespace-nowrap !px-3 ${status === v ? "chip-on" : ""}`} aria-pressed={status === v} onClick={() => { setFilter(v); setTicked(new Set()); }}>{l}{v !== "all" && ` ${rows.filter((r) => r.status === v).length}`}</button>
+            <button key={v} className={`btn whitespace-nowrap !px-3 ${status === v ? "chip-on" : ""}`} aria-pressed={status === v} onClick={() => { setFilter(v); setTicked(new Set()); }}>{l}{v !== "all" && ` ${counts[v] ?? 0}`}</button>
           ))}
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <p className="muted mr-auto">{shown.length} questions{!topic && " (searching the latest 500)"}</p>
         {reviewer && drafts.length > 0 && <button className="btn btn-primary" onClick={publishDrafts}>Publish {drafts.length} drafts shown</button>}
+        <button className="btn" aria-expanded={finding} onClick={() => setFinding(!finding)}>Find near duplicates</button>
         {topic && rows.length > 0 && <button className="btn" onClick={download}>Download this topic (JSON)</button>}
       </div>
       {reviewer && shown.length > 0 && (
@@ -208,6 +223,7 @@ function Questions() {
           </>}
         </div>
       )}
+      {finding && <Duplicates reviewer={reviewer} onChange={load} />}
       <div className="studio">
         <ul className="studio-list" aria-label="Question list">
           {shown.map((r) => (

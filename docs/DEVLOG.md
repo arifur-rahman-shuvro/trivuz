@@ -180,3 +180,11 @@ multiple-answer questions (the schema and SSC/HSC papers use one answer); a sepa
 - Migration `import_batches` (additive).
 - Not built: near-duplicate (fuzzy) detection, storage usage screen, unused-picture cleanup, picture cropping or replacing inside the review, saving a half-reviewed package.
 - Checked with a mocked server and a made-up package; no real AI output or real upload has been tried.
+
+## Near duplicates, curriculum delete, archived questions
+
+- Near-duplicate check (`lib/similar.ts`): warnings in the package review, and "Find near duplicates" on Questions.
+- Deleting a subject, paper, chapter, topic or subtopic deletes its questions. Questions in past tests, exams or matches are
+  archived, marked `removed` and moved to a hidden holding topic, so results stay. Admin only, type DELETE to confirm.
+- Archived filter asks the server, counts are exact, tabs wrap on phones, "Restore to draft" added.
+- Migration `delete_curriculum`.

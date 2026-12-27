@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { failed, readPackage, sha256, toPayload, type Asset, type Item, type Package } from "@/lib/package";
 import { rpc, supabase } from "@/lib/supabase";
+import { bankTexts } from "@/lib/bank";
+import { nearDuplicates } from "@/lib/similar";
 import Rich from "@/ui/Rich";
 import { Zoom } from "@/ui/Zoom";
 
@@ -94,6 +96,13 @@ export default function PackageImport({ reviewer, onImported }: { reviewer: bool
         }
       }
       for (const item of next.items) for (const { asset } of item.assets) if (bad.has(asset.id)) item.issues.push({ level: "error", message: `"${asset.file}" is damaged.` });
+      setBusy("Looking for near duplicates…");
+      const incoming = next.items.map((i) => ({ id: String(i.n), stem: String(i.question.question ?? ""), stimulus: String(i.question.stimulus ?? ""), statements: Array.isArray(i.question.statements) ? i.question.statements.map(String) : [], options: Array.isArray(i.question.options) ? i.question.options.map(String) : [] }));
+      const bank = await bankTexts();
+      const stems = new Map([...bank, ...incoming].map((q) => [q.id, q.stem]));
+      for (const m of nearDuplicates(incoming, bank)) {
+        next.items[Number(m.a) - 1].issues.push({ level: "warning", message: `${Math.round(m.score * 100)}% like ${Number(m.b) ? `question ${m.b} in this package` : "one already in the bank"}: “${stems.get(m.b)!.slice(0, 120)}”. Skip it if it is the same.` });
+      }
       setPkg(next); setJson(text); setSizes(seen); setSkip(skipped); setShown(20);
       await dryRun(next, skipped);
     } catch (e) {
