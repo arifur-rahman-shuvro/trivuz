@@ -44,6 +44,18 @@ begin
   r := public.admin_delete_curriculum('subject', subj, null, false);
   if (r->>'questions')::int <> 2 or (r->>'kept')::int <> 0 then raise exception 'subject delete: %', r; end if;
 
+  r := public.admin_import(p, true, false);
+  select id into used from public.questions where not removed order by created_at desc, id limit 1;
+  r := public.admin_delete_questions(array[used]);
+  if (r->>'removed')::int <> 1 or exists (select 1 from public.questions where id = used) then raise exception 'delete one: %', r; end if;
+  r := public.admin_import(jsonb_set(p, '{questions,1,answer}', '"Z"'), true, true);
+  if (r->'errors'->0->>'block')::int <> 1 or (r->'errors'->0->>'q')::int <> 2 then raise exception 'position: %', r; end if;
+  select q2.id into used from public.questions q2 join public.session_questions y on y.question_id = q2.id limit 1;
+  if used is not null then
+    r := public.admin_delete_questions(array[used]);
+    if not exists (select 1 from public.questions where id = used and removed) then raise exception 'used deleted: %', r; end if;
+  end if;
+  if has_function_privilege('anon', 'public.admin_delete_questions(uuid[])', 'execute') then raise exception 'anon can delete questions'; end if;
   if has_function_privilege('anon', 'public.admin_delete_curriculum(text,uuid,int,boolean)', 'execute') then raise exception 'anon can delete'; end if;
   raise exception 'PASSED';
 end $t$;

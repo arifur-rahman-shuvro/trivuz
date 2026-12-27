@@ -5,9 +5,11 @@ import { rpc, supabase } from "@/lib/supabase";
 import { bankTexts } from "@/lib/bank";
 import { nearDuplicates } from "@/lib/similar";
 import Rich from "@/ui/Rich";
+import { Fix } from "./ProblemCard";
+import type { Raw } from "@/lib/import";
 import { Zoom } from "@/ui/Zoom";
 
-type Note = { item: string; message: string };
+type Note = { item: string; message: string; block?: number; q?: number };
 type Result = { valid: number; inserted: number; errors: Note[]; duplicates: Note[]; created: string[]; reused_id?: boolean };
 type Batch = { id: string; package_id: string; created_at: string; questions: number; skipped: number; duplicates: number; pictures: number; status: string; removed: number | null; archived: number | null };
 type Picked = { json?: File; zip?: File };
@@ -60,7 +62,8 @@ export default function PackageImport({ reviewer, onImported }: { reviewer: bool
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
   const [shown, setShown] = useState(20);
-  const [editing, setEditing] = useState<{ n: number; text: string } | null>(null);
+  const [notes, setNotes] = useState<Map<number, string[]>>(new Map());
+  const [copies, setCopies] = useState<number[]>([]);
   const [batches, setBatches] = useState<Batch[]>([]);
 
   const load = () => supabase.from("import_batches").select("*").order("created_at", { ascending: false }).limit(30).then(({ data }) => setBatches((data as Batch[]) ?? []));
@@ -81,7 +84,7 @@ export default function PackageImport({ reviewer, onImported }: { reviewer: bool
   /** Reads the files here, then asks the server to try the import without saving anything. */
   async function check(text: string, skipped = new Set<number>()) {
     if (!picked.zip) return;
-    setBusy("Checking…"); setError(""); setResult(null); setEditing(null);
+    setBusy("Checking…"); setError(""); setResult(null);
     try {
       const next = await readPackage(text, await picked.zip.arrayBuffer());
       const seen = new Map<string, string>(), bad = new Set<string>();
@@ -114,9 +117,23 @@ export default function PackageImport({ reviewer, onImported }: { reviewer: bool
 
   /** The server check runs only once every question still included is free of errors. */
   async function dryRun(next: Package, skipped: Set<number>) {
-    setResult(null);
+    setResult(null); setNotes(new Map()); setCopies([]);
     if (next.errors.length || next.items.some((i) => !skipped.has(i.n) && failed(i)) || skipped.size === next.items.length) return;
-    setResult(await send(next, skipped, true));
+    const r = await send(next, skipped, true);
+    setResult(r);
+    // The server names questions by their place in what was sent; put each note on its own question.
+    const { order } = toPayload(next, skipped, publicUrl);
+    const found = new Map<number, string[]>(), twins: number[] = [];
+    for (const [list, duplicate] of [[r.errors, false], [r.duplicates, true]] as const) {
+      for (const note of list) {
+        const n = order[(note.block ?? 0) - 1]?.[(note.q ?? 0) - 1];
+        if (!n) continue;
+        if (duplicate) twins.push(n);
+        found.set(n, [...(found.get(n) ?? []), duplicate ? "Already in the question bank (it will be left out)." : note.message]);
+      }
+    }
+    setNotes(found); setCopies(twins);
+    if (r.errors.length) setFilter("errors");
   }
   async function send(next: Package, skipped: Set<number>, dry: boolean) {
     const { payload, pictures } = toPayload(next, skipped, publicUrl);
@@ -148,17 +165,13 @@ export default function PackageImport({ reviewer, onImported }: { reviewer: bool
     setBusy("");
   }
 
-  function saveEdit() {
-    try {
-      const data = JSON.parse(json.replace(/^\uFEFF/, ""));
-      const value = JSON.parse(editing!.text);
-      let n = 0;
-      for (const block of data.blocks) if (Array.isArray(block?.questions)) for (let i = 0; i < block.questions.length; i++) if (++n === editing!.n) block.questions[i] = value;
-      check(JSON.stringify(data), skip);
-    } catch (e) {
-      setError("This is not valid JSON: " + (e as Error).message);
-    }
+  function save(n: number, value: Raw) {
+    const data = JSON.parse(json.replace(/^\uFEFF/, ""));
+    let at = 0;
+    for (const block of data.blocks) if (Array.isArray(block?.questions)) for (let i = 0; i < block.questions.length; i++) if (++at === n) block.questions[i] = value;
+    check(JSON.stringify(data), skip);
   }
+  const remove = (numbers: number[]) => reskip(new Set([...skip, ...numbers]));
 
   async function undo(b: Batch) {
     if (!confirm(`Undo "${b.package_id}"? Questions nobody has used are deleted; the rest are archived.`)) return;
@@ -167,8 +180,9 @@ export default function PackageImport({ reviewer, onImported }: { reviewer: bool
   }
 
   const bad = pkg?.items.filter((i) => !skip.has(i.n) && failed(i)) ?? [];
+  const wrong = (i: Item) => failed(i) || notes.has(i.n);
   const warned = pkg?.items.filter((i) => i.issues.some((x) => x.level === "warning")) ?? [];
-  const list = !pkg ? [] : filter === "errors" ? pkg.items.filter(failed) : filter === "warnings" ? warned : filter === "skipped" ? pkg.items.filter((i) => skip.has(i.n)) : pkg.items;
+  const list = !pkg ? [] : filter === "errors" ? pkg.items.filter((i) => wrong(i) && !skip.has(i.n)) : filter === "warnings" ? warned : filter === "deleted" ? pkg.items.filter((i) => skip.has(i.n)) : pkg.items;
   const ready = !!pkg && !!result && !result.inserted && !result.errors.length && result.valid > 0 && !bad.length;
 
   const card = (item: Item) => {
@@ -178,6 +192,7 @@ export default function PackageImport({ reviewer, onImported }: { reviewer: bool
       <article key={item.n} className="border-t pt-2 space-y-1" style={{ borderColor: "var(--line)", opacity: skip.has(item.n) ? 0.55 : 1 }}>
         <p className="muted">{[topic, String(q.difficulty ?? "")].filter(Boolean).join(" · ")}</p>
         {item.issues.map((x, i) => <p key={i} className={x.level === "error" ? "error" : "muted"}>{x.level === "error" ? "Error: " : "Check: "}{x.message}</p>)}
+        {notes.get(item.n)?.map((m, i) => <p key={`s${i}`} className="error">{m}</p>)}
         {!!q.stimulus && <div className="muted"><Rich text={String(q.stimulus)} /></div>}
         <div className="font-medium">{item.n}. <Rich text={String(q.question ?? "")} /></div>
         {Array.isArray(q.statements) && q.statements.map((s, i) => <div key={i} className="pl-4"><Rich text={String(s)} /></div>)}
@@ -193,17 +208,9 @@ export default function PackageImport({ reviewer, onImported }: { reviewer: bool
             ))}
           </div>
         )}
-        {editing?.n === item.n ? (
-          <div className="space-y-2">
-            <textarea className="input font-mono text-sm" rows={14} spellCheck={false} aria-label={`Question ${item.n} JSON`} value={editing.text} onChange={(e) => setEditing({ n: item.n, text: e.target.value })} />
-            <div className="flex gap-2"><button className="btn btn-primary" onClick={saveEdit}>Save and check</button><button className="btn" onClick={() => setEditing(null)}>Cancel</button></div>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            <button className="btn" disabled={!!busy} onClick={() => setEditing({ n: item.n, text: JSON.stringify(q, null, 2) })}>Edit</button>
-            <label className="flex items-center gap-2 min-h-11 px-2"><input type="checkbox" disabled={!!busy} checked={skip.has(item.n)} onChange={() => { const next = new Set(skip); if (!next.delete(item.n)) next.add(item.n); reskip(next); }} />Skip</label>
-          </div>
-        )}
+        {skip.has(item.n)
+          ? <button className="btn" disabled={!!busy} onClick={() => { const next = new Set(skip); next.delete(item.n); reskip(next); }}>Put back</button>
+          : <Fix q={q} busy={!!busy} onSave={(value) => save(item.n, value)} onDelete={() => remove([item.n])} />}
       </article>
     );
   };
@@ -231,7 +238,7 @@ export default function PackageImport({ reviewer, onImported }: { reviewer: bool
         {error && <p className="error" role="alert">{error}</p>}
         {result && result.inserted > 0 && (
           <div className="success" role="status">
-            <p>{result.inserted} questions added{reviewer && publish ? " and published" : " as drafts"}{skip.size > 0 && `, ${skip.size} skipped`}{result.duplicates.length > 0 && `, ${result.duplicates.length} duplicates left out`}.</p>
+            <p>{result.inserted} questions added{reviewer && publish ? " and published" : " as drafts"}{skip.size > 0 && `, ${skip.size} deleted`}{result.duplicates.length > 0 && `, ${result.duplicates.length} duplicates left out`}.</p>
             <a className="underline" href="/admin/questions">Open the question list</a>
           </div>
         )}
@@ -240,22 +247,27 @@ export default function PackageImport({ reviewer, onImported }: { reviewer: bool
       {pkg && (
         <section className="card space-y-2" aria-label="Review">
           <h2 className="font-semibold">Review “{pkg.id}”</h2>
-          <p className="muted">{pkg.items.length} questions · {pkg.items.filter((i) => !failed(i)).length} without errors · {warned.length} to check · {pkg.assets.length} pictures ({kb(pkg.assets.reduce((n, a) => n + a.bytes.length, 0))}), {pkg.unused.length} unused · {skip.size} skipped</p>
+          <p className="muted">{pkg.items.length} questions · {pkg.items.filter((i) => !failed(i)).length} without errors · {warned.length} to check · {pkg.assets.length} pictures ({kb(pkg.assets.reduce((n, a) => n + a.bytes.length, 0))}), {pkg.unused.length} unused · {skip.size} deleted</p>
           {pkg.errors.map((m, i) => <p key={i} className="error" role="alert">{m}</p>)}
           {pkg.warnings.map((m, i) => <p key={i} className="muted">Check: {m}</p>)}
           {result?.reused_id && <p className="error">This package ID was used before with different questions.</p>}
           {!!result?.created?.length && <p className="muted"><b>Will be created in Curriculum:</b> {result.created.join(", ")}</p>}
-          {result && result.errors.length > 0 && <div className="error" role="alert"><b>The server found problems:</b><ul>{result.errors.map((n, i) => <li key={i}>{n.item}: {n.message}</li>)}</ul></div>}
-          {result && result.duplicates.length > 0 && <div className="muted"><b>{result.duplicates.length} already in the question bank (will be left out):</b><ul>{result.duplicates.map((n, i) => <li key={i}>{n.item}: {n.message}</li>)}</ul></div>}
+          {result && result.errors.length > 0 && <div className="error" role="alert"><b>The server found problems.</b> They are marked on the questions below.<ul>{result.errors.filter((n) => !n.q).map((n, i) => <li key={i}>{n.item}: {n.message}</li>)}</ul></div>}
+          {copies.length > 0 && (
+            <div className="space-y-2">
+              <p className="muted">{copies.length} already in the question bank. They will be left out.</p>
+              <button className="btn" disabled={!!busy} onClick={() => remove(copies)}>Delete the {copies.length} duplicates</button>
+            </div>
+          )}
           {bad.length > 0 && !pkg.errors.length && (
             <div className="space-y-2">
-              <p className="error">{bad.length} {bad.length === 1 ? "question has" : "questions have"} errors. Fix them, or skip them to import the rest.</p>
-              <button className="btn" disabled={!!busy} onClick={() => reskip(new Set([...skip, ...bad.map((i) => i.n)]))}>Skip the {bad.length} with errors</button>
+              <p className="error">{bad.length} {bad.length === 1 ? "question has" : "questions have"} errors. Edit them, or delete them to import the rest.</p>
+              <button className="btn" disabled={!!busy} onClick={() => remove(bad.map((i) => i.n))}>Delete the {bad.length} with errors</button>
             </div>
           )}
           <button className="btn btn-primary w-full" disabled={!!busy || !ready} onClick={approve}>{ready ? `Approve and add ${result!.valid} ${result!.valid === 1 ? "question" : "questions"}` : "Approve and add"}</button>
           <div className="flex gap-1 overflow-x-auto" role="group" aria-label="Show">
-            {[["all", "All"], ["errors", "Errors"], ["warnings", "To check"], ["skipped", "Skipped"]].map(([v, l]) => (
+            {[["all", "All"], ["errors", "Problems"], ["warnings", "To check"], ["deleted", "Deleted"]].map(([v, l]) => (
               <button key={v} className={`btn whitespace-nowrap !px-3 ${filter === v ? "chip-on" : ""}`} aria-pressed={filter === v} onClick={() => { setFilter(v); setShown(20); }}>{l}</button>
             ))}
           </div>

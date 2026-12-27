@@ -64,6 +64,16 @@ function Questions() {
       setError((e as Error).message);
     }
   }
+  async function remove(ids: string[]) {
+    if (!confirm(`Delete ${ids.length === 1 ? "this question" : `${ids.length} questions`} for good? This cannot be undone.`)) return;
+    try {
+      await rpc("admin_delete_questions", { p_ids: ids });
+      setTicked(new Set());
+      load();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
   async function save(id: string, item: ReturnType<typeof toItem>) {
     await rpc("admin_update_question", { p_question: id, p_item: item });
     setEditing(null);
@@ -170,6 +180,7 @@ function Questions() {
               {reviewer && r.status !== "published" && <button className="btn" onClick={() => setStatus(r.id, "published")}>Publish</button>}
               {reviewer && r.status === "published" && <button className="btn" onClick={() => setStatus(r.id, "draft")}>Unpublish</button>}
               {reviewer && r.status !== "archived" && <button className="btn" onClick={() => setStatus(r.id, "archived")}>Archive</button>}
+              {me.role === "admin" && <button className="btn" onClick={() => remove([r.id])}>Delete</button>}
               <button className="btn" aria-expanded={history?.id === r.id} onClick={() => showHistory(r.id)}>Versions</button>
             </div>
           )}
@@ -220,10 +231,11 @@ function Questions() {
             <button className="btn" onClick={() => bulk("publish")}>Publish</button>
             <button className="btn" onClick={() => bulk("unpublish")}>Unpublish</button>
             <button className="btn" onClick={() => bulk("archive")}>Archive</button>
+            {me.role === "admin" && <button className="btn" onClick={() => remove(chosen.map((r) => r.id))}>Delete</button>}
           </>}
         </div>
       )}
-      {finding && <Duplicates reviewer={reviewer} onChange={load} />}
+      {finding && <Duplicates reviewer={reviewer} admin={me.role === "admin"} onChange={load} />}
       <div className="studio">
         <ul className="studio-list" aria-label="Question list">
           {shown.map((r) => (
