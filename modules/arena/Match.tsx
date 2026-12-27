@@ -17,6 +17,7 @@ import LevelCard from "@/ui/LevelCard";
 import { rpc } from "@/lib/supabase";
 import { breakdown, type Points } from "@/lib/score";
 import { FORMATS, MODES, clock, place, type Match, type Player } from "@/lib/arena";
+import { CompactLoader } from "@/ui/loader/TrivuzLoader";
 
 const ROMAN = ["i", "ii", "iii", "iv", "v", "vi"];
 const letters = (text: string) => (/[\u0980-\u09FF]/.test(text) ? ["ক", "খ", "গ", "ঘ", "ঙ", "চ"] : ["A", "B", "C", "D", "E", "F"]);
@@ -163,6 +164,7 @@ function Room({ id, kind, scope }: { id: string; kind: string | null; scope: str
         {title}
         <section className="card text-center space-y-2" role="status">
           <Radar><Avatar me={face(m.players.find((p) => p.me) ?? m.players[0])} large /></Radar>
+          <CompactLoader label="Waiting for players" size={96} />
           <h1 className="text-2xl font-bold">Waiting for players</h1>
           <p>{m.players.length} of {m.size} joined{m.mode === "ffa" ? " (starts with 3 after 30 seconds)" : ""}</p>
           <p className="muted">Keep this screen open. There are no bots, so it starts when another student joins.</p>
