@@ -90,7 +90,7 @@ export default function AdminShell({ children, perm = "staff" }: { children: Rea
                 {can(me.role, perm) ? children : <p className="error">Your role cannot open this page.</p>}
               </main>
             </div>
-            <div className="fixed inset-x-0 bottom-0 z-20 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+            <div className="dock fixed inset-x-0 bottom-0 z-20 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
               <nav aria-label="Admin" className="nav-bar" style={{ gridTemplateColumns: `repeat(${slots.length},1fr)` }}>
                 <span aria-hidden="true" className="nav-slot" style={{ ["--i" as string]: active, width: `calc((100% - 12px) / ${slots.length})` }} />
                 {slots.map((s, i) => (

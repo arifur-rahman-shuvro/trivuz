@@ -198,3 +198,7 @@ multiple-answer questions (the schema and SSC/HSC papers use one answer); a sepa
 ## 3D network loader
 
 Added the Trivuz network loading screen (see `docs/LOADER.md`): full screen on open, small loader between screens, compact loader while waiting for a match, admin preview at `/admin/loader`. No database change. Checked: typecheck, unit tests, build, and browser screenshots at 390 and 1440 px with mocked data. Not checked on a real phone.
+
+## New look
+
+Restyled the whole app after a dashboard reference the owner supplied: soft white pages, rounded pastel cards, a floating navy menu (top on large screens, bottom on phones), and a three-column Home with a weekly/monthly activity chart and a week strip built from real answers. Menu items, order and routes are unchanged. No database change. Primary buttons are navy because white on the reference lavender is too faint to read. Checked: typecheck, unit tests, build, screenshots with mocked data at 360 to 1440 px, light and dark. Not checked on a real phone.

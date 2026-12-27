@@ -59,21 +59,21 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       return (
         <MeContext.Provider value={me}>
           <a href="#main" className="skip btn btn-primary">Skip to content</a>
-          <div className="frame mx-auto min-h-dvh max-w-[1360px] lg:grid print:block" data-rail={rail ? "1" : undefined}>
-            <aside className="lg:sticky lg:top-0 lg:h-dvh lg:border-r lg:border-[var(--line)] lg:p-4 lg:flex lg:flex-col">
-              <Link href="/" aria-label="ত্রিভুজ home" className={`hidden lg:block text-2xl font-bold mb-6 ${rail ? "text-center" : "px-3"}`} style={{ color: "var(--accent)" }}>{rail ? "△" : "ত্রিভুজ"}</Link>
-              <div className={`fixed inset-x-0 bottom-0 z-20 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:p-0 ${focus ? "max-lg:hidden" : ""}`}>
+          <div className="student-frame mx-auto min-h-dvh max-w-[1440px]" data-rail={rail ? "1" : undefined}>
+            <aside className="topbar">
+              <Link href="/" aria-label="ত্রিভুজ home" className="brand hidden lg:flex"><span className="brand-mark" aria-hidden="true">△</span>ত্রিভুজ</Link>
+              <div className={`dock fixed inset-x-0 bottom-0 z-20 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:p-0 ${focus ? "max-lg:hidden" : ""}`}>
                 <BottomNav />
               </div>
-              <div className="side-foot hidden lg:flex mt-auto flex-col gap-1">
-                {wide && <Bell prefs={me.notify} wide={!rail} />}{account(!rail)}
-                <RailToggle rail={rail} onClick={collapse} />
+              <div className="side-foot hidden lg:flex">
+                {wide && <Bell prefs={me.notify} />}{account(true)}
+                <RailToggle rail={rail} onClick={collapse} what="menu" />
               </div>
             </aside>
             <div className={`min-w-0 ${focus ? "pb-6" : "pb-28 lg:pb-8"}`}>
               {!focus && (
-                <header className="lg:hidden px-4 pt-3 flex items-center justify-between">
-                  <Link href="/" className="text-2xl font-bold" style={{ color: "var(--accent)" }}>ত্রিভুজ</Link>
+                <header className="mobile-top lg:hidden">
+                  <Link href="/" className="brand"><span className="brand-mark" aria-hidden="true">△</span>ত্রিভুজ</Link>
                   <div className="flex items-center gap-2">{wide === false && <Bell prefs={me.notify} />}{account(false)}</div>
                 </header>
               )}
