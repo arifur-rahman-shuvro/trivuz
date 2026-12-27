@@ -21,7 +21,7 @@ function Sources() {
       <p className="muted">Where questions came from, taken from the “source” field. Renaming fixes the spelling everywhere; giving two sources the same name merges them.</p>
       {error && <p className="error" role="alert">{error}</p>}
       {!rows && !error && <Skeleton />}
-      {rows?.length === 0 && <p className="card muted">No questions yet.</p>}
+      {rows?.length === 0 && <p className="card muted empty">No questions yet.</p>}
       {rows?.map((r) => (
         <article key={r.source} className="card flex justify-between items-center gap-3">
           <div className="min-w-0"><b className="break-words">{r.source || "No source given"}</b><p className="muted">{r.n} questions · {r.published} published</p></div>

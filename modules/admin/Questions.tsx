@@ -180,7 +180,7 @@ function Questions() {
               {reviewer && r.status !== "published" && <button className="btn" onClick={() => setStatus(r.id, "published")}>Publish</button>}
               {reviewer && r.status === "published" && <button className="btn" onClick={() => setStatus(r.id, "draft")}>Unpublish</button>}
               {reviewer && r.status !== "archived" && <button className="btn" onClick={() => setStatus(r.id, "archived")}>Archive</button>}
-              {me.role === "admin" && <button className="btn" onClick={() => remove([r.id])}>Delete</button>}
+              {me.role === "admin" && <button className="btn btn-danger" onClick={() => remove([r.id])}>Delete</button>}
               <button className="btn" aria-expanded={history?.id === r.id} onClick={() => showHistory(r.id)}>Versions</button>
             </div>
           )}
@@ -231,7 +231,7 @@ function Questions() {
             <button className="btn" onClick={() => bulk("publish")}>Publish</button>
             <button className="btn" onClick={() => bulk("unpublish")}>Unpublish</button>
             <button className="btn" onClick={() => bulk("archive")}>Archive</button>
-            {me.role === "admin" && <button className="btn" onClick={() => remove(chosen.map((r) => r.id))}>Delete</button>}
+            {me.role === "admin" && <button className="btn btn-danger" onClick={() => remove(chosen.map((r) => r.id))}>Delete</button>}
           </>}
         </div>
       )}

@@ -103,7 +103,7 @@ function History({ quests, bosses }: { quests: Data; bosses: Bosses }) {
     <>
       <section className="card">
         <h2 className="font-semibold">Battles</h2>
-        {!bosses.results.length && <p className="muted">No battles yet.</p>}
+        {!bosses.results.length && <p className="muted empty">No battles yet.</p>}
         {bosses.results.map((r) => (
           <a key={r.session_id} href={`/session?id=${r.session_id}`} className="flex justify-between gap-2 py-2 border-t" style={{ borderColor: "var(--line)" }}>
             <span>{r.won ? (r.medal ? <Medal kind={r.medal} /> : <Icon name="check" label="Won" />) : <Icon name="cross" label="Lost" />} <span className="capitalize">{r.key}</span>{r.scope_name && ` · ${r.scope_name}`}<span className="muted block text-xs capitalize">{r.tier} · {new Date(r.finished_at).toLocaleString()}</span></span>

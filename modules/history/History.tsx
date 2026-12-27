@@ -23,7 +23,7 @@ function History() {
       </div>
       {error && <p className="error">{error}</p>}
       {!rows && !error && <Skeleton />}
-      {rows && !shown.length && <p className="muted">No tests here yet. <Link href="/practice" className="underline">Start practising</Link></p>}
+      {rows && !shown.length && <p className="muted empty">No tests here yet. <Link href="/practice" className="underline">Start practising</Link></p>}
       <SessionList rows={shown} />
       {!!rows?.length && <p className="muted">Your latest 30 tests.</p>}
     </>

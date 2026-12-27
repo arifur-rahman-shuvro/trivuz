@@ -39,7 +39,7 @@ export default function Duplicates({ reviewer, admin, onChange }: { reviewer: bo
       {error && <p className="error" role="alert">{error}</p>}
       {!found && !error && <p className="muted" role="status">Comparing all questions…</p>}
       {found?.pairs.length === 0 && <p className="muted">No near duplicates found.</p>}
-      {admin && copies.length > 1 && <button className="btn" onClick={() => act(copies, true)}>Delete {copies.length} exact copies (one of each stays)</button>}
+      {admin && copies.length > 1 && <button className="btn btn-danger" onClick={() => act(copies, true)}>Delete {copies.length} exact copies (one of each stays)</button>}
       {found?.pairs.slice(0, 30).map((m) => (
         <div key={m.a + m.b} className="border-t pt-2 space-y-2" style={{ borderColor: "var(--line)" }}>
           <p className="muted">{Math.round(m.score * 100)}% alike</p>
@@ -51,7 +51,7 @@ export default function Duplicates({ reviewer, admin, onChange }: { reviewer: bo
                   <p className="font-medium"><Rich text={q.stem} /></p>
                   <p className="muted">{q.options.join(" · ")}</p>
                   <div className="flex flex-wrap gap-2">
-                    {admin && <button className="btn" onClick={() => act([id], true)}>Delete</button>}
+                    {admin && <button className="btn btn-danger" onClick={() => act([id], true)}>Delete</button>}
                     {reviewer && <button className="btn" onClick={() => act([id], false)}>Archive</button>}
                   </div>
                 </div>

@@ -36,7 +36,7 @@ function Badges({ p }: { p: Progression }) {
       <p className="muted">{won.size} of {all.filter((b) => b.active).length} unlocked</p>
       {trophies.length > 0 && <section className="card"><h2 className="font-semibold"><Icon name="trophy" /> Trophies</h2><p>{trophies.map((b) => b.name).join(" · ")}</p></section>}
       <Tabs tabs={SHOW} value={show} onChange={setShow} label="Which badges" />
-      {all.length > 0 && !shown.length && <section className="card"><Art kind="list" /><p className="muted text-center">No badges here yet.</p></section>}
+      {all.length > 0 && !shown.length && <section className="card"><Art kind="list" /><p className="muted text-center empty">No badges here yet.</p></section>}
       {shown.map((family) => {
         const have = p.metrics[family[0].metric] ?? 0;
         const next = family.find((b) => !won.has(b.key));
@@ -77,7 +77,7 @@ function Skills() {
   return (
     <>
       <p className="muted">Each topic fills up as more of its questions are answered correctly.</p>
-      {!subjects.length && <p className="card">No subjects yet.</p>}
+      {!subjects.length && <p className="card empty">No subjects yet.</p>}
       {subjects.map((s) => (
         <details key={s.id} className="card" open={subjects.length === 1}>
           <summary className="cursor-pointer min-h-11 content-center font-semibold">{s.level} · {s.name}</summary>

@@ -4,7 +4,7 @@ export type SessionRow = { id: string; mode: string; created_at: string; finishe
 
 export default function SessionList({ rows }: { rows: SessionRow[] }) {
   return (
-    <ul className="space-y-2">
+    <ul className="cards-grid">
       {rows.map((r) => (
         <li key={r.id}>
           <Link href={`/session?id=${r.id}`} className="card flex justify-between gap-3">

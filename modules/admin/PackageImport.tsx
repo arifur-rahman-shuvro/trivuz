@@ -272,7 +272,7 @@ export default function PackageImport({ reviewer, onImported }: { reviewer: bool
             ))}
           </div>
           {list.slice(0, shown).map(card)}
-          {list.length === 0 && <p className="muted">Nothing here.</p>}
+          {list.length === 0 && <p className="muted empty">Nothing here.</p>}
           {list.length > shown && <button className="btn w-full" onClick={() => setShown(shown + 20)}>Show more ({list.length - shown})</button>}
         </section>
       )}
@@ -287,7 +287,7 @@ export default function PackageImport({ reviewer, onImported }: { reviewer: bool
                   <p className="font-medium break-all">{b.package_id}</p>
                   <p className="muted">{new Date(b.created_at).toLocaleString()} · {b.questions} added · {b.pictures} pictures{b.skipped > 0 && ` · ${b.skipped} skipped`}{b.duplicates > 0 && ` · ${b.duplicates} duplicates`}{b.status === "rolled_back" && ` · undone (${b.removed} deleted, ${b.archived} archived)`}</p>
                 </div>
-                {reviewer && b.status === "completed" && <button className="btn" onClick={() => undo(b)}>Undo</button>}
+                {reviewer && b.status === "completed" && <button className="btn btn-danger" onClick={() => undo(b)}>Undo</button>}
               </li>
             ))}
           </ul>

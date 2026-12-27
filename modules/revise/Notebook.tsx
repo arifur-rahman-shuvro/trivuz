@@ -54,7 +54,7 @@ function Notebook() {
       </div>
       {error && <p className="error">{error}</p>}
       {!rows && !error && <Skeleton />}
-      {rows && !rows.length && <p className="muted">No mistakes yet.</p>}
+      {rows && !rows.length && <p className="muted empty">No mistakes yet.</p>}
       {shown.map((r, i) => (
         <article key={r.question_id} className="card space-y-2 break-inside-avoid">
           {(i === 0 || shown[i - 1].topic !== r.topic || shown[i - 1].chapter !== r.chapter) && <h2 className="font-semibold">{r.subject} · {r.chapter} · {r.topic}</h2>}

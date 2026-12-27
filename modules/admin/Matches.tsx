@@ -18,7 +18,7 @@ function Matches() {
       <p className="muted">Unusual patterns in Arena matches. A flag is a reason to look, not proof of cheating.</p>
       {error && <p className="error" role="alert">{error}</p>}
       {!rows && !error && <Skeleton />}
-      {rows?.length === 0 && <p className="card">Nothing suspicious so far.</p>}
+      {rows?.length === 0 && <p className="card empty">Nothing suspicious so far.</p>}
       {fast.length > 0 && <h2 className="font-semibold text-lg">Very fast right answers (7 days)</h2>}
       {fast.map((r) => (
         <article key={r.id} className="card"><b>{r.name}</b><p>{r.fast} of {r.answers} answers were right in under 2 seconds.</p></article>

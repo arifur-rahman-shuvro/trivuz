@@ -35,7 +35,7 @@ function Support() {
       ))}
       <h2 className="font-semibold text-lg">Questions to check</h2>
       <p className="muted">Shown after 20 students: under 20% answer right, or one wrong option beats the right one.</p>
-      {odd?.length === 0 && <p className="card">Nothing looks odd.</p>}
+      {odd?.length === 0 && <p className="card empty">Nothing looks odd.</p>}
       {odd?.map((q) => (
         <article key={q.id} className="card space-y-1">
           <div><Rich text={q.stem} /></div>

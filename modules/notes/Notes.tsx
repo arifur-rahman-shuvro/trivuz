@@ -19,7 +19,7 @@ function Notes() {
       {error && <p className="error" role="alert">Showing the copy saved on this device.</p>}
       <input className="input" type="search" placeholder="Search notes" aria-label="Search notes" value={search} onChange={(e) => setSearch(e.target.value)} />
       {!notes && <Skeleton />}
-      {notes && !shown.length && <p className="card muted">No notes here yet.</p>}
+      {notes && !shown.length && <p className="card muted empty">No notes here yet.</p>}
       <NoteList notes={shown} />
     </>
   );

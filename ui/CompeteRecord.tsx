@@ -25,7 +25,7 @@ export default function CompeteRecord() {
       <RankHistory />
       <section className="card">
         <h2 className="font-semibold">Recent matches</h2>
-        {!home.history.length && <><Art kind="matches" /><p className="muted text-center">No matches yet.</p></>}
+        {!home.history.length && <><Art kind="matches" /><p className="muted text-center empty">No matches yet.</p></>}
         {home.history.slice(0, 10).map((h) => (
           <Link key={h.id} href={`/arena/match?id=${h.id}`} className="flex justify-between gap-3 min-h-11 items-center border-t py-1" style={{ borderColor: "var(--line)" }}>
             <span className="min-w-0 truncate">{MODES[h.mode][0]}<span className="muted block text-xs">{FORMATS[h.format][0]} · {h.scope_name ?? "Mixed"} · {new Date(h.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span></span>

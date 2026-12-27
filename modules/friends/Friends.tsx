@@ -39,8 +39,8 @@ function Friend({ c, busy, challenge, act }: { c: Card; busy: boolean; challenge
         )}
         <button className="btn btn-primary w-full" disabled={busy} onClick={challenge}><Icon name="swords" /> Challenge</button>
         <div className="grid grid-cols-2 gap-2">
-          <button className="btn muted" disabled={busy} onClick={() => act("remove", `Remove ${c.name} from your friends?`)}>Remove</button>
-          <button className="btn muted" disabled={busy} onClick={() => act("block", `Block ${c.name}? You will not be able to add or challenge each other.`)}>Block</button>
+          <button className="btn btn-danger" disabled={busy} onClick={() => act("remove", `Remove ${c.name} from your friends?`)}>Remove</button>
+          <button className="btn btn-danger" disabled={busy} onClick={() => act("block", `Block ${c.name}? You will not be able to add or challenge each other.`)}>Block</button>
         </div>
       </div>
     </details>
@@ -125,7 +125,7 @@ function Friends() {
                   <div className="grid grid-cols-3 gap-2">
                     <button className="btn btn-primary" disabled={busy} onClick={() => respond(c.id, "accept")}>Accept</button>
                     <button className="btn" disabled={busy} onClick={() => respond(c.id, "decline")}>Decline</button>
-                    <button className="btn muted" disabled={busy} onClick={() => act(c)("block", `Block ${c.name}?`)}>Block</button>
+                    <button className="btn btn-danger" disabled={busy} onClick={() => act(c)("block", `Block ${c.name}?`)}>Block</button>
                   </div>
                 </div>
               ))}
