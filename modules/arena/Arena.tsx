@@ -102,7 +102,7 @@ function Arena() {
       <p className="muted">Opponents are other students online now. They see your name only if you are on the leaderboard.</p>
 
       <h2 className="font-semibold">Match history</h2>
-      {home && !home.history.length && <><Art kind="matches" /><p className="muted text-center">No matches yet.</p></>}
+      {home && !home.history.length && <><Art kind="matches" /><p className="muted text-center empty">No matches yet.</p></>}
       {home?.history.map((h) => (
         <Link key={h.id} href={`/arena/match?id=${h.id}`} className="card flex items-center justify-between gap-3">
           <span className="min-w-0">

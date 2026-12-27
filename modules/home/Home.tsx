@@ -110,7 +110,7 @@ function Home() {
         <h2 className="font-semibold">Recent tests</h2>
         {!!rows?.length && <Link href="/history" className="muted underline min-h-11 content-center">See all</Link>}
       </div>
-      {rows && rows.length === 0 && <><Art kind="list" /><p className="muted text-center">No tests yet.</p></>}
+      {rows && rows.length === 0 && <><Art kind="list" /><p className="muted text-center empty">No tests yet.</p></>}
       <SessionList rows={rows?.slice(0, 3) ?? []} />
       </div><div className="col dash-side">
       {activity && <WeekStrip data={activity} />}

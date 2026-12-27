@@ -100,7 +100,7 @@ function Revise() {
 
       <section className="card space-y-1">
         <h2 className="font-semibold">By chapter and topic</h2>
-        {!chapters.length && <p className="muted">Nothing here yet. Questions appear after you get one wrong or mark it as a guess.</p>}
+        {!chapters.length && <p className="muted empty">Nothing here yet. Questions appear after you get one wrong or mark it as a guess.</p>}
         {chapters.map((c) => (
           <details key={c.id} className="border-t pt-1" style={{ borderColor: "var(--line)" }}>
             <summary className="cursor-pointer min-h-11">{c.name}<span className="muted block">{line(c.list)}</span></summary>

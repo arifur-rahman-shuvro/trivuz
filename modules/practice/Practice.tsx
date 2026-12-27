@@ -178,7 +178,7 @@ function Practice() {
           <label className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={syllabus} onChange={(e) => narrow(() => setSyllabus(e.target.checked))} />Board syllabus chapters only</label>
         )}
         {!tree && !error && <Skeleton />}
-        {tree?.length === 0 && <p className="muted">No subjects yet. An admin needs to add them.</p>}
+        {tree?.length === 0 && <p className="muted empty">No subjects yet. An admin needs to add them.</p>}
         {subjects?.map((s) => (
           <div key={s.id} className="border-t mt-2 pt-1" style={{ borderColor: "var(--line)" }}>
             <div className="flex font-semibold">{box(s.chapters.flatMap((c) => c.topics.map((t) => t.id)), `${s.level} · ${s.name}`)}</div>

@@ -37,7 +37,7 @@ function Inbox() {
       {error && <p className="error" role="alert">{error}</p>}
       <PushToggle />
       {!data && !error && <Skeleton />}
-      {data && !data.items.length && <p className="card">Nothing new.</p>}
+      {data && !data.items.length && <p className="card empty">Nothing new.</p>}
       {data?.items.map((n) => (
         <Link key={n.id} href={n.href} className={`card block ${n.read ? "" : "chip-on"}`}>
           <b>{n.title}</b>{n.body && <p>{n.body}</p>}<p className="muted text-xs">{new Date(n.created_at).toLocaleString()}</p>

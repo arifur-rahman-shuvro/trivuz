@@ -1,0 +1,156 @@
+/* One design language for every page: navy, pastel, rounded. Loaded after globals.css. */
+
+/* ---- Page headers: a pastel banner with the knowledge network, one colour per area ---- */
+#main h1 { --tone:var(--grape); position:relative; overflow:hidden; display:flex; align-items:center; min-height:88px; padding:18px 118px 18px 20px; border-radius:26px; color:#172033; font-size:1.5rem; font-weight:800; line-height:1.25; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 130' fill='none' stroke='%23172033' stroke-opacity='.2' stroke-width='1.2'%3E%3Cpath d='M80 8 8 122h144zM80 8 62 78 8 122M62 78l90 44M62 78l42-41M62 78l48 14 42 30M104 37l6 55M44 65l18 13-22 44M110 92l-44 30'/%3E%3Cg fill='%23172033' fill-opacity='.28' stroke='none'%3E%3Ccircle cx='80' cy='8' r='5'/%3E%3Ccircle cx='8' cy='122' r='5'/%3E%3Ccircle cx='152' cy='122' r='5'/%3E%3Ccircle cx='62' cy='78' r='4'/%3E%3Ccircle cx='104' cy='37' r='3'/%3E%3Ccircle cx='110' cy='92' r='3.5'/%3E%3Ccircle cx='44' cy='65' r='3'/%3E%3C/g%3E%3C/svg%3E") no-repeat right 14px center / 92px, linear-gradient(120deg, var(--tone), color-mix(in srgb, var(--tone) 55%, #fff)); }
+#main[data-page="home"] h1 { min-height:0; padding:0; background:none; color:var(--text); }
+#main[data-page="practice"] h1, #main[data-page="notes"] h1 { --tone:#cfcaff; }
+#main[data-page="revise"] h1, #main[data-page="history"] h1 { --tone:var(--mint); }
+#main[data-page="compete"] h1, #main[data-page="arena"] h1, #main[data-page="tournaments"] h1, #main[data-page="ranks"] h1 { --tone:var(--peach); }
+#main[data-page="progress"] h1, #main[data-page="exams"] h1, #main[data-page="offline"] h1 { --tone:var(--blue); }
+#main[data-page="me"] h1, #main[data-page="friends"] h1 { --tone:var(--pink); }
+#main[data-page="rewards"] h1, #main[data-page="quests"] h1, #main[data-page="inbox"] h1 { --tone:var(--butter); }
+#main[data-page="session"] h1, #main[data-page="onboarding"] h1 { --tone:var(--grape); }
+#main[data-page="admin"] h1 { --tone:var(--mint); min-height:74px; }
+#main[data-section="exams"] h1, #main[data-section="tournaments"] h1 { --tone:var(--peach); }
+#main[data-section="users"] h1, #main[data-section="players"] h1, #main[data-section="matches"] h1 { --tone:var(--pink); }
+#main[data-section="announcements"] h1, #main[data-section="notifications"] h1, #main[data-section="gamification"] h1 { --tone:var(--butter); }
+#main[data-section="import"] h1, #main[data-section="questions"] h1, #main[data-section="review"] h1 { --tone:var(--grape); }
+.page-plain h1 { --tone:var(--grape); }
+
+/* ---- Section headings carry a small triangle that changes colour down the page ---- */
+#main :is(section, article, .card) > h2:first-child:not(.sr-only)::before, #main > h2::before, #main > section > h2::before { content:""; display:inline-block; width:11px; height:10px; margin-right:8px; background:var(--lav); clip-path:polygon(50% 0, 100% 100%, 0 100%); }
+#main section:nth-of-type(3n+2) > h2::before { background:#f0975c; }
+#main section:nth-of-type(3n) > h2::before { background:#3fb58e; }
+
+/* ---- Buttons ---- */
+.btn { border-radius:99px; border-color:var(--line); font-weight:650; box-shadow:0 1px 2px rgb(23 32 51 / .05); }
+@media (hover:hover) { .btn:not(:disabled):hover { border-color:var(--lav); background-color:var(--soft); } .btn-primary:not(:disabled):hover, :root[data-theme] .btn-primary:not(:disabled):hover { filter:brightness(1.18); background-color:var(--navy); } .btn-danger:not(:disabled):hover { background-color:var(--badbg); border-color:var(--bad); } }
+.btn:disabled { box-shadow:none; }
+.btn-danger, .btn.error { color:var(--bad); border-color:color-mix(in srgb, var(--bad) 30%, var(--line)); }
+#main button.underline, #main a.underline { text-underline-offset:4px; text-decoration-color:var(--lav); text-decoration-thickness:2px; }
+.chip-on, .btn.chip-on { background:var(--soft); border-color:var(--lav); color:var(--accent); box-shadow:inset 0 0 0 1px var(--lav); }
+
+/* Segmented tabs */
+[role="tablist"] { padding:5px; border-radius:99px; background:var(--elevated); }
+[role="tablist"] > .btn { border-color:transparent; background:transparent; box-shadow:none; }
+[role="tablist"] > .btn[aria-selected="true"] { background:#172033; color:#fff; box-shadow:0 6px 14px rgb(23 32 51 / .22); }
+:root[data-theme="dark"] [role="tablist"] > .btn[aria-selected="true"], :root[data-theme="amoled"] [role="tablist"] > .btn[aria-selected="true"] { background:var(--lav); color:#10131f; }
+
+/* ---- Cards and boxes ---- */
+.card { border-radius:24px; }
+.card .card, .card fieldset { border-radius:18px; box-shadow:none; }
+a.card, .card-link { position:relative; }
+@media (hover:hover) { a.card:not(.card-hero):hover { border-color:var(--lav); box-shadow:0 14px 30px rgb(91 80 201 / .14); } }
+fieldset { border:1px solid var(--line); border-radius:18px; padding:12px; background:var(--elevated); }
+legend { padding:0 8px; font-weight:700; }
+/* Lists of rows inside a card read as separate, tidy lines */
+.card ul > li + li { border-top:1px solid var(--line); }
+
+/* Menus of places to go become coloured tiles */
+#main .grid:has(> a.card) > a.card:nth-child(4n+1):not(.card-hero), #main .grid:has(> a.btn) > .btn:not(.btn-primary, .btn-danger, .chip-on):nth-child(4n+1) { background:var(--grape); }
+#main .grid:has(> a.card) > a.card:nth-child(4n+2):not(.card-hero), #main .grid:has(> a.btn) > .btn:not(.btn-primary, .btn-danger, .chip-on):nth-child(4n+2) { background:var(--peach); }
+#main .grid:has(> a.card) > a.card:nth-child(4n+3):not(.card-hero), #main .grid:has(> a.btn) > .btn:not(.btn-primary, .btn-danger, .chip-on):nth-child(4n+3) { background:var(--mint); }
+#main .grid:has(> a.card) > a.card:nth-child(4n):not(.card-hero), #main .grid:has(> a.btn) > .btn:not(.btn-primary, .btn-danger, .chip-on):nth-child(4n) { background:var(--blue); }
+#main .grid > a.card:not(.card-hero), #main .grid:has(> a.btn) > .btn:not(.btn-primary, .btn-danger, .chip-on) { --text:#252a38; --muted:#454b61; --accent:#3b339e; color:#252a38; border-color:transparent; }
+#main .grid:has(> button.card) > button.card:nth-child(4n+2):not(.chip-on) { background:var(--peach); color:#252a38; --muted:#454b61; }
+#main .grid:has(> button.card) > button.card:nth-child(4n+3):not(.chip-on) { background:var(--mint); color:#252a38; --muted:#454b61; }
+#main .grid:has(> button.card) > button.card:nth-child(4n):not(.chip-on) { background:var(--blue); color:#252a38; --muted:#454b61; }
+
+/* ---- Forms ---- */
+.input, textarea.input, select.input { border:1.5px solid var(--line); border-radius:16px; background-color:var(--elevated); transition:border-color .2s, box-shadow .2s, background-color .2s; }
+.input:hover { border-color:color-mix(in srgb, var(--lav) 55%, var(--line)); }
+.input:focus, .input:focus-visible { outline:none; border-color:var(--lav); background-color:var(--card); box-shadow:0 0 0 4px color-mix(in srgb, var(--lav) 24%, transparent); }
+.input[aria-invalid="true"], .input:user-invalid { border-color:var(--bad); }
+select.input, #main select { -webkit-appearance:none; appearance:none; padding-right:36px; background-image:linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position:right 18px center, right 13px center; background-size:5px 5px; background-repeat:no-repeat; }
+#main select:not(.input) { min-height:44px; padding-left:14px; border-radius:16px; border:1.5px solid var(--line); background-color:var(--card); }
+textarea.input { padding:12px 14px; line-height:1.55; }
+::placeholder { color:color-mix(in srgb, var(--muted) 80%, transparent); }
+input[type=checkbox]:not(.sr-only), input[type=radio]:not(.sr-only) { -webkit-appearance:none; appearance:none; flex:none; display:inline-grid; place-content:center; width:22px; height:22px; margin:0; vertical-align:middle; border:2px solid color-mix(in srgb, var(--muted) 55%, transparent); border-radius:7px; background:var(--card); cursor:pointer; transition:background-color .15s, border-color .15s, transform .15s; }
+input[type=radio] { border-radius:99px; }
+input[type=checkbox]::after { content:""; width:6px; height:11px; margin-top:-2px; border:solid #fff; border-width:0 2.5px 2.5px 0; transform:rotate(45deg) scale(0); transition:transform .15s; }
+input[type=radio]::after { content:""; width:10px; height:10px; border-radius:99px; background:#fff; transform:scale(0); transition:transform .15s; }
+input:is([type=checkbox], [type=radio]):checked { background:var(--lav); border-color:var(--lav); }
+input:is([type=checkbox], [type=radio]):checked::after { transform:rotate(45deg) scale(1); }
+input[type=radio]:checked::after { transform:scale(1); }
+input:is([type=checkbox], [type=radio]):active { transform:scale(.9); }
+input:disabled { opacity:.45; }
+input[type=file]:not(.sr-only):not([hidden]) { width:100%; padding:14px; border:2px dashed color-mix(in srgb, var(--lav) 55%, var(--line)); border-radius:18px; background:var(--soft); font-size:13px; }
+input[type=file]::file-selector-button { margin-right:12px; min-height:38px; padding:0 16px; border:0; border-radius:99px; background:#172033; color:#fff; font-weight:600; cursor:pointer; }
+input[type=range] { accent-color:var(--lav); }
+
+/* ---- Fold-outs ---- */
+details > summary { list-style:none; cursor:pointer; min-height:44px; display:flex; align-items:center; gap:10px; font-weight:600; border-radius:14px; }
+details > summary::-webkit-details-marker { display:none; }
+details > summary::before { content:""; flex:none; width:26px; height:26px; border-radius:99px; background:var(--soft) linear-gradient(var(--accent), var(--accent)) center / 10px 2px no-repeat; transition:transform .2s; }
+details:not([open]) > summary::before { background-image:linear-gradient(var(--accent), var(--accent)), linear-gradient(var(--accent), var(--accent)); background-size:10px 2px, 2px 10px; }
+details[open] > summary::before { transform:rotate(180deg); }
+
+/* ---- Popups ---- */
+dialog { border-radius:28px; }
+.sheet { border:0; border-radius:28px 28px 0 0; box-shadow:0 -10px 50px rgb(23 32 51 / .28); }
+@media (min-width:640px) { .sheet { border-radius:28px; box-shadow:0 30px 70px rgb(23 32 51 / .3); } }
+.sheet::backdrop, dialog::backdrop { background:rgb(23 32 51 / .55); backdrop-filter:blur(6px); }
+.switch-row { border-radius:18px; }
+@media (hover:hover) { .switch-row:hover { border-color:var(--lav); background:var(--soft); } }
+
+/* ---- Messages, badges, progress, tables, loading ---- */
+.error, .success { position:relative; border-radius:18px; padding:12px 14px 12px 44px; }
+.error::before, .success::before { content:"!"; position:absolute; left:12px; top:12px; width:22px; height:22px; border-radius:99px; display:grid; place-items:center; background:currentColor; font-size:13px; font-weight:800; line-height:1; }
+.success::before { content:"✓"; }
+.error::before { -webkit-text-fill-color:#fff; } .success::before { -webkit-text-fill-color:#fff; }
+span.error { display:inline-block; padding:2px 10px; } span.error::before { display:none; }
+button.error::before { display:none; } button.error { padding:0 16px; }
+.badge { border-radius:99px; }
+.badge-live::before { content:""; width:7px; height:7px; border-radius:99px; background:currentColor; animation:beat 1.4s ease infinite; }
+.bar { background:color-mix(in srgb, var(--lav) 18%, transparent); }
+.bar > i { border-radius:99px; background:linear-gradient(90deg, #b7b0f7, var(--lav)); }
+.bar-hp > i { background:linear-gradient(90deg, #ff9b9b, var(--bad)); }
+.bar-time.low > i { background:var(--bad); }
+.rich-table, #main table { border-collapse:separate; border-spacing:0; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+.rich-table td, #main table td, #main table th { border:0; border-bottom:1px solid var(--line); padding:8px 12px; }
+#main table tr:last-child > td { border-bottom:0; }
+.rich-table tr:first-child td, #main table th { background:var(--soft); font-weight:700; }
+.skeleton { border-radius:24px; background:linear-gradient(90deg, var(--soft) 25%, color-mix(in srgb, var(--soft) 40%, var(--card)) 50%, var(--soft) 75%); background-size:200% 100%; }
+
+/* Nothing to show yet: the network, waiting for its first connections */
+.empty, p.card.empty { display:block; padding:28px 18px; text-align:center; border:2px dashed color-mix(in srgb, var(--lav) 45%, var(--line)); border-radius:24px; background:color-mix(in srgb, var(--soft) 45%, transparent); box-shadow:none; }
+.empty::before { content:""; display:block; margin:0 auto 10px; width:84px; height:68px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 130' fill='none' stroke='%238d83ed' stroke-opacity='.8' stroke-width='1.8'%3E%3Cpath d='M80 8 8 122h144zM80 8 62 78 8 122M62 78l90 44M62 78l42-41M62 78l48 14 42 30M104 37l6 55M44 65l18 13-22 44M110 92l-44 30'/%3E%3Cg fill='%238d83ed' fill-opacity='.95' stroke='none'%3E%3Ccircle cx='80' cy='8' r='5'/%3E%3Ccircle cx='8' cy='122' r='5'/%3E%3Ccircle cx='152' cy='122' r='5'/%3E%3Ccircle cx='62' cy='78' r='4'/%3E%3Ccircle cx='104' cy='37' r='3'/%3E%3Ccircle cx='110' cy='92' r='3.5'/%3E%3Ccircle cx='44' cy='65' r='3'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+
+
+/* ---- Answer options on the question screens ---- */
+.opt { border-radius:20px !important; }
+
+/* ---- Lists of cards sit side by side when there is room ---- */
+.cards-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap:10px; align-items:stretch; }
+.cards-grid > li > .card { height:100%; }
+@media (min-width:1024px) {
+  #main:is([data-page="history"], [data-page="exams"], [data-page="inbox"], [data-page="tournaments"], [data-page="notes"], [data-page="quests"], [data-page="revise"], [data-page="friends"], [data-page="rewards"], [data-section="support"], [data-section="players"], [data-section="notifications"], [data-section="errors"], [data-section="audit"], [data-section="sources"], [data-section="settings"], [data-section="matches"], [data-section="announcements"], [data-section="reports"], [data-section="notes"], [data-section="gamification"], [data-section="curriculum"], [data-section="exams"], [data-section="tournaments"], [data-section="users"]) { max-width:1128px; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:1rem; align-items:start; align-content:start; }
+  #main:is([data-page="history"], [data-page="exams"], [data-page="inbox"], [data-page="tournaments"], [data-page="notes"], [data-page="quests"], [data-page="revise"], [data-page="friends"], [data-page="rewards"], [data-section]) > * { margin:0; }
+  #main:is([data-page="history"], [data-page="exams"], [data-page="inbox"], [data-page="tournaments"], [data-page="notes"], [data-page="quests"], [data-page="revise"], [data-page="friends"], [data-page="rewards"], [data-section="support"], [data-section="players"], [data-section="notifications"], [data-section="errors"], [data-section="audit"], [data-section="sources"], [data-section="settings"], [data-section="matches"], [data-section="announcements"], [data-section="reports"], [data-section="notes"], [data-section="gamification"], [data-section="curriculum"], [data-section="exams"], [data-section="tournaments"], [data-section="users"]) > :not(.card, article, form, details, a.card, figure) { grid-column:1 / -1; }
+}
+
+/* ---- Signing in ---- */
+.auth { display:grid; gap:16px; max-width:420px; min-height:100dvh; margin:0 auto; padding:16px; align-content:center; }
+.auth-art { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:28px 20px; border-radius:32px; color:#8fdcff; text-align:center; background:radial-gradient(90% 80% at 50% 30%, #1d3054, #172033 70%); }
+.auth-art .tv-mark { width:170px; filter:drop-shadow(0 0 6px rgb(66 200 255 / .45)); }
+.auth-art h1 { color:#fff; font-size:2.1rem; font-weight:800; line-height:1.3; }
+.auth-art p { color:#b9bbd0; font-size:.875rem; }
+.auth form { padding:22px; }
+@media (min-width:900px) { .auth { grid-template-columns:1.1fr 1fr; max-width:900px; align-items:stretch; align-content:center; } .auth-art { min-height:520px; } .auth-art .tv-mark { width:280px; } .auth form { align-self:center; } }
+
+/* Screens without the menu (first set-up, new password) */
+main:not(#main):not(.auth) h1 { padding:20px; border-radius:26px; background:var(--grape); color:#172033; font-weight:800; }
+
+/* ---- Admin top bar matches the student one ---- */
+.admin-top { --text:#fff; --muted:#b9bbd0; --card:#262f45; --line:#343d55; --soft:#33405f; --accent:#5fd6c4; margin:10px 10px 0; top:10px; border:0; border-radius:28px; background:#172033; color:#fff; box-shadow:0 12px 30px rgb(23 32 51 / .2); }
+.admin-badge { color:#0e2b28; }
+
+@media (prefers-reduced-motion:reduce) { .badge-live::before { animation:none; } }
+@media print { #main h1 { background:none !important; min-height:0; padding:0; color:#000; } }
+
+/* Number tiles */
+#main :is(.grid-cols-2, .grid-cols-3, .grid-cols-4) > div.card:has(> .muted) { --text:#252a38; --muted:#454b61; color:#252a38; border-color:transparent; box-shadow:none; }
+#main :is(.grid-cols-2, .grid-cols-3, .grid-cols-4) > div.card:has(> .muted):nth-child(4n+1) { background:var(--grape); }
+#main :is(.grid-cols-2, .grid-cols-3, .grid-cols-4) > div.card:has(> .muted):nth-child(4n+2) { background:var(--peach); }
+#main :is(.grid-cols-2, .grid-cols-3, .grid-cols-4) > div.card:has(> .muted):nth-child(4n+3) { background:var(--mint); }
+#main :is(.grid-cols-2, .grid-cols-3, .grid-cols-4) > div.card:has(> .muted):nth-child(4n) { background:var(--blue); }

@@ -67,7 +67,7 @@ function Dashboard() {
           <section className="card">
             <h2 className="font-semibold">Questions to check</h2>
             <p className="muted">Most students miss these (from 10 answers).</p>
-            {!d.weak_questions.length && <p className="muted mt-2">Nothing to check yet.</p>}
+            {!d.weak_questions.length && <p className="muted mt-2 empty">Nothing to check yet.</p>}
             {d.weak_questions.map((q) => (
               <Link key={q.id} href={`/admin/questions?topic=${q.topic_id}&q=${q.id}`} className="block py-2 border-t mt-2" style={{ borderColor: "var(--line)" }}>
                 {q.stem}<span className="muted block">{q.percent}% correct of {q.total}{q.check_key && " · ⚠ a wrong option wins, check the answer key"}</span>

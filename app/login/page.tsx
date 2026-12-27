@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import NetworkMark from "@/ui/loader/NetworkMark";
 
 export default function Login() {
   const router = useRouter();
@@ -26,10 +27,14 @@ export default function Login() {
   }
 
   return (
-    <main className="mx-auto max-w-sm p-4 pt-12">
-      <h1 className="text-3xl font-bold" style={{ color: "var(--accent)" }}>ত্রিভুজ</h1>
-      <p className="muted mb-4">SSC and HSC MCQ practice</p>
+    <main className="auth">
+      <div className="auth-art">
+        <NetworkMark />
+        <h1 lang="bn">ত্রিভুজ</h1>
+        <p>SSC and HSC MCQ practice</p>
+      </div>
       <form onSubmit={submit} className="card space-y-3">
+        <h2 className="text-xl font-bold">{signup ? "Create your account" : "Welcome back"}</h2>
         {signup && (
           <label className="block">Display name
             <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required />

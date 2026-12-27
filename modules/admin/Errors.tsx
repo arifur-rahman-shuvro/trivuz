@@ -16,7 +16,7 @@ function Errors() {
       <p className="muted">Crashes and very slow loads seen by signed-in people in the last 30 days.</p>
       {error && <p className="error" role="alert">{error}</p>}
       {!rows && !error && <Skeleton />}
-      {rows?.length === 0 && <p className="card">No errors reported.</p>}
+      {rows?.length === 0 && <p className="card empty">No errors reported.</p>}
       {rows?.map((r) => (
         <article key={`${r.kind}${r.page}${r.message}`} className="card">
           <b className="break-words">{r.kind === "slow" ? "Slow: " : ""}{r.message}</b>

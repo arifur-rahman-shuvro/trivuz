@@ -30,7 +30,7 @@ function Players() {
       {data && (
         <>
           <h2 className="font-semibold text-lg">Player reports ({data.reports.length})</h2>
-          {!data.reports.length && <p className="card muted">No open reports.</p>}
+          {!data.reports.length && <p className="card muted empty">No open reports.</p>}
           {data.reports.map((r) => (
             <article key={r.id} className="card space-y-2">
               <div><b className="break-words">{r.avatar} {r.name}</b><p>Reported for: {r.reason}{r.note && ` · ${r.note}`}</p><p className="muted">By {r.by} on {new Date(r.at).toLocaleDateString()}</p></div>
@@ -50,7 +50,7 @@ function Players() {
           </section>
           <section className="card">
             <h3 className="font-semibold">Listed students by total XP</h3>
-            {!data.ranked.length && <p className="muted">No student has turned the leaderboard on yet.</p>}
+            {!data.ranked.length && <p className="muted empty">No student has turned the leaderboard on yet.</p>}
             {data.ranked.map((p) => <div key={p.id} className="flex justify-between items-center gap-3 py-1"><span className="flex-1 min-w-0 truncate">{p.name}</span><span className="muted">{p.xp} XP</span><button className="btn" onClick={() => act(p.id, "hide", `Remove ${p.name} from the leaderboard?`)}>Hide</button></div>)}
           </section>
         </>

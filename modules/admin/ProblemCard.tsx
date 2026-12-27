@@ -27,7 +27,7 @@ export function Fix({ q, busy, onSave, onDelete }: { q: Raw; busy: boolean; onSa
   return (
     <div className="flex flex-wrap gap-2">
       <button className="btn" disabled={busy} onClick={() => setMode("form")}>Edit</button>
-      <button className="btn" disabled={busy} onClick={onDelete}>Delete</button>
+      <button className="btn btn-danger" disabled={busy} onClick={onDelete}>Delete</button>
       <button className="btn" disabled={busy} onClick={() => { setJson(JSON.stringify(q, null, 2)); setMode("json"); }}>Edit JSON</button>
     </div>
   );

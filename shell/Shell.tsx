@@ -77,7 +77,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                   <div className="flex items-center gap-2">{wide === false && <Bell prefs={me.notify} />}{account(false)}</div>
                 </header>
               )}
-              <main id="main" tabIndex={-1} className="p-4 space-y-4 lg:px-8 lg:pt-6 lg:mx-auto lg:w-full lg:max-w-3xl">{children}</main>
+              <main id="main" data-page={path.split("/")[1] || "home"} tabIndex={-1} className="p-4 space-y-4 lg:px-8 lg:pt-6 lg:mx-auto lg:w-full lg:max-w-3xl">{children}</main>
             </div>
           </div>
         </MeContext.Provider>

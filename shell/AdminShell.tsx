@@ -83,7 +83,7 @@ export default function AdminShell({ children, perm = "staff" }: { children: Rea
                 </nav>
                 <RailToggle rail={rail} onClick={collapse} />
               </aside>
-              <main id="main" tabIndex={-1} className="p-4 space-y-4 min-w-0 pb-28 lg:pb-8 lg:px-8 lg:mx-auto lg:w-full lg:max-w-3xl">
+              <main id="main" data-page="admin" data-section={path.split("/")[2] || "dashboard"} tabIndex={-1} className="p-4 space-y-4 min-w-0 pb-28 lg:pb-8 lg:px-8 lg:mx-auto lg:w-full lg:max-w-3xl">
                 {here && path !== "/admin" && (
                   <nav aria-label="Breadcrumb" className="muted text-sm"><Link href="/admin" className="underline">Admin</Link> / {here.group} / <span aria-current="page">{here.label}</span></nav>
                 )}

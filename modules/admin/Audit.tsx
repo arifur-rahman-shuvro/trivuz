@@ -26,7 +26,7 @@ function Audit() {
       </select>
       {error && <p className="error">{error}</p>}
       {!rows && !error && <Skeleton />}
-      {rows?.length === 0 && <p className="muted">Nothing recorded yet.</p>}
+      {rows?.length === 0 && <p className="muted empty">Nothing recorded yet.</p>}
       <ul className="space-y-2">
         {rows?.map((r) => (
           <li key={r.id} className="card">

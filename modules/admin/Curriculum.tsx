@@ -50,7 +50,7 @@ function Curriculum() {
   const tools = (table: string, id: string, name: string) => (
     <span className="flex gap-1">
       <button className="btn" aria-label={`Rename ${name}`} onClick={() => { const n = prompt("New name", name)?.trim(); if (n) run(supabase.from(table).update({ name: n }).eq("id", id)); }}>✎</button>
-      {me.role === "admin" && <button className="btn" aria-label={`Delete ${name}`} onClick={() => remove(table.slice(0, -1), id, name)}>✕</button>}
+      {me.role === "admin" && <button className="btn btn-danger" aria-label={`Delete ${name}`} onClick={() => remove(table.slice(0, -1), id, name)}>✕</button>}
     </span>
   );
 
@@ -86,7 +86,7 @@ function Curriculum() {
           )}
           {me.role === "admin" && (
             <div className="flex flex-wrap gap-2">
-              {[1, 2].filter((p) => s.chapters.some((c) => c.paper === p)).map((p) => <button key={p} className="btn" onClick={() => remove("paper", s.id, `${s.name} Paper ${p}`, p)}>Delete Paper {p}</button>)}
+              {[1, 2].filter((p) => s.chapters.some((c) => c.paper === p)).map((p) => <button key={p} className="btn btn-danger" onClick={() => remove("paper", s.id, `${s.name} Paper ${p}`, p)}>Delete Paper {p}</button>)}
             </div>
           )}
           {s.chapters.map((c) => (

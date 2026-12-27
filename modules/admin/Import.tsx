@@ -137,7 +137,7 @@ function Import() {
         {cards.size > 0 && (
           <div className="space-y-2">
             <h3 className="font-semibold">{cards.size} {cards.size === 1 ? "question needs" : "questions need"} a look</h3>
-            {duplicates.length > 1 && <button className="btn" disabled={busy} onClick={() => change(duplicates.map((c) => ({ block: c.block, q: c.q, next: null })))}>Delete all {duplicates.length} duplicates</button>}
+            {duplicates.length > 1 && <button className="btn btn-danger" disabled={busy} onClick={() => change(duplicates.map((c) => ({ block: c.block, q: c.q, next: null })))}>Delete all {duplicates.length} duplicates</button>}
             {[...cards.values()].map((c) => (
               <ProblemCard key={`${c.block}:${c.q}:${c.problems.join()}`} label={result && (payload as { length?: number })?.length ? `Block ${c.block}, question ${c.q}` : `Question ${c.q}`} q={c.question} problems={c.problems} busy={busy}
                 onSave={(next) => change([{ block: c.block, q: c.q, next }])} onDelete={() => change([{ block: c.block, q: c.q, next: null }])} />
