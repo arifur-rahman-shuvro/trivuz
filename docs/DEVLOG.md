@@ -194,3 +194,7 @@ multiple-answer questions (the schema and SSC/HSC papers use one answer); a sepa
 - Add questions: each problem or duplicate is shown with its whole question and Edit, Delete and Edit JSON (paste and two-file flows).
 - Admins can delete questions: from the list (one or many) and from near duplicates, including all exact copies.
 - Migration `delete_questions`: `admin_delete_questions`; import errors now carry block and question numbers.
+
+## 3D network loader
+
+Added the Trivuz network loading screen (see `docs/LOADER.md`): full screen on open, small loader between screens, compact loader while waiting for a match, admin preview at `/admin/loader`. No database change. Checked: typecheck, unit tests, build, and browser screenshots at 390 and 1440 px with mocked data. Not checked on a real phone.
