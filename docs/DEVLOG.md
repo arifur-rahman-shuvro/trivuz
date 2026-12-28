@@ -216,3 +216,7 @@ Student Home in the light theme follows the owner's blue-and-white reference, us
 - "You've got this!" starts the 10-minute mission; Home's mission step now opens Explore All, where it is listed first.
 - Sizes in `app/practice.css` are in reference pixels. Roboto (latin) is self-hosted for these pages only.
 - Not built: picture-only practice (needs a filter in `create_session`) and Concept Practice (not defined).
+
+## Home: tournaments and exam results
+
+The light-theme Home now draws Upcoming tournaments and Recent exam results after the owner's second reference, from real data, with loading and empty states; no new image was needed (the trophy and leaf sprig are reused). "Running now" reads "Ongoing" on Home. "See all" opens `/exams#attempts`. No database change.

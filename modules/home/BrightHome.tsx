@@ -27,6 +27,7 @@ type Props = {
   done: number;
   extras: React.ReactNode;
   bank: { tree: Subject[]; counts: Count[] } | null;
+  children: React.ReactNode;
 };
 
 function WeekCard({ data }: { data: Analytics }) {
@@ -84,7 +85,7 @@ function MasteryCard({ subjects, counts }: { subjects: Subject[]; counts: Count[
 }
 
 /** Home in the light theme. Same data and links as the dark view, in the blue illustrated look. */
-export default function BrightHome({ me, dash, rows, activity, step, error, done, extras, bank }: Props) {
+export default function BrightHome({ me, dash, rows, activity, step, error, done, extras, bank, children }: Props) {
   const stats = [
     { key: "solved", label: "Solved", value: dash?.total_answered ?? "–", art: "bars" },
     { key: "accuracy", label: "Accuracy", value: dash?.total_checked ? Math.round((100 * dash.total_correct) / dash.total_checked) + "%" : "–", art: "trend" },
@@ -178,6 +179,7 @@ export default function BrightHome({ me, dash, rows, activity, step, error, done
       <div className="hb-extras">
         <InstallCard />
         {extras}
+        {children}
       </div>
     </div>
   );

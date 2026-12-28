@@ -1,6 +1,7 @@
 "use client";
 import Art from "@/ui/Art";
 import BrightHome from "./BrightHome";
+import { ResultsCard, TournamentsCard, type Loaded } from "./BrightLists";
 import { useTheme } from "@/lib/useTheme";
 import HeroArt from "@/ui/HeroArt";
 import { ActivityCard, WeekStrip } from "@/ui/Activity";
@@ -34,9 +35,9 @@ function Home() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [due, setDue] = useState(0);
   const [exams, setExams] = useState<Exam[]>([]);
-  const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [exAttempts, setAttempts] = useState<Loaded<Attempt>>(null);
   const [error, setError] = useState("");
-  const [cups, setCups] = useState<Tournament[]>([]);
+  const [cups, setCups] = useState<Loaded<Tournament>>(null);
   const [weak, setWeak] = useState<Insights["weak"][number] | null>(null);
   const [live, setLive] = useState<string | null>(null);
   const [activity, setActivity] = useState<Analytics | null>(null);
@@ -49,16 +50,17 @@ function Home() {
     rpc<Rev[]>("my_revision").then((r) => setDue(summarize(r).due), () => {});
     rpc<Insights>("my_insights").then((d) => setWeak(d.weak?.[0] ?? null), () => {});
     rpc<ArenaHome>("arena_home").then((d) => setLive(d.live), () => {});
-    rpc<Attempt[]>("my_exam_attempts").then(setAttempts, () => {});
-    rpc<{ items: Tournament[] }>("tournaments_list").then((d) => setCups(d.items), () => {});
+    rpc<Attempt[]>("my_exam_attempts").then(setAttempts, () => setAttempts(false));
+    rpc<{ items: Tournament[] }>("tournaments_list").then((d) => setCups(d.items), () => setCups(false));
     supabase.from("exams").select("*").eq("status", "published").is("tournament_id", null).order("opens_at").limit(100).then(({ data }) => setExams((data ?? []) as Exam[]));
   }, []);
 
   const unused = bank.data ? stat(bank.data.counts, mySubjects(bank.data.tree, me).flatMap(subjectTopics)) : null;
   const plan = dash && unused ? examPlan(me.exam_date, dash.today, unused.total - unused.attempted) : null;
   const upcoming = exams.filter((e) => (!me.level || e.level === me.level) && windowState(e) !== "closed" && (e.opens_at || e.closes_at)).slice(0, 3);
+  const attempts = exAttempts || [];
   const results = attempts.filter((a) => a.finished && a.released).slice(0, 3);
-  const nextCups = cups.filter((t) => (t.status === "published" || t.status === "running") && (!t.level || t.level === me.level)).sort((a, b) => a.starts_at.localeCompare(b.starts_at)).slice(0, 3);
+  const nextCups = (cups || []).filter((t) => (t.status === "published" || t.status === "running") && (!t.level || t.level === me.level)).sort((a, b) => a.starts_at.localeCompare(b.starts_at)).slice(0, 3);
   const open = rows?.find((r) => !r.finished);
   const openExam = upcoming.find((e) => windowState(e) === "open" && e.closes_at && !attempts.some((a) => a.exam_id === e.id));
   // Wait for the basics, so the suggestion does not jump around.
@@ -82,11 +84,16 @@ function Home() {
           ))}
         </section>
       )}
+    </>
+  );
+
+  const lists = (
+    <>
       {nextCups.length > 0 && (
         <section className="card">
           <h2 className="font-semibold">Upcoming tournaments</h2>
           {nextCups.map((t) => (
-            <Link key={t.id} href={`/tournaments/view?id=${t.id}`} className="block py-1">{t.title}<span className="muted block">{t.status === "running" ? "Running now" : `Starts ${new Date(t.starts_at).toLocaleString()}`}{t.registered ? " · you are in" : ""}</span></Link>
+            <Link key={t.id} href={`/tournaments/view?id=${t.id}`} className="block py-1">{t.title}<span className="muted block">{t.status === "running" ? "Ongoing" : `Starts ${new Date(t.starts_at).toLocaleString()}`}{t.registered ? " · you are in" : ""}</span></Link>
           ))}
         </section>
       )}
@@ -100,7 +107,10 @@ function Home() {
   );
 
   if (theme === null) return <div className="skeleton h-40" />;
-  if (theme === "light") return <BrightHome {...{ me, dash, rows, activity, step, error, done, extras, bank: bank.data ?? null }} />;
+  if (theme === "light") return <BrightHome {...{ me, dash, rows, activity, step, error, done, extras, bank: bank.data ?? null }}>
+    <TournamentsCard items={cups && nextCups} />
+    <ResultsCard items={exAttempts && results} />
+  </BrightHome>;
 
   return (
     <>
@@ -155,6 +165,7 @@ function Home() {
       </div><div className="col dash-side">
       {activity && <WeekStrip data={activity} />}
       {extras}
+      {lists}
 
       {bank.data && <Mastery subjects={mySubjects(bank.data.tree, me)} counts={bank.data.counts} />}
       </div>
