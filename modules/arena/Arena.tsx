@@ -24,6 +24,11 @@ function Arena() {
   useEffect(() => {
     rpc<Home>("arena_home").then(setHome, (e) => setError(e.message));
     loadTree().then(setTree, () => {});
+    // Compete's mode tiles open this page with the choice already made.
+    const q = new URLSearchParams(window.location.search);
+    const m = q.get("mode") as Mode, f = q.get("format") as Format;
+    if (m in MODES && m !== "private") setMode(m);
+    if (f in FORMATS && (f !== "survival" || m !== "ranked")) setFormat(f);
   }, []);
 
   const subjects = tree.filter((s) => !me.level || s.level === me.level);

@@ -64,7 +64,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   return (
     <MeContext.Provider value={me}>
       <a href="#main" className="skip btn btn-primary">Skip to content</a>
-      <div className="student-frame mx-auto min-h-dvh max-w-[1440px]" data-rail={rail ? "1" : undefined} data-home={path === "/" ? "1" : undefined} data-bright={path === "/" || path.startsWith("/practice") ? "1" : undefined} data-practice={path.startsWith("/practice") ? "1" : undefined}>
+      <div className="student-frame mx-auto min-h-dvh max-w-[1440px]" data-rail={rail ? "1" : undefined} data-home={path === "/" ? "1" : undefined} data-bright={path === "/" || /^\/(practice|compete)/.test(path) ? "1" : undefined} data-compete={path.startsWith("/compete") ? (path === "/compete" ? "1" : "more") : undefined} data-practice={path.startsWith("/practice") ? "1" : undefined}>
         <aside className="topbar">
           <Link href="/" aria-label="ত্রিভুজ home" className="brand hidden lg:flex"><span className="brand-mark" aria-hidden="true">△</span>ত্রিভুজ</Link>
           <div className={`dock fixed inset-x-0 bottom-0 z-20 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:p-0 ${focus ? "max-lg:hidden" : ""}`}>
