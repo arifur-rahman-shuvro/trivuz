@@ -42,6 +42,10 @@ const ICONS = {
   calendar: <><rect x="4" y="6" width="24" height="22" rx="5" fill="#2b39c9" /><rect x="7" y="13" width="18" height="12" rx="2" fill="#fff" /><path d="M11 3v6M21 3v6" stroke="#2b39c9" strokeWidth="3" /><path d="M11 17h4v4h-4z" fill="#2b39c9" /></>,
   bars: <><path d="M3 30V22h5v8zM11 30V17h5v13zM19 30V12h5v18zM27 30V6h5v24z" fill="#1cb5b0" opacity=".75" /><path d="m22 8 7-6 1 8" fill="none" stroke="#149a96" strokeWidth="2.500" /></>,
   trend: <><path d="M1 30 10 18l6 5L30 6v24z" fill="#ff8a4a" opacity=".22" /><path d="M1 28 10 18l6 5L29 7M21 6h9v9" fill="none" stroke="#f4652a" strokeWidth="3" /></>,
+  prism: <><path d="M16 3 30 28H2z" fill="#6a3ff0" /><path d="M16 3 30 28H16z" fill="#4a24c8" /><path d="m16 13 7 12H9z" fill="#9d7bff" /></>,
+  clock: <><circle cx="16" cy="16" r="13" fill="#eef3ff" stroke="#2f6bea" strokeWidth="4" /><path d="M16 9v8l5 3" fill="none" stroke="#1d46d8" strokeWidth="3" /></>,
+  chart: <><path d="M3 30V17h7v13zM13 30V9h7v21zM23 30V2h7v28z" fill="#5b32e0" /></>,
+  paper: <><rect x="3" y="2" width="21" height="26" rx="4" fill="#2f6bea" /><path d="M8 9h11M8 15h11M8 21h6" stroke="#fff" strokeWidth="2.500" /><circle cx="23" cy="23" r="8.500" fill="#17a55b" stroke="#fff" strokeWidth="1.500" /><path d="m19 23 3 3 5-5.500" fill="none" stroke="#fff" strokeWidth="2.500" /></>,
   glass: <><path d="M8 3h16M8 29h16" stroke="#6a3fd0" strokeWidth="3.500" /><path d="M10 5c0 7 5 8 5 11s-5 4-5 11h12c0-7-5-8-5-11s5-4 5-11z" fill="#efe6ff" stroke="#8a63e8" strokeWidth="2" /><path d="M12 26c1-4 3-4 4-6 1 2 3 2 4 6zM13 9h6l-3 4z" fill="#8a4bef" /></>,
 };
 

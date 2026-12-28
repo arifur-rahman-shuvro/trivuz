@@ -14,6 +14,8 @@ function Exams() {
   const me = useMe();
   const [exams, setExams] = useState<Exam[] | null>(null);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
+  // Arriving from "See all" on Home.
+  useEffect(() => { if (attempts.length && location.hash === "#attempts") document.getElementById("attempts")?.scrollIntoView(); }, [attempts]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [kind, setKind] = useState("");
@@ -70,7 +72,7 @@ function Exams() {
 
       {attempts.length > 0 && (
         <>
-          <h2 className="font-semibold text-lg">My attempts</h2>
+          <h2 id="attempts" className="font-semibold text-lg scroll-mt-24">My attempts</h2>
           <Trend attempts={attempts} />
           <ul className="space-y-2">
             {attempts.map((a, i) => {
