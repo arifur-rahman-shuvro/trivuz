@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import NetworkMark from "@/ui/loader/NetworkMark";
 
 export default function Login() {
   const router = useRouter();
@@ -29,7 +28,8 @@ export default function Login() {
   return (
     <main className="auth">
       <div className="auth-art">
-        <NetworkMark />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icon-512.png" alt="" width={220} height={220} />
         <h1 lang="bn">ত্রিভুজ</h1>
         <p>SSC and HSC MCQ practice</p>
       </div>

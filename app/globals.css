@@ -240,38 +240,6 @@ dialog.zoom { margin:auto; max-width:96vw; max-height:94dvh; padding:8px; border
 dialog.zoom::backdrop { background:rgb(0 0 0 / .8); }
 dialog.zoom img { display:block; max-width:100%; max-height:80dvh; margin:0 auto 8px; object-fit:contain; background:#fff; }
 
-/* Trivuz loader. The opening screen is always brand navy, whatever the app theme. */
-.tv-boot { position:fixed; inset:0; margin:0 !important; z-index:100; overflow:hidden; color:#eaf7ff; background:radial-gradient(70% 55% at 50% 40%, #0d2138 0%, #080f1c 62%, #050a13 100%); transition:opacity .4s ease, transform .4s ease; }
-.tv-boot[data-state="ready"] { opacity:0; transform:scale(1.04); pointer-events:none; }
-.tv-boot[data-state="error"] .tv-scene { filter:saturate(.25) brightness(.6); transition:filter .5s ease; }
-.tv-scene { position:absolute; inset:0; color:#42c8ff; }
-.tv-canvas { position:absolute; inset:0; width:100%; height:100%; }
-.tv-fallback { position:absolute; left:50%; width:min(84%, 62vh); transform:translate(-50%,-50%); filter:drop-shadow(0 0 6px rgb(66 200 255 / .45)); animation:tv-appear .5s .15s both, tv-breathe 4s ease-in-out .65s infinite; }
-.tv-scene[data-live] .tv-fallback { display:none; }
-.tv-mark { display:block; width:100%; height:auto; overflow:visible; }
-.tv-run { stroke:#a8e8ff; stroke-dasharray:14 320; animation:tv-run 2.2s linear infinite; }
-.tv-brand { position:absolute; inset:auto 0 0 0; display:flex; flex-direction:column; align-items:center; gap:6px; padding:0 20px max(6vh, env(safe-area-inset-bottom)); text-align:center; }
-.tv-name { font-size:clamp(34px, 7vh, 56px); font-weight:700; line-height:1.3; background:linear-gradient(#fff 35%, #6fd4ff); -webkit-background-clip:text; background-clip:text; color:transparent; animation:tv-appear .7s .35s both; }
-.tv-tag { font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:#9ab7c9; animation:tv-appear .7s .6s both; }
-.tv-status { min-height:28px; font-size:13px; color:#9ab7c9; display:flex; flex-direction:column; align-items:center; gap:8px; }
-.tv-dots { display:flex; gap:7px; margin-top:8px; } .tv-dots i { width:5px; height:5px; border-radius:9px; background:#42c8ff; animation:tv-dot 1.2s ease-in-out infinite; } .tv-dots i:nth-child(2) { animation-delay:.2s; } .tv-dots i:nth-child(3) { animation-delay:.4s; }
-.tv-problem { display:flex; flex-direction:column; align-items:center; gap:8px; } .tv-detail { font-size:12px; color:#9ab7c9; max-width:34ch; }
-.tv-btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:200px; padding:0 18px; border:1px solid #1c4966; border-radius:14px; font-weight:600; color:#eaf7ff; }
-.tv-btn-main { background:#42c8ff; border-color:#42c8ff; color:#04121f; }
-.tv-compact { display:flex; justify-content:center; padding:12px; color:#1277ab; }
-.tv-compact .tv-run { stroke:currentColor; stroke-dasharray:36 264; animation-duration:1.4s; }
-:root[data-theme="dark"] .tv-compact, :root[data-theme="amoled"] .tv-compact { color:#42c8ff; }
-.tv-sway { display:block; animation:tv-sway 3.2s ease-in-out infinite; }
-.tv-transition { min-height:60dvh; display:grid; place-items:center; animation:tv-appear .3s .25s both; }
-@keyframes tv-appear { from { opacity:0; } to { opacity:1; } }
-@keyframes tv-breathe { 50% { opacity:.72; } }
-@keyframes tv-run { from { stroke-dashoffset:0; } to { stroke-dashoffset:-334; } }
-@keyframes tv-sway { 0%,100% { transform:perspective(300px) rotateY(-22deg); } 50% { transform:perspective(300px) rotateY(22deg); } }
-@keyframes tv-dot { 0%,100% { opacity:.25; } 50% { opacity:1; } }
-@media (prefers-reduced-motion: reduce) { .tv-fallback { animation:tv-appear .3s both; } .tv-run { display:none; } .tv-sway, .tv-dots i { animation:none; } .tv-boot { transition:opacity .2s; } .tv-boot[data-state="ready"] { transform:none; } }
-@media (scripting: none) { .tv-boot { position:static; min-height:100dvh; } }
-@media print { .tv-boot, .tv-transition { display:none; } }
-
 /* Look: soft white pages, rounded pastel cards, a floating navy menu. */
 :root[data-theme="light"]:not([data-accent]) .btn-primary, :root[data-theme="light"][data-accent="violet"] .btn-primary, :root:not([data-theme]):not([data-accent]) .btn-primary { background:var(--navy); border-color:var(--navy); box-shadow:0 6px 16px rgb(23 25 35 / .22); }
 :root[data-theme="light"] [data-space="admin"] .btn-primary { background:var(--accent); border-color:var(--accent); }
