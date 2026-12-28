@@ -1,5 +1,7 @@
 "use client";
 import Art from "@/ui/Art";
+import BrightHome from "./BrightHome";
+import { useTheme } from "@/lib/useTheme";
 import HeroArt from "@/ui/HeroArt";
 import { ActivityCard, WeekStrip } from "@/ui/Activity";
 import type { Analytics } from "@/lib/analytics";
@@ -38,6 +40,7 @@ function Home() {
   const [weak, setWeak] = useState<Insights["weak"][number] | null>(null);
   const [live, setLive] = useState<string | null>(null);
   const [activity, setActivity] = useState<Analytics | null>(null);
+  const theme = useTheme();
   useEffect(() => {
     rpc<Analytics>("my_analytics").then(setActivity, () => {});
     rpc<Row[]>("my_sessions").then(setRows, (e) => setError(e.message));
@@ -61,6 +64,43 @@ function Home() {
   // Wait for the basics, so the suggestion does not jump around.
   const step = dash && rows ? nextStep({ openSession: open?.id ?? null, liveMatch: live, openExam: openExam?.title ?? null, due, weak, todayAnswered: dash.today_answered, dailyTarget: me.daily_target }) : null;
   const done = dash ? Math.min(100, Math.round((100 * dash.today_answered) / me.daily_target)) : 0;
+
+  const extras = (
+    <>
+      {plan && (
+        <section className="card">
+          <h2 className="font-semibold">{plan.days === 0 ? "Exam today. Good luck!" : `${plan.days} ${plan.days === 1 ? "day" : "days"} to your exam`}</h2>
+          {plan.days > 0 && <p className="muted">{plan.perDay > 0 ? `About ${plan.perDay} new ${plan.perDay === 1 ? "question" : "questions"} a day covers the rest of the question bank` : "You have tried every question"}{due ? `, plus ${due} to revise today.` : "."}</p>}
+        </section>
+      )}
+
+      {upcoming.length > 0 && (
+        <section className="card">
+          <h2 className="font-semibold">Scheduled exams</h2>
+          {upcoming.map((e) => (
+            <Link key={e.id} href="/exams" className="block py-1">{e.title}<span className="muted block">{windowState(e) === "upcoming" ? `Opens ${new Date(e.opens_at!).toLocaleString()}` : e.closes_at ? `Open until ${new Date(e.closes_at).toLocaleString()}` : "Open now"}</span></Link>
+          ))}
+        </section>
+      )}
+      {nextCups.length > 0 && (
+        <section className="card">
+          <h2 className="font-semibold">Upcoming tournaments</h2>
+          {nextCups.map((t) => (
+            <Link key={t.id} href={`/tournaments/view?id=${t.id}`} className="block py-1">{t.title}<span className="muted block">{t.status === "running" ? "Running now" : `Starts ${new Date(t.starts_at).toLocaleString()}`}{t.registered ? " · you are in" : ""}</span></Link>
+          ))}
+        </section>
+      )}
+      {results.length > 0 && (
+        <section className="card">
+          <h2 className="font-semibold">Recent exam results</h2>
+          {results.map((a) => <Link key={a.id} href={`/session?id=${a.id}`} className="flex justify-between gap-3 min-h-11 items-center"><span>{a.title}</span><b>{a.score}/{a.total_marks}</b></Link>)}
+        </section>
+      )}
+    </>
+  );
+
+  if (theme === null) return <div className="skeleton h-40" />;
+  if (theme === "light") return <BrightHome {...{ me, dash, rows, activity, step, error, done, extras, bank: bank.data ?? null }} />;
 
   return (
     <>
@@ -114,35 +154,7 @@ function Home() {
       <SessionList rows={rows?.slice(0, 3) ?? []} />
       </div><div className="col dash-side">
       {activity && <WeekStrip data={activity} />}
-      {plan && (
-        <section className="card">
-          <h2 className="font-semibold">{plan.days === 0 ? "Exam today. Good luck!" : `${plan.days} ${plan.days === 1 ? "day" : "days"} to your exam`}</h2>
-          {plan.days > 0 && <p className="muted">{plan.perDay > 0 ? `About ${plan.perDay} new ${plan.perDay === 1 ? "question" : "questions"} a day covers the rest of the question bank` : "You have tried every question"}{due ? `, plus ${due} to revise today.` : "."}</p>}
-        </section>
-      )}
-
-      {upcoming.length > 0 && (
-        <section className="card">
-          <h2 className="font-semibold">Scheduled exams</h2>
-          {upcoming.map((e) => (
-            <Link key={e.id} href="/exams" className="block py-1">{e.title}<span className="muted block">{windowState(e) === "upcoming" ? `Opens ${new Date(e.opens_at!).toLocaleString()}` : e.closes_at ? `Open until ${new Date(e.closes_at).toLocaleString()}` : "Open now"}</span></Link>
-          ))}
-        </section>
-      )}
-      {nextCups.length > 0 && (
-        <section className="card">
-          <h2 className="font-semibold">Upcoming tournaments</h2>
-          {nextCups.map((t) => (
-            <Link key={t.id} href={`/tournaments/view?id=${t.id}`} className="block py-1">{t.title}<span className="muted block">{t.status === "running" ? "Running now" : `Starts ${new Date(t.starts_at).toLocaleString()}`}{t.registered ? " · you are in" : ""}</span></Link>
-          ))}
-        </section>
-      )}
-      {results.length > 0 && (
-        <section className="card">
-          <h2 className="font-semibold">Recent exam results</h2>
-          {results.map((a) => <Link key={a.id} href={`/session?id=${a.id}`} className="flex justify-between gap-3 min-h-11 items-center"><span>{a.title}</span><b>{a.score}/{a.total_marks}</b></Link>)}
-        </section>
-      )}
+      {extras}
 
       {bank.data && <Mastery subjects={mySubjects(bank.data.tree, me)} counts={bank.data.counts} />}
       </div>

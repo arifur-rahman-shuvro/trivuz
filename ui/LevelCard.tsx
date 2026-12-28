@@ -18,7 +18,7 @@ export function LevelBar({ p }: { p: Progression }) {
 }
 
 /** Settles missions and XP, then links to Rewards. */
-export default function LevelCard() {
+export default function LevelCard({ bright }: { bright?: boolean }) {
   const [p, setP] = useState<Progression | null>(null);
   const [q, setQ] = useState<Quests | null>(null);
   const [recent, setRecent] = useState<{ key: string; name: string; icon: string }[]>([]);
@@ -46,6 +46,30 @@ export default function LevelCard() {
     })();
   }, []);
   if (!p) return null;
+  const g = levelProgress(p.xp, p.level, p.step);
+  if (bright) return (
+    <>
+      <Link href="/rewards" className="hb-navy hb-level">
+        <div className="hb-level-main">
+          <div className="hb-row">
+            <img src="/home/trophy.webp" alt="" width={22} height={27} />
+            <b className="hb-level-name">Level {p.level} {Array.from({ length: prestige(p.level) }, (_, i) => <Icon key={i} name="star" label="prestige star" />)}</b>
+            <span className="ml-auto">{g.into} / {g.need} XP</span>
+          </div>
+          <div className="hb-bar" role="progressbar" aria-label="Progress to next level" aria-valuenow={g.percent} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${g.percent}%` }} /></div>
+          <div className="hb-row justify-between">
+            <span>+{p.today_xp} XP today{p.multiplier > 100 && ` · ×${p.multiplier / 100} streak bonus`}{gained > 0 && <b className="xp-gain ml-2" role="status">+{gained} XP</b>}</span>
+            <span className="hb-soft">{p.badges.length} {p.badges.length === 1 ? "badge" : "badges"} →</span>
+          </div>
+        </div>
+        <img className="hb-emblem" src="/home/level-emblem.webp" alt="" width={66} height={55} />
+        {recent.length > 0 && (
+          <p className="hb-chips"><span><Icon name="star" size={13} /> Recent Achievements:</span>{recent.map((a, i) => <span key={a.key} className="hb-chip" data-tone={i}><Glyph g={a.icon} size={14} /> {a.name}</span>)}</p>
+        )}
+      </Link>
+      <Celebrate data={p} missions={q?.new} />
+    </>
+  );
   return (
     <>
       <Link href="/rewards" className="card card-hero block">

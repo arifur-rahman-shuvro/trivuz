@@ -204,3 +204,7 @@ Restyled the whole app after a dashboard reference the owner supplied: soft whit
 ## Opening animation removed
 
 At the owner's request the animated network opening screen and every part that used it were removed, with the earlier plain loading states restored. No database or dependency change.
+
+## Illustrated student Home
+
+Student Home in the light theme follows the owner's blue-and-white reference, using 12 supplied illustrations (`public/home/`, about 140 KB; spec in `docs/home/`). Dark and black themes and all other pages are unchanged. Navigation items, order and routes are unchanged; the bottom bar is restyled on Home only. Progress has a new "Questions by date" list, which the Home calendar links to. No database change. Checked with mocked data at 360, 393 and 1280 px: no page errors, no sideways scroll. Not checked on a real phone.

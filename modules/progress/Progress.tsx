@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Analysis from "./Analysis";
 import Habits from "@/ui/Habits";
+import DateCounts from "@/ui/DateCounts";
 import { rpc } from "@/lib/supabase";
 import Shell from "@/shell/Shell";
 import { chapterLabel } from "@/lib/curriculum";
@@ -65,6 +66,7 @@ function Progress() {
       {tab === "analysis" ? <Analysis tree={data.tree} counts={data.counts} /> : <div className="split"><div className="col">
       <section className="card"><Meter label="All subjects" s={all} /><p className="muted">The bar is how much you have covered. The label is how well you know it, from your latest answer to each question; it needs at least {ENOUGH} answers and stays cautious until there are more.</p><p className="muted">✓ Chapters completed: {chapters.filter((s) => s.attempted === s.total).length} of {chapters.length}</p></section>
       {!all.total && <Link href="/practice" className="btn w-full">No questions yet</Link>}
+      <DateCounts />
       <ByDifficulty />
       <Habits />
       </div><div className="col">
