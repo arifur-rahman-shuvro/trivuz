@@ -4,6 +4,8 @@ import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Analysis from "./Analysis";
+import BrightProgress from "./bright/Progress";
+import { useTheme } from "@/lib/useTheme";
 import Habits from "@/ui/Habits";
 import DateCounts from "@/ui/DateCounts";
 import { rpc } from "@/lib/supabase";
@@ -89,6 +91,13 @@ function Progress() {
   );
 }
 
+// The illustrated screen is the light theme; dark themes keep their own look.
+function Themed() {
+  const theme = useTheme();
+  if (!theme) return <Skeleton />;
+  return theme === "light" ? <BrightProgress /> : <Progress />;
+}
+
 export default function Page() {
-  return <Shell><Progress /></Shell>;
+  return <Shell><Themed /></Shell>;
 }
