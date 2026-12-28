@@ -17,6 +17,6 @@ export function nextStep(s: Signals): Step {
   if (s.due >= 5) return { title: `Revise ${Math.min(s.due, 30)} questions`, why: `${s.due} are due. They fade if left too long.`, href: "/revise", label: "Start revision" };
   if (s.weak) return { title: `Strengthen ${s.weak.topic}`, why: `${s.weak.accuracy}% right on your first ${s.weak.attempts} tries.`, href: "/revise", label: "Practise it" };
   const left = s.dailyTarget - s.todayAnswered;
-  if (left > 0) return { title: "10-minute mission", why: `${left} more ${left === 1 ? "question" : "questions"} to reach today's target.`, href: "/practice", label: "Start" };
+  if (left > 0) return { title: "10-minute mission", why: `${left} more ${left === 1 ? "question" : "questions"} to reach today's target.`, href: "/practice/explore", label: "Start" };
   return { title: "Target done. Try a mock exam", why: "Practise under real exam timing.", href: "/exams", label: "See exams" };
 }

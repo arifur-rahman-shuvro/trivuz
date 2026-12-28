@@ -208,3 +208,11 @@ At the owner's request the animated network opening screen and every part that u
 ## Illustrated student Home
 
 Student Home in the light theme follows the owner's blue-and-white reference, using 12 supplied illustrations (`public/home/`, about 140 KB; spec in `docs/home/`). Dark and black themes and all other pages are unchanged. Navigation items, order and routes are unchanged; the bottom bar is restyled on Home only. Progress has a new "Questions by date" list, which the Home calendar links to. No database change. Checked with mocked data at 360, 393 and 1280 px: no page errors, no sideways scroll. Not checked on a real phone.
+
+## 2026-12-28: illustrated Practice screen
+
+- `/practice` rebuilt to the owner's reference screenshot, with his generated artwork in `public/practice/` (backgrounds painted into the PNGs were cut out in code; the PNG masters are not in the repo).
+- New pages: `/practice/explore`, `/practice/full`, `/practice/custom` (the former test builder), `/practice/images` (placeholder).
+- "You've got this!" starts the 10-minute mission; Home's mission step now opens Explore All, where it is listed first.
+- Sizes in `app/practice.css` are in reference pixels. Roboto (latin) is self-hosted for these pages only.
+- Not built: picture-only practice (needs a filter in `create_session`) and Concept Practice (not defined).
