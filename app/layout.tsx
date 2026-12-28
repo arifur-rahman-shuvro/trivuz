@@ -2,6 +2,7 @@ import "./globals.css";
 import "./look.css";
 import "./home.css";
 import "./practice.css";
+import "./compete.css";
 import OfflineSync from "@/ui/OfflineSync";
 import ErrorReport from "@/ui/ErrorReport";
 import type { Metadata, Viewport } from "next";

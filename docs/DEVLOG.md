@@ -220,3 +220,11 @@ Student Home in the light theme follows the owner's blue-and-white reference, us
 ## Home: tournaments and exam results
 
 The light-theme Home now draws Upcoming tournaments and Recent exam results after the owner's second reference, from real data, with loading and empty states; no new image was needed (the trophy and leaf sprig are reused). "Running now" reads "Ongoing" on Home. "See all" opens `/exams#attempts`. No database change.
+
+## Compete: illustrated screen
+
+- `/compete` rebuilt to the owner's reference screenshot with his artwork in `public/compete/` (white backgrounds cut out in code, banner widened in the quiet middle; the PNG masters are not in the repo).
+- New page `/compete/more` (Explore All): every mode, rank history and recent matches.
+- `/arena` now accepts `?mode=` and `?format=`; Survival opens a quick match in the survival style.
+- Shown from real data, so it differs from the reference: season is the calendar quarter, the daily quest is the student's own, leaderboard values are this week's XP, "LIVE NOW" appears only while a tournament runs.
+- Not built: Friends ranking tab (says "coming soon") and a "win 2 matches" quest; both need database changes. No database change.
