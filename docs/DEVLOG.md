@@ -235,3 +235,10 @@ The light-theme Home now draws Upcoming tournaments and Recent exam results afte
 - Taps: tabs, activity squares, charts (7 days / 8 weeks, 3 / 6 / 12 months), pillars, subject ring, knowledge map. Motion is off under reduced motion.
 - Database: added read-only `my_skipped()` (migration `progress_skipped`), no data changed.
 - Checked with mocked data at 320, 360, 393 and 1280 px, empty state and dark. Not checked on a real phone.
+
+## Revision: illustrated screen
+
+- `/revise` rebuilt to the owner's reference with his artwork in `public/revise/` (white backgrounds cut out in code; the PNG masters are not in the repo).
+- New page `/revise/history` holds what was the history button's list. `/revise/notebook` is unchanged.
+- The "Due today" card is replaced: tapping today's date starts it (30 oldest first); "See All" opens the counts and a start button. Weak topics stay below the chapters.
+- On this screen the centre dock button has no caption, as in the reference. No database change.
