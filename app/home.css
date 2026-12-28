@@ -4,12 +4,12 @@
 :root[data-theme="light"] .student-frame[data-home] #main { padding:4px 12px 12px; max-width:none; }
 
 /* Header: logo, bell and picture sit on the sky. */
-:root[data-theme="light"] .student-frame[data-home] .mobile-top { background:none; border:0; box-shadow:none; margin:0; padding:10px 14px 0; position:relative; z-index:2; --text:#10205f; color:#10205f; }
-:root[data-theme="light"] .student-frame[data-home] .mobile-top .brand-mark { background:linear-gradient(145deg, #7b55ff, #3d20d8); color:#fff; box-shadow:0 6px 14px rgb(61 32 216 / .35); }
-:root[data-theme="light"] .student-frame[data-home] .mobile-top .brand { font-weight:800; font-size:1.5rem; color:#10205f; }
-:root[data-theme="light"] .student-frame[data-home] .mobile-top > div > a:first-child { background:#fff; border-radius:99px; box-shadow:0 6px 14px rgb(20 60 160 / .18); color:#10205f; }
-:root[data-theme="light"] .student-frame[data-home] .mobile-top .avatar { background:linear-gradient(145deg, #7b45ee, #4a1fc4); color:#fff; border-color:#fff; }
-:root[data-theme="light"] .student-frame[data-home] .mobile-top .switch-badge { background:#10205f; color:#fff; }
+:root[data-theme="light"] .student-frame[data-bright] .mobile-top { background:none; border:0; box-shadow:none; margin:0; padding:10px 14px 0; position:relative; z-index:2; --text:#10205f; color:#10205f; }
+:root[data-theme="light"] .student-frame[data-bright] .mobile-top .brand-mark { background:linear-gradient(145deg, #7b55ff, #3d20d8); color:#fff; box-shadow:0 6px 14px rgb(61 32 216 / .35); }
+:root[data-theme="light"] .student-frame[data-bright] .mobile-top .brand { font-weight:800; font-size:1.5rem; color:#10205f; }
+:root[data-theme="light"] .student-frame[data-bright] .mobile-top > div > a:first-child { background:#fff; border-radius:99px; box-shadow:0 6px 14px rgb(20 60 160 / .18); color:#10205f; }
+:root[data-theme="light"] .student-frame[data-bright] .mobile-top .avatar { background:linear-gradient(145deg, #7b45ee, #4a1fc4); color:#fff; border-color:#fff; }
+:root[data-theme="light"] .student-frame[data-bright] .mobile-top .switch-badge { background:#10205f; color:#fff; }
 
 .hb { display:grid; grid-template-columns:minmax(0, 1fr); gap:7px; position:relative; font-size:13px; line-height:1.45; }
 .hb h2 { display:flex; align-items:center; gap:6px; font-size:15px; font-weight:800; }
@@ -153,19 +153,19 @@ details[open] .hb-plus::before { content:"−"; }
 
 /* Bottom bar: pale, with a raised cradle round Practice. */
 @media (max-width:1023px) {
-  :root[data-theme="light"] .student-frame[data-home] .dock { background:linear-gradient(transparent, rgb(186 219 252 / .96) 45%, rgb(139 199 251 / .98)); padding-top:20px; }
-  :root[data-theme="light"] .student-frame[data-home] .dock::before, :root[data-theme="light"] .student-frame[data-home] .dock::after { content:""; position:absolute; bottom:4px; width:26px; height:74px; background:url(/home/leaf-sprig.webp) bottom / contain no-repeat; pointer-events:none; }
-  :root[data-theme="light"] .student-frame[data-home] .dock::before { left:-6px; transform:scaleX(-1) rotate(8deg); }
-  :root[data-theme="light"] .student-frame[data-home] .dock::after { right:-6px; transform:rotate(8deg); }
-  :root[data-theme="light"] .student-frame[data-home] .dock .nav-bar { z-index:1; background:linear-gradient(#fbfdff, #dee3f0); border:2px solid #fff; border-radius:99px; box-shadow:0 10px 24px rgb(20 70 160 / .3); }
-  :root[data-theme="light"] .student-frame[data-home] .dock .nav-slot { background:linear-gradient(160deg, #b8defe, #86c6fc); border-radius:99px; }
-  :root[data-theme="light"] .student-frame[data-home] .dock .nav-item { color:#10205f; font-weight:700; }
-  :root[data-theme="light"] .student-frame[data-home] .dock .nav-item[aria-current="page"] { color:#0a35c9; }
-  :root[data-theme="light"] .student-frame[data-home] .dock .nav-item[aria-current="page"] svg { fill:currentColor; }
-  :root[data-theme="light"] .student-frame[data-home] .dock .nav-practice::before { content:""; position:absolute; left:50%; top:-28px; width:66px; height:66px; border-radius:99px; transform:translateX(-50%); background:#fbfdff; box-shadow:0 -3px 8px rgb(20 70 160 / .12); }
-  :root[data-theme="light"] .student-frame[data-home] .dock .nav-practice .nav-icon { position:relative; width:54px; height:54px; margin-top:-28px; border:2px solid #cdbcff; color:#fff; background:linear-gradient(145deg, #9a5cff, #4a1fd0); box-shadow:0 8px 16px rgb(74 31 208 / .45); }
-  :root[data-theme="light"] .student-frame[data-home] .dock .nav-practice .nav-icon svg { fill:#fff; width:25px; height:25px; }
-  :root[data-theme="light"] .student-frame[data-home] > .student-body { padding-bottom:116px; }
+  :root[data-theme="light"] .student-frame[data-bright] .dock { background:linear-gradient(transparent, rgb(186 219 252 / .96) 45%, rgb(139 199 251 / .98)); padding-top:20px; }
+  :root[data-theme="light"] .student-frame[data-bright] .dock::before, :root[data-theme="light"] .student-frame[data-bright] .dock::after { content:""; position:absolute; bottom:4px; width:26px; height:74px; background:url(/home/leaf-sprig.webp) bottom / contain no-repeat; pointer-events:none; }
+  :root[data-theme="light"] .student-frame[data-bright] .dock::before { left:-6px; transform:scaleX(-1) rotate(8deg); }
+  :root[data-theme="light"] .student-frame[data-bright] .dock::after { right:-6px; transform:rotate(8deg); }
+  :root[data-theme="light"] .student-frame[data-bright] .dock .nav-bar { z-index:1; background:linear-gradient(#fbfdff, #dee3f0); border:2px solid #fff; border-radius:99px; box-shadow:0 10px 24px rgb(20 70 160 / .3); }
+  :root[data-theme="light"] .student-frame[data-bright] .dock .nav-slot { background:linear-gradient(160deg, #b8defe, #86c6fc); border-radius:99px; }
+  :root[data-theme="light"] .student-frame[data-bright] .dock .nav-item { color:#10205f; font-weight:700; }
+  :root[data-theme="light"] .student-frame[data-bright] .dock .nav-item[aria-current="page"] { color:#0a35c9; }
+  :root[data-theme="light"] .student-frame[data-bright] .dock .nav-item[aria-current="page"] svg { fill:currentColor; }
+  :root[data-theme="light"] .student-frame[data-bright] .dock .nav-practice::before { content:""; position:absolute; left:50%; top:-28px; width:66px; height:66px; border-radius:99px; transform:translateX(-50%); background:#fbfdff; box-shadow:0 -3px 8px rgb(20 70 160 / .12); }
+  :root[data-theme="light"] .student-frame[data-bright] .dock .nav-practice .nav-icon { position:relative; width:54px; height:54px; margin-top:-28px; border:2px solid #cdbcff; color:#fff; background:linear-gradient(145deg, #9a5cff, #4a1fd0); box-shadow:0 8px 16px rgb(74 31 208 / .45); }
+  :root[data-theme="light"] .student-frame[data-bright] .dock .nav-practice .nav-icon svg { fill:#fff; width:25px; height:25px; }
+  :root[data-theme="light"] .student-frame[data-bright] > .student-body { padding-bottom:116px; }
 }
 
 /* Narrow phones and large text: one card per row. */
