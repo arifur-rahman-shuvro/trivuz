@@ -228,3 +228,10 @@ The light-theme Home now draws Upcoming tournaments and Recent exam results afte
 - `/arena` now accepts `?mode=` and `?format=`; Survival opens a quick match in the survival style.
 - Shown from real data, so it differs from the reference: season is the calendar quarter, the daily quest is the student's own, leaderboard values are this week's XP, "LIVE NOW" appears only while a tournament runs.
 - Not built: Friends ranking tab (says "coming soon") and a "win 2 matches" quest; both need database changes. No database change.
+
+## 2026-12-28 Illustrated Progress screen
+- Light theme: new Overview and Analysis layout from the reference screenshots, with the supplied art in `public/progress/`. Dark themes keep the previous screen.
+- Detail pages `/progress/{subjects,chapters,topics,difficulty,strong,weak,boards}` with back and search.
+- Taps: tabs, activity squares, charts (7 days / 8 weeks, 3 / 6 / 12 months), pillars, subject ring, knowledge map. Motion is off under reduced motion.
+- Database: added read-only `my_skipped()` (migration `progress_skipped`), no data changed.
+- Checked with mocked data at 320, 360, 393 and 1280 px, empty state and dark. Not checked on a real phone.
