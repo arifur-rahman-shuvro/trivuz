@@ -1,5 +1,4 @@
 "use client";
-import { TransitionLoader } from "@/ui/loader/TrivuzLoader";
 import Icon from "@/ui/Icon";
 import { useEffect, useRef, useState } from "react";
 import Rich from "@/ui/Rich";
@@ -66,7 +65,7 @@ export default function Offline() {
     setAt(0);
   }, "Saved on this device. You can now practise without internet.");
 
-  if (pack === undefined) return <TransitionLoader />;
+  if (pack === undefined) return <p className="muted p-6">Loading…</p>;
 
   const list = pack ? filterPack(pack.questions, filter) : [];
   const q = list[Math.min(at, list.length - 1)];

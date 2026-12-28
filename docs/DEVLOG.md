@@ -195,12 +195,12 @@ multiple-answer questions (the schema and SSC/HSC papers use one answer); a sepa
 - Admins can delete questions: from the list (one or many) and from near duplicates, including all exact copies.
 - Migration `delete_questions`: `admin_delete_questions`; import errors now carry block and question numbers.
 
-## 3D network loader
-
-Added the Trivuz network loading screen (see `docs/LOADER.md`): full screen on open, small loader between screens, compact loader while waiting for a match, admin preview at `/admin/loader`. No database change. Checked: typecheck, unit tests, build, and browser screenshots at 390 and 1440 px with mocked data. Not checked on a real phone.
-
 ## New look
 
 Restyled the whole app after a dashboard reference the owner supplied: soft white pages, rounded pastel cards, a floating navy menu (top on large screens, bottom on phones), and a three-column Home with a weekly/monthly activity chart and a week strip built from real answers. Menu items, order and routes are unchanged. No database change. Primary buttons are navy because white on the reference lavender is too faint to read. Checked: typecheck, unit tests, build, screenshots with mocked data at 360 to 1440 px, light and dark. Not checked on a real phone.
 - Every page restyled in one Navy + Pastel system (`app/look.css`, loaded after `globals.css`): page headers, buttons, tabs, cards and tiles, forms, dialogs, tables, badges, empty states, two-column lists on desktop, new login layout. Navigation items, order, routes, data calls and database unchanged.
 - Checked with mocked data: student and admin routes and login at 360, 768, 1024 and 1440 px (no horizontal overflow, no page errors); screenshots at 390 and 1280; level-up dialog, view switcher, dark and black themes. Typecheck, 63 unit tests and build pass. Not checked: real devices, every button and form one by one.
+
+## Opening animation removed
+
+At the owner's request the animated network opening screen and every part that used it were removed, with the earlier plain loading states restored. No database or dependency change.

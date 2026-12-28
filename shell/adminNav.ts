@@ -23,5 +23,4 @@ export const ADMIN_LINKS: readonly AdminLink[] = [
   { href: "/admin/errors", label: "App errors", group: "Platform", perm: "admin" },
   { href: "/admin/audit", label: "Audit log", group: "Platform", perm: "admin" },
   { href: "/admin/settings", label: "Settings", group: "Platform", perm: "admin" },
-  { href: "/admin/loader", label: "Loading screen", group: "Platform", perm: "admin" },
 ];
