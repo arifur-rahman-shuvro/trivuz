@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = ["crates/auth-core", "crates/auth-store", "apps/auth-api"]
+
+[workspace.package]
+edition = "2021"
+license = "UNLICENSED"
+publish = false
+
+# Password hashing is unusably slow without optimisation.
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3
