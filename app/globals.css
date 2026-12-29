@@ -77,9 +77,6 @@ input[type=checkbox], input[type=radio] { width:18px; height:18px; accent-color:
 .sheet { width:100%; max-width:420px; max-height:85dvh; margin:auto auto 0; padding:0; border:1px solid var(--line); border-radius:18px 18px 0 0; background:var(--card); color:var(--text); }
 .sheet::backdrop { background:rgb(0 0 0 / .45); }
 @media (min-width:640px) { .sheet { margin:auto; border-radius:18px; } }
-.switch-row { display:flex; align-items:center; gap:12px; width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:12px; cursor:pointer; }
-.avatar-admin { background:#0f766e; color:#fff; }
-.avatar-student { background:#6d4ae0; color:#fff; }
 @media (min-width:1024px) { [data-space="admin"] .admin-top { padding:10px 24px; } }
 /* Rewards */
 .avatar-lg { width:64px; height:64px; font-size:30px; }
