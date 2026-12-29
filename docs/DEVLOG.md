@@ -254,3 +254,9 @@ The light-theme Home now draws Upcoming tournaments and Recent exam results afte
 - New page `/room` (Private Room) uses the existing room functions; linked from Friends and Explore All.
 - Tournaments gained All/Upcoming/Ongoing/Completed filters, a notifications button, and Try again on errors (also History and Arena).
 - No database change. Checked with mocked data at 320, 393, 1280 px and dark. Not checked on a real phone or against the live database.
+
+## 2026-12-30 Illustrated Leaderboard and Mistake Notebook
+- `/ranks` and `/revise/notebook` rebuilt to the owner's references with his artwork in `public/boards/`.
+- Empty leaderboard tabs now have a button (practice, or ranked match for Rating). Rating wording says ranked matches, not quizzes.
+- Print / PDF keeps a plain white layout. No database change.
+- Checked with mocked data at 320, 393, 1280 px, dark and print. Not checked on a real phone or against the live database.

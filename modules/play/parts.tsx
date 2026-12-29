@@ -5,7 +5,7 @@ const NET = [[8, 40], [34, 12], [62, 46], [96, 8], [112, 56], [70, 84], [24, 78]
 const LINKS = [[0, 1], [1, 2], [2, 0], [1, 3], [3, 4], [4, 2], [4, 5], [5, 2], [5, 6], [6, 0], [3, 7], [7, 4]] as const;
 
 /** Title, tagline and picture at the top of an illustrated page. */
-export function Hero({ title, text, art, wide, children }: { title: string; text: string; art: string; wide?: boolean; children?: ReactNode }) {
+export function Hero({ title, text, art, folder = "play", wide, children }: { title: string; text: string; art: string; folder?: string; wide?: boolean; children?: ReactNode }) {
   return (
     <header className={`tp-hero pl-hero ${wide ? "pl-wide" : ""}`}>
       <svg className="pl-net" viewBox="0 0 150 92" aria-hidden="true">
@@ -18,7 +18,7 @@ export function Hero({ title, text, art, wide, children }: { title: string; text
         <span className="tp-swoosh" aria-hidden="true" />
       </div>
       <span className="pl-pic">
-        <img src={`/play/${art}.webp`} alt="" />
+        <img src={`/${folder}/${art}.webp`} alt="" />
         {children}
       </span>
     </header>
