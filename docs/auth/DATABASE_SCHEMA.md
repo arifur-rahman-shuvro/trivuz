@@ -1,6 +1,6 @@
 # Database schema
 
-Source of truth: [`0001_identity.sql`](../../auth-platform/crates/auth-store/migrations/0001_identity.sql). Schema `iam`.
+Source of truth: [`migrations/`](../../auth-platform/crates/auth-store/migrations). Schema `iam`.
 
 | Table | Purpose |
 | --- | --- |
@@ -8,6 +8,8 @@ Source of truth: [`0001_identity.sql`](../../auth-platform/crates/auth-store/mig
 | sessions | One row per sign-in; unique index allows one unrevoked row per user |
 | refresh_tokens | Digests; a session is the token family |
 | one_time_tokens | Verification and reset digests |
+| totp | Encrypted authenticator secret, last accepted time step |
+| recovery_codes | Digests of single-use codes |
 | rate_hits | Sliding-window attempt counter |
 | audit_events | Security events |
 

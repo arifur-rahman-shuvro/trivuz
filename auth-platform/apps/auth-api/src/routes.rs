@@ -19,7 +19,7 @@ const COOKIE_SECS: u32 = 30 * 24 * 3600;
 const QUARTER_HOUR: i64 = 15 * 60;
 const HOUR: i64 = 3600;
 
-type Reply = Result<Response, ApiError>;
+pub(crate) type Reply = Result<Response, ApiError>;
 
 #[derive(Deserialize)]
 pub struct Credentials {
@@ -95,7 +95,7 @@ async fn hash(app: &App, plain: String) -> Result<String, ApiError> {
         .map_err(|e| ApiError::Internal(e.to_string()))
 }
 
-async fn check(app: &App, plain: String, stored: String) -> Result<password::Verdict, ApiError> {
+pub(crate) async fn check(app: &App, plain: String, stored: String) -> Result<password::Verdict, ApiError> {
     let _permit = app
         .hashing
         .acquire()
@@ -106,7 +106,7 @@ async fn check(app: &App, plain: String, stored: String) -> Result<password::Ver
         .map_err(|e| ApiError::Internal(e.to_string()))
 }
 
-async fn limit(app: &App, key: String, max: i64, window: i64) -> Result<(), ApiError> {
+pub(crate) async fn limit(app: &App, key: String, max: i64, window: i64) -> Result<(), ApiError> {
     if app.store.allow(&key, max, window).await? {
         Ok(())
     } else {
@@ -114,7 +114,7 @@ async fn limit(app: &App, key: String, max: i64, window: i64) -> Result<(), ApiE
     }
 }
 
-fn ip(client: &Client) -> &str {
+pub(crate) fn ip(client: &Client) -> &str {
     client.ip.as_deref().unwrap_or("unknown")
 }
 
@@ -150,7 +150,7 @@ async fn deliver(app: &App, to: &str, subject: &str, body: &str) {
     }
 }
 
-fn notify(app: &App, to: String, subject: &'static str, body: &'static str) {
+pub(crate) fn notify(app: &App, to: String, subject: &'static str, body: &'static str) {
     let app = app.clone();
     tokio::spawn(async move { deliver(&app, &to, subject, body).await });
 }
@@ -262,7 +262,7 @@ pub async fn reset_password(State(app): State<App>, Caller(client): Caller, Json
 }
 
 /// The access token goes in the body (keep it in memory); the refresh token only in the cookie.
-fn signed_in(app: &App, session: Session, refresh: &str) -> Response {
+pub(crate) fn signed_in(app: &App, session: Session, refresh: &str) -> Response {
     let cookie =
         format!("{COOKIE}={refresh}; Path={COOKIE_PATH}; Max-Age={COOKIE_SECS}; HttpOnly; Secure; SameSite=Strict");
     let body = json!({
@@ -323,6 +323,13 @@ pub async fn login(State(app): State<App>, Caller(client): Caller, Json(input): 
     if verdict == password::Verdict::RightButOutdated {
         let upgraded = hash(&app, input.password).await?;
         app.store.replace_hash(user.id, &user.password_hash, &upgraded).await?;
+    }
+    if app.store.totp(user.id).await?.is_some_and(|t| t.confirmed) {
+        let challenge = secret::generate();
+        app.store
+            .open_challenge(user.id, user.auth_version, &secret::digest(&challenge))
+            .await?;
+        return Ok(Json(json!({ "mfa_required": true, "mfa_token": challenge })).into_response());
     }
     let refresh = secret::generate();
     let session = app

@@ -3,7 +3,9 @@
 | Threat | Mitigation | Remaining risk |
 | --- | --- | --- |
 | Password guessing | Argon2id, per account and address limits | Attacker can lock a victim out for 15 min; distributed guessing across many accounts |
-| Credential stuffing | Limits, generic errors | No breached-password check, no second factor yet |
+| Credential stuffing | Limits, generic errors, optional second factor | No breached-password check; second factor is opt-in |
+| Phished one-time code | Single use, 30 s steps | Real-time phishing still works; passkeys would prevent it |
+| Attacker with the password blocks the second step | Code limits | The owner is locked out until the window passes; reset the password |
 | Stolen refresh token | HttpOnly cookie, rotation, replay detection, single session | A thief who refreshes first holds the session until the owner signs in again |
 | Stolen access token | 10 min life, session check | Usable until expiry or next login |
 | XSS in the web app | Refresh token unreadable by script | Script can act while the page is open |

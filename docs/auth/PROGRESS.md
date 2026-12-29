@@ -8,11 +8,13 @@
 | Access tokens (Ed25519), rotating refresh tokens, replay detection | Fully implemented |
 | Forgot, reset and change password | Fully implemented |
 | Profile read, username change | Fully implemented |
+| Two-step sign-in: authenticator app and recovery codes | Fully implemented (opt-in; not yet mandatory for admins) |
 | Attempt throttling, origin check, security headers | Fully implemented |
 | Audit events | Partially implemented (recorded; no viewer, no retention job) |
 | Signing key rotation | Foundation prepared (retired keys verify; manual) |
 | Moving old accounts (bcrypt, same user ID) | Foundation prepared (hashes accepted; no import tool) |
-| TOTP, recovery codes, passkeys, Google sign-in | Not implemented |
+| Passkeys, Google sign-in | Not implemented |
+| Encryption key rotation for authenticator secrets | Not implemented |
 | Roles and permissions, admin platform | Not implemented |
 | Risk engine, security centre UI, frontend integration | Not implemented |
 | Application data API, file storage, push (replacing Supabase) | Not implemented |

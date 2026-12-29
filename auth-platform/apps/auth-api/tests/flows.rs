@@ -2,7 +2,7 @@
 //! Set AUTH_TEST_DATABASE_URL to a server URL whose user may create databases.
 use async_trait::async_trait;
 use auth_api::{mail::Notifier, router, App, Config};
-use auth_core::{secret, token::Signer};
+use auth_core::{seal::Sealer, secret, token::Signer, totp};
 use auth_store::{Client, Store};
 use reqwest::{header, Method, StatusCode};
 use serde_json::{json, Value};
@@ -60,7 +60,8 @@ impl Server {
             app_origin: ORIGIN.into(),
             trusted_ip_header: None,
         };
-        let app = App::new(store.clone(), signer, outbox.clone(), config);
+        let sealer = Sealer::new(&auth_core::seal::new_key()).unwrap();
+        let app = App::new(store.clone(), signer, sealer, outbox.clone(), config);
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
         tokio::spawn(async move {
@@ -506,4 +507,202 @@ async fn migrated_accounts_keep_their_id_and_get_a_stronger_hash() {
     let user = s.store.user_by_id(id).await.unwrap().unwrap();
     assert!(user.password_hash.starts_with("$argon2id$"));
     s.sign_in("old@test.dev").await;
+}
+
+// ---- second factor ----
+
+fn unix_now() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs()
+}
+
+fn base32_decode(text: &str) -> Vec<u8> {
+    let (mut out, mut buffer, mut bits) = (vec![], 0u32, 0);
+    for c in text.chars() {
+        let v = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".find(c).unwrap() as u32;
+        buffer = (buffer << 5) | v;
+        bits += 5;
+        if bits >= 8 {
+            bits -= 8;
+            out.push((buffer >> bits) as u8);
+        }
+    }
+    out
+}
+
+struct Enrolled {
+    seed: Vec<u8>,
+    recovery: Vec<String>,
+    device: Signin,
+}
+
+impl Server {
+    async fn authed(&self, path: &str, body: Value, device: &Signin) -> Answer {
+        self.call(Method::POST, path, body, Some(&device.access), None).await
+    }
+
+    async fn enrol(&self, email: &str) -> Enrolled {
+        self.account(email).await;
+        let device = self.sign_in(email).await;
+        let setup = self
+            .authed("/mfa/totp/setup", json!({ "password": PASSWORD }), &device)
+            .await;
+        assert_eq!(setup.status, StatusCode::OK, "{}", setup.body);
+        let seed = base32_decode(setup.body["secret"].as_str().unwrap());
+        // The previous step, so the current one is still unused for the test that follows.
+        let code = totp::current_code(&seed, unix_now() - 30);
+        let done = self.authed("/mfa/totp/confirm", json!({ "code": code }), &device).await;
+        assert_eq!(done.status, StatusCode::OK, "{}", done.body);
+        let recovery = serde_json::from_value(done.body["recovery_codes"].clone()).unwrap();
+        Enrolled { seed, recovery, device }
+    }
+
+    async fn challenge(&self, email: &str) -> String {
+        let answer = self.login(email, PASSWORD).await;
+        assert_eq!(answer.status, StatusCode::OK);
+        assert!(
+            answer.cookie.is_none() && answer.body["access_token"].is_null(),
+            "no session from a password alone"
+        );
+        answer.body["mfa_token"].as_str().unwrap().into()
+    }
+
+    async fn second(&self, token: &str, code: &str) -> Answer {
+        self.post("/login/mfa", json!({ "mfa_token": token, "code": code }))
+            .await
+    }
+}
+
+#[tokio::test]
+async fn the_password_alone_neither_signs_in_nor_ends_a_session() {
+    let s = Server::start().await;
+    let user = s.enrol("m@test.dev").await;
+    assert_eq!(user.recovery.len(), 10);
+    let token = s.challenge("m@test.dev").await;
+    assert_eq!(
+        s.me(&user.device.access).await.status,
+        StatusCode::OK,
+        "the old session survives"
+    );
+
+    let code = totp::current_code(&user.seed, unix_now());
+    let device = signin(s.second(&token, &code).await);
+    assert_eq!(s.me(&device.access).await.status, StatusCode::OK);
+    assert_eq!(s.me(&user.device.access).await.status, StatusCode::UNAUTHORIZED);
+    assert_eq!(s.live_sessions().await, 1);
+
+    // Neither the challenge nor the code works a second time.
+    assert_eq!(s.second(&token, &code).await.status, StatusCode::UNAUTHORIZED);
+    let again = s.challenge("m@test.dev").await;
+    assert_eq!(s.second(&again, &code).await.status, StatusCode::BAD_REQUEST);
+}
+
+#[tokio::test]
+async fn recovery_codes_work_once() {
+    let s = Server::start().await;
+    let user = s.enrol("rc@test.dev").await;
+    let typed = user.recovery[0].to_lowercase().replace('-', " ");
+    let token = s.challenge("rc@test.dev").await;
+    let device = signin(s.second(&token, &typed).await);
+    let token = s.challenge("rc@test.dev").await;
+    assert_eq!(
+        s.second(&token, &user.recovery[0]).await.status,
+        StatusCode::BAD_REQUEST
+    );
+    let status = s
+        .call(Method::GET, "/mfa", Value::Null, Some(&device.access), None)
+        .await;
+    assert_eq!(status.body, json!({ "enabled": true, "recovery_codes_left": 9 }));
+}
+
+#[tokio::test]
+async fn code_guessing_is_throttled_even_across_new_challenges() {
+    let s = Server::start().await;
+    let user = s.enrol("g@test.dev").await;
+    for _ in 0..5 {
+        let token = s.challenge("g@test.dev").await;
+        assert_eq!(s.second(&token, "not-a-code").await.status, StatusCode::BAD_REQUEST);
+    }
+    let token = s.challenge("g@test.dev").await;
+    assert_eq!(
+        s.second(&token, &user.recovery[0]).await.status,
+        StatusCode::TOO_MANY_REQUESTS
+    );
+}
+
+#[tokio::test]
+async fn a_password_reset_keeps_the_second_factor_and_voids_the_challenge() {
+    let s = Server::start().await;
+    let user = s.enrol("pr@test.dev").await;
+    let stale = s.challenge("pr@test.dev").await;
+    s.post("/forgot-password", json!({ "email": "pr@test.dev" })).await;
+    let link = s.mailed_token("pr@test.dev", "reset-password").await;
+    s.post(
+        "/reset-password",
+        json!({ "token": link, "password": "another fine passphrase" }),
+    )
+    .await;
+    assert_eq!(
+        s.second(&stale, &user.recovery[0]).await.status,
+        StatusCode::UNAUTHORIZED
+    );
+    let answer = s.login("pr@test.dev", "another fine passphrase").await;
+    assert_eq!(answer.body["mfa_required"], true);
+}
+
+#[tokio::test]
+async fn expired_challenges_are_refused() {
+    let s = Server::start().await;
+    let user = s.enrol("x@test.dev").await;
+    let token = s.challenge("x@test.dev").await;
+    s.run("update iam.one_time_tokens set expires_at = now() - interval '1 second'")
+        .await;
+    assert_eq!(
+        s.second(&token, &user.recovery[0]).await.status,
+        StatusCode::UNAUTHORIZED
+    );
+}
+
+#[tokio::test]
+async fn turning_it_off_needs_password_and_code_and_the_secret_is_encrypted() {
+    let s = Server::start().await;
+    let user = s.enrol("off@test.dev").await;
+    let (stored,): (Vec<u8>,) = sqlx::query_as("select secret from iam.totp")
+        .fetch_one(s.store.pool())
+        .await
+        .unwrap();
+    assert!(!stored.windows(user.seed.len()).any(|w| w == user.seed.as_slice()));
+
+    let again = s
+        .authed("/mfa/totp/setup", json!({ "password": PASSWORD }), &user.device)
+        .await;
+    assert_eq!(
+        again.status,
+        StatusCode::CONFLICT,
+        "an enabled factor cannot be silently replaced"
+    );
+    for body in [
+        json!({ "password": "wrong password here", "code": user.recovery[1] }),
+        json!({ "password": PASSWORD, "code": "000" }),
+    ] {
+        assert_eq!(
+            s.authed("/mfa/totp/disable", body, &user.device).await.status,
+            StatusCode::BAD_REQUEST
+        );
+    }
+    let fresh = json!({ "password": PASSWORD, "code": user.recovery[1] });
+    let replaced = s.authed("/mfa/recovery-codes", fresh, &user.device).await;
+    assert_eq!(replaced.status, StatusCode::OK);
+    let code = replaced.body["recovery_codes"][0].clone();
+    let off = s
+        .authed(
+            "/mfa/totp/disable",
+            json!({ "password": PASSWORD, "code": code }),
+            &user.device,
+        )
+        .await;
+    assert_eq!(off.status, StatusCode::NO_CONTENT);
+    s.sign_in("off@test.dev").await;
 }

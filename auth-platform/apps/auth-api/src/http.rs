@@ -21,6 +21,7 @@ pub enum ApiError {
     AccountUnavailable,
     Forbidden,
     UsernameTaken,
+    AlreadyEnabled,
     TooManyRequests,
     Internal(String),
 }
@@ -59,6 +60,11 @@ impl IntoResponse for ApiError {
             ),
             Forbidden => (StatusCode::FORBIDDEN, "forbidden", "Request refused."),
             UsernameTaken => (StatusCode::CONFLICT, "username_taken", "That username is taken."),
+            AlreadyEnabled => (
+                StatusCode::CONFLICT,
+                "already_enabled",
+                "Two-step sign-in is already on.",
+            ),
             TooManyRequests => (
                 StatusCode::TOO_MANY_REQUESTS,
                 "too_many_requests",

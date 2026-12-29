@@ -1,5 +1,5 @@
 use auth_api::{mail, router, App, Config};
-use auth_core::token::Signer;
+use auth_core::{seal::Sealer, token::Signer};
 use auth_store::Store;
 use std::{env, net::SocketAddr, sync::Arc};
 
@@ -18,6 +18,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!("{}", auth_core::token::new_private_key());
         return Ok(());
     }
+    if command == "secretkey" {
+        println!("{}", auth_core::seal::new_key());
+        return Ok(());
+    }
     tracing_subscriber::fmt()
         .json()
         .with_env_filter(tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
@@ -27,7 +31,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     match command.as_str() {
         "migrate" => return Ok(store.migrate().await?),
         "serve" => {}
-        other => return Err(format!("unknown command {other}; use serve, migrate or keygen").into()),
+        other => return Err(format!("unknown command {other}; use serve, migrate, keygen or secretkey").into()),
     }
 
     let app_origin = required("AUTH_APP_ORIGIN")?.trim_end_matches('/').to_string();
@@ -45,6 +49,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     )
     .map_err(|_| "AUTH_SIGNING_KEY or AUTH_RETIRED_KEYS is not a base64 PKCS#8 Ed25519 key")?;
 
+    let sealer = Sealer::new(&required("AUTH_ENCRYPTION_KEY")?)
+        .map_err(|_| "AUTH_ENCRYPTION_KEY is not a base64 32-byte key")?;
+
     let notifier: Arc<dyn mail::Notifier> = match var("AUTH_SMTP_URL") {
         Some(url) => Arc::new(mail::Smtp::new(&url, &required("AUTH_MAIL_FROM")?)?),
         // Printing links is allowed only for an application running on this machine.
@@ -56,7 +63,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         app_origin,
         trusted_ip_header: var("AUTH_TRUSTED_IP_HEADER"),
     };
-    let app = App::new(store, signer, notifier, config);
+    let app = App::new(store, signer, sealer, notifier, config);
     let address = var("AUTH_BIND").unwrap_or_else(|| "127.0.0.1:8080".into());
     let listener = tokio::net::TcpListener::bind(&address).await?;
     tracing::info!(%address, "listening");

@@ -5,6 +5,11 @@
 
 **Sign one user out.** `update iam.sessions set revoked_at = now(), revoked_reason = 'operator' where user_id = '...' and revoked_at is null;`
 
+**Lost authenticator and recovery codes.** After confirming identity by a separate, agreed process:
+`delete from iam.totp where user_id = '...'; delete from iam.recovery_codes where user_id = '...';`
+
+**Encryption key.** Back up `AUTH_ENCRYPTION_KEY` separately from the database. It cannot yet be rotated without users setting up two-step sign-in again.
+
 **Key rotation.** Run `auth-api keygen`; set the new key as `AUTH_SIGNING_KEY`, the old one in `AUTH_RETIRED_KEYS`; restart; after 15 minutes remove the old one. For a leaked key, do not retain it.
 
 **Backup.** `pg_dump --format=custom` on a schedule, stored encrypted and off the host.

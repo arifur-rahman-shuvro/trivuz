@@ -2,8 +2,9 @@
 pub mod http;
 pub mod mail;
 mod routes;
+mod second_factor;
 
-use auth_core::token::Signer;
+use auth_core::{seal::Sealer, token::Signer};
 use auth_store::Store;
 use axum::{
     extract::DefaultBodyLimit,
@@ -26,18 +27,26 @@ pub struct App {
     pub signer: Arc<Signer>,
     pub notifier: Arc<dyn mail::Notifier>,
     pub config: Arc<Config>,
+    sealer: Arc<Sealer>,
     hashing: Arc<Semaphore>,
     dummy_hash: Arc<str>,
 }
 
 impl App {
-    pub fn new(store: Store, signer: Signer, notifier: Arc<dyn mail::Notifier>, config: Config) -> Self {
+    pub fn new(
+        store: Store,
+        signer: Signer,
+        sealer: Sealer,
+        notifier: Arc<dyn mail::Notifier>,
+        config: Config,
+    ) -> Self {
         let dummy = auth_core::password::hash(&auth_core::secret::generate()).expect("hashing works");
         Self {
             store,
             signer: Arc::new(signer),
             notifier,
             config: Arc::new(config),
+            sealer: Arc::new(sealer),
             // Argon2 is memory hungry; bound how many run at once.
             hashing: Arc::new(Semaphore::new(4)),
             dummy_hash: dummy.into(),
@@ -56,6 +65,12 @@ pub fn router(app: App) -> Router {
         .route("/forgot-password", post(routes::forgot_password))
         .route("/reset-password", post(routes::reset_password))
         .route("/change-password", post(routes::change_password))
+        .route("/login/mfa", post(second_factor::finish_login))
+        .route("/mfa", get(second_factor::status))
+        .route("/mfa/totp/setup", post(second_factor::setup))
+        .route("/mfa/totp/confirm", post(second_factor::confirm))
+        .route("/mfa/totp/disable", post(second_factor::disable))
+        .route("/mfa/recovery-codes", post(second_factor::new_recovery_codes))
         .route("/me", get(routes::me).patch(routes::update_me))
         .layer(middleware::from_fn_with_state(app.clone(), http::same_origin));
     Router::new()
