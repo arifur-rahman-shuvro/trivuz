@@ -4,6 +4,7 @@ import "./home.css";
 import "./practice.css";
 import "./compete.css";
 import "./progress.css";
+import "./exam.css";
 import "./revise.css";
 import OfflineSync from "@/ui/OfflineSync";
 import ErrorReport from "@/ui/ErrorReport";

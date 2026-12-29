@@ -242,3 +242,9 @@ The light-theme Home now draws Upcoming tournaments and Recent exam results afte
 - New page `/revise/history` holds what was the history button's list. `/revise/notebook` is unchanged.
 - The "Due today" card is replaced: tapping today's date starts it (30 oldest first); "See All" opens the counts and a start button. Weak topics stay below the chapters.
 - On this screen the centre dock button has no caption, as in the reference. No database change.
+
+## 2026-12-29 Illustrated Custom Exam and test page
+- `/practice/custom` and `/session` rebuilt from the owner's references (light theme; dark keeps dark surfaces). Icons in `public/exam/`, Noto Sans Bengali self-hosted (OFL).
+- Custom Exam: number of questions, type, board, year, order, subject/paper/syllabus switches are under More filters; + opens topics; Explore All shows every subject opened.
+- Test page: Next reads Submit (tutor, answer picked) or Finish (last question); numbers show 21 at a time with "Show all"; the bottom bar now stays during a test.
+- No database change. Checked with mocked data at 320, 393, 1280 px and dark. Not checked on a real phone.

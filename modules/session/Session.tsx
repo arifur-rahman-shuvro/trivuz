@@ -1,6 +1,7 @@
 "use client";
 import CountUp from "@/ui/CountUp";
 import Icon from "@/ui/Icon";
+import ExamIcon from "@/ui/ExamIcon";
 import Skeleton from "@/ui/Skeleton";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -39,6 +40,7 @@ function Session({ id }: { id: string }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [omr, setOmr] = useState(false);
+  const [allNumbers, setAllNumbers] = useState(false);
   const [struck, setStruck] = useState<Set<string>>(new Set());
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});
   const [sure, setSure] = useState<string | null>(null);
@@ -75,6 +77,15 @@ function Session({ id }: { id: string }) {
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
   }, [data?.deadline, data?.finished, load]);
+
+  // The phone's status bar takes the violet of the reference while a test is open.
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta || document.documentElement.dataset.theme !== "light") return;
+    const before = meta.getAttribute("content")!;
+    meta.setAttribute("content", "#4c3cdc");
+    return () => meta.setAttribute("content", before);
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => keys.current(e);
@@ -152,8 +163,19 @@ function Session({ id }: { id: string }) {
     else if (option >= 0 && option < q.options.length && !locked && !busy) pick(order[option]);
   };
 
+  const last = at === data.questions.length - 1;
+  const submitting = data.mode === "tutor" && !locked && !omr && draft !== null;
+  const done = Math.round((100 * answeredCount) / data.questions.length);
+  // The reference shows three rows of numbers: the block of 21 holding the current question.
+  const from = allNumbers ? 0 : Math.floor(at / 21) * 21;
+  const numbers = data.questions.slice(from, allNumbers ? undefined : from + 21);
+  const finishTest = () => {
+    const open = data.questions.length - answeredCount;
+    if (confirm(open ? `${open} unanswered. Finish the test?` : "Finish the test?")) run(() => rpc("finish_session", { p_session: id }));
+  };
+
   return (
-    <>
+    <div className="ex">
       {data.finished && hidden && (
         <section className="card space-y-2">
           <h1 className="text-2xl font-bold">Submitted</h1>
@@ -198,18 +220,23 @@ function Session({ id }: { id: string }) {
         </section>
       )}
 
-      <div className="flex items-center justify-between gap-2">
-        <Link href={exam ? "/exams" : "/"} className="btn" aria-label="Leave the test; your answers are saved"><Icon name="cross" /></Link>
-        <span className="font-semibold flex-1">Question {at + 1} of {data.questions.length}</span>
-        {left !== null && <span className={`font-mono text-lg ${left <= 60 ? "error" : ""}`} role="timer">{mmss(left)}</span>}
+      <div className="ex-top">
+        <Link href={exam ? "/exams" : "/practice"} className="ex-round" aria-label="Leave the test; your answers are saved"><ExamIcon name="close" size={24} /></Link>
+        <h1>Question {at + 1} of {data.questions.length}</h1>
+        {left !== null && <span className={`ex-timer ${left <= 60 ? "ex-low" : ""}`} role="timer"><ExamIcon name="clock" />{mmss(left).replace(":", " : ")}</span>}
       </div>
-      {!data.finished && <div className="bar" role="progressbar" aria-label="Answered" aria-valuemin={0} aria-valuemax={data.questions.length} aria-valuenow={answeredCount}><i style={{ width: `${(100 * answeredCount) / data.questions.length}%` }} /></div>}
+      {!data.finished && (
+        <div className="ex-progress">
+          <div role="progressbar" aria-label="Answered" aria-valuemin={0} aria-valuemax={data.questions.length} aria-valuenow={answeredCount}><i style={{ width: `${done}%` }} /></div>
+          <span>{done}%</span>
+        </div>
+      )}
 
       {data.mode === "timed" && !data.finished && (
-        <button className={`btn w-full ${omr ? "chip-on" : ""}`} aria-pressed={omr} onClick={() => setOmr(!omr)}>◯ OMR sheet</button>
+        <button className="ex-omr" aria-pressed={omr} onClick={() => setOmr(!omr)}><ExamIcon name="sheet" />{omr ? "Back to question" : "OMR Sheet"}</button>
       )}
       {omr && !data.finished ? (
-        <section className="card" aria-label="OMR answer sheet">
+        <section className="ex-card" aria-label="OMR answer sheet">
           <p className="muted">Fill one circle for each question, as on a board answer sheet. A filled circle can be changed until you finish.</p>
           {data.questions.map((x, n) => {
             const mix = (exam ? exam.shuffle : shuffle) ? optionOrder(`${id}:${x.position}`, x.options) : x.options.map((_, i) => i);
@@ -225,14 +252,18 @@ function Session({ id }: { id: string }) {
           })}
         </section>
       ) : (
-      <article className="card space-y-3">
-        <p className="muted">{q.subject} · {q.chapter} · {q.topic} · {q.difficulty}{q.board || q.year ? ` · ${[q.board, q.year].filter(Boolean).join(" ")}` : ""}{q.source ? ` · ${q.source}` : ""}</p>
+      <article className="ex-card ex-question space-y-3">
+        <div className="ex-meta">
+          <p><ExamIcon name="book" size={18} fill /><span>{q.subject} · {q.chapter}</span></p>
+          <em data-d={q.difficulty}><ExamIcon name="star" size={15} fill />{q.difficulty}</em>
+        </div>
+        <p className="ex-small">{q.topic}{q.board || q.year ? ` · ${[q.board, q.year].filter(Boolean).join(" ")}` : ""}{q.source ? ` · ${q.source}` : ""}</p>
         {q.stimulus && <div className="rounded-lg p-3" style={{ background: "var(--soft)" }}><Rich text={q.stimulus} /></div>}
-        <div className="text-lg font-medium"><Rich text={q.stem} /></div>
+        <div className="ex-stem"><Rich text={q.stem} /></div>
         {q.statements.length > 0 && <ol>{q.statements.map((s, i) => <li key={i}>{ROMAN[i] ?? i + 1}. <Rich text={s} /></li>)}</ol>}
 
         {q.key && q.selected !== null && <p className="sr-only" role="status">{q.selected === q.key.correct ? "Correct" : "Wrong"}</p>}
-        <div className="space-y-2" role="radiogroup" aria-label="Options">
+        <div className="ex-options" role="radiogroup" aria-label="Options">
           {order.map((i, shown) => {
             const o = q.options[i];
             const right = q.key?.correct === i;
@@ -242,12 +273,13 @@ function Session({ id }: { id: string }) {
                 <div className="flex gap-2">
                 <button role="radio" aria-checked={chosen === i} disabled={busy || locked}
                   onClick={() => pick(i)}
-                  className={`opt flex-1 min-w-0 text-left rounded-xl border p-3 flex gap-3 ${right ? "opt-right" : wrong ? "opt-wrong" : ""} ${chosen === i && !q.key ? "chip-on" : ""} ${!q.key && struck.has(`${q.position}:${i}`) ? "line-through opacity-50" : ""}`}
+                  className={`opt ex-opt flex-1 min-w-0 ${right ? "opt-right" : wrong ? "opt-wrong" : ""} ${chosen === i && !q.key ? "chip-on" : ""} ${!q.key && struck.has(`${q.position}:${i}`) ? "line-through opacity-50" : ""}`}
                   style={right ? { background: "var(--okbg)", borderColor: "var(--ok)" } : wrong ? { background: "var(--badbg)", borderColor: "var(--bad)" } : { borderColor: chosen === i ? "var(--accent)" : "var(--line)" }}>
-                  <b>{L[shown]}</b><span className="flex-1"><Rich text={o} /></span>
+                  <b>{L[shown]}</b><span className="flex-1 min-w-0"><Rich text={o} /></span>
                   {right && <span className="mark"><Icon name="check" /> Correct</span>}{wrong && <span className="mark"><Icon name="cross" /> Your answer</span>}
+                  {!q.key && <i className="ex-radio" aria-hidden="true" />}
                 </button>
-                {!locked && <button className="btn !px-0 w-11 muted" aria-label={`Cross out option ${L[shown]}`} aria-pressed={struck.has(`${q.position}:${i}`)} onClick={() => strike(i)}><Icon name="block" /></button>}
+                {!locked && <button className="ex-strike" aria-label={`Cross out option ${L[shown]}`} aria-pressed={struck.has(`${q.position}:${i}`)} onClick={() => strike(i)}><Icon name="block" /></button>}
                 </div>
                 {stats && <p className="muted pl-9">{Math.round((100 * stats[i]) / stats.reduce((a, b) => a + b, 0))}% of students chose this</p>}
                 {q.key?.option_explanations[i] && <p className="muted pl-9"><Rich text={q.key.option_explanations[i]} /></p>}
@@ -279,45 +311,46 @@ function Session({ id }: { id: string }) {
         )}
         {q.key?.explanation && <div className="border-t pt-3" style={{ borderColor: "var(--line)" }}><h2 className="font-semibold">Explanation</h2><Rich text={q.key.explanation} /></div>}
 
-        <div className="flex gap-2">
+        <div className="ex-tools">
           {!data.finished && (
-            <button className={`btn flex-1 ${q.flagged ? "chip-on" : ""}`} disabled={busy} onClick={flag}><Icon name="flag" /> {exam ? (q.flagged ? "Marked" : "Mark for review") : q.flagged ? "Flagged" : "Flag"}</button>
+            <button aria-pressed={q.flagged} disabled={busy} onClick={flag}><ExamIcon name="flag" fill={q.flagged} />{exam ? (q.flagged ? "Marked" : "Mark for review") : q.flagged ? "Flagged" : "Flag"}</button>
           )}
-          <button className={`btn flex-1 ${q.bookmarked ? "chip-on" : ""}`} disabled={busy} onClick={() => run(async () => {
+          <button aria-pressed={q.bookmarked} disabled={busy} onClick={() => run(async () => {
             const res = q.bookmarked
               ? await supabase.from("bookmarks").delete().eq("user_id", me.id).eq("question_id", q.question_id)
               : await supabase.from("bookmarks").insert({ question_id: q.question_id });
             if (res.error) throw new Error(res.error.message);
-          })}><Icon name="star" className={q.bookmarked ? "fill-current" : ""} /> {q.bookmarked ? "Saved" : "Bookmark"}</button>
+          })}><ExamIcon name="star" fill={q.bookmarked} />{q.bookmarked ? "Saved" : "Bookmark"}</button>
         </div>
         <Report key={q.question_id} question={q.question_id} />
       </article>
       )}
 
       {error && <p className="error" role="alert">{error}</p>}
-      <div className="action-bar">
-        <button className="btn flex-1" disabled={at === 0} onClick={() => setAt(at - 1)}>Previous</button>
-        {data.mode === "tutor" && !locked && !omr && <button className="btn btn-primary flex-[2] !px-2 whitespace-nowrap" disabled={draft === null || busy} onClick={() => answer(draft!)}>Submit answer</button>}
-        <button className="btn flex-1" disabled={at === data.questions.length - 1} onClick={() => setAt(at + 1)}>Next</button>
+      <div className="ex-steps">
+        <button className="ex-prev" disabled={at === 0} onClick={() => setAt(at - 1)}><ExamIcon name="back" />Previous</button>
+        {submitting ? <button className="ex-next" disabled={busy} onClick={() => answer(draft!)}>Submit<ExamIcon name="tick" /></button>
+          : last && !data.finished ? <button className="ex-next" disabled={busy} onClick={finishTest}>Finish<ExamIcon name="tick" /></button>
+          : <button className="ex-next" disabled={last} onClick={() => setAt(at + 1)}>Next<ExamIcon name="next" /></button>}
       </div>
 
-      <nav className="card flex flex-wrap gap-2" aria-label="Question palette">
-        {data.questions.map((x, i) => (
-          <button key={x.position} onClick={() => setAt(i)} className="btn !px-0 w-11" aria-label={`Question ${i + 1}${x.selected !== null ? ", answered" : ""}${x.flagged ? ", flagged" : ""}`}
-            style={{ borderColor: i === at ? "var(--accent)" : undefined, borderWidth: i === at ? 2 : 1,
-              background: x.key ? (x.selected === x.key.correct ? "var(--okbg)" : x.selected === null ? undefined : "var(--badbg)") : x.selected !== null ? "var(--soft)" : undefined }}>
-            {i + 1}{x.flagged && <Icon name="flag" size={12} label="marked" />}
-          </button>
-        ))}
+      <nav className="ex-card ex-palette" aria-label="Question palette">
+        <div>
+          {numbers.map((x, n) => {
+            const i = from + n;
+            const state = x.key ? (x.selected === x.key.correct ? "right" : x.selected === null ? "" : "wrong") : x.selected !== null ? "done" : "";
+            return (
+              <button key={x.position} onClick={() => setAt(i)} data-s={state} aria-current={i === at ? "true" : undefined} aria-label={`Question ${i + 1}${x.selected !== null ? ", answered" : ""}${x.flagged ? ", flagged" : ""}`}>
+                {i + 1}{x.flagged && <ExamIcon name="flag" size={11} fill />}
+              </button>
+            );
+          })}
+        </div>
+        {data.questions.length > 21 && <button className="ex-all" aria-expanded={allNumbers} onClick={() => setAllNumbers(!allNumbers)}>{allNumbers ? "Show less" : `Show all ${data.questions.length}`}</button>}
       </nav>
 
-      {!data.finished && (
-        <button className="btn w-full" disabled={busy} onClick={() => {
-          const open = data.questions.length - answeredCount;
-          if (confirm(open ? `${open} unanswered. Finish the test?` : "Finish the test?")) run(() => rpc("finish_session", { p_session: id }));
-        }}>Finish test</button>
-      )}
-    </>
+      {!data.finished && !last && <button className="ex-finish" disabled={busy} onClick={finishTest}>Finish test</button>}
+    </div>
   );
 }
 
@@ -327,8 +360,8 @@ function Report({ question }: { question: string }) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   return (
-    <details>
-      <summary className="cursor-pointer muted min-h-11 content-center">Report a problem</summary>
+    <details className="ex-report">
+      <summary><i aria-hidden="true">!</i><span>Report a problem</span><ExamIcon name="chev" size={18} /></summary>
       <form className="space-y-2" onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
