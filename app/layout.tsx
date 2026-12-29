@@ -8,6 +8,7 @@ import "./exam.css";
 import "./revise.css";
 import "./three.css";
 import "./quests.css";
+import "./play.css";
 import OfflineSync from "@/ui/OfflineSync";
 import ErrorReport from "@/ui/ErrorReport";
 import type { Metadata, Viewport } from "next";

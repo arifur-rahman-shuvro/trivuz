@@ -248,3 +248,9 @@ The light-theme Home now draws Upcoming tournaments and Recent exam results afte
 - Custom Exam: number of questions, type, board, year, order, subject/paper/syllabus switches are under More filters; + opens topics; Explore All shows every subject opened.
 - Test page: Next reads Submit (tutor, answer picked) or Finish (last question); numbers show 21 at a time with "Show all"; the bottom bar now stays during a test.
 - No database change. Checked with mocked data at 320, 393, 1280 px and dark. Not checked on a real phone.
+
+## 2026-12-29 Illustrated Arena, Friends, Private Room, History, Tournaments
+- Rebuilt to the owner's references with his artwork in `public/play/`. Shared pieces in `modules/play/`, styles in `app/play.css`.
+- New page `/room` (Private Room) uses the existing room functions; linked from Friends and Explore All.
+- Tournaments gained All/Upcoming/Ongoing/Completed filters, a notifications button, and Try again on errors (also History and Arena).
+- No database change. Checked with mocked data at 320, 393, 1280 px and dark. Not checked on a real phone or against the live database.

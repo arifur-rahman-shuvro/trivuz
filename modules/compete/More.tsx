@@ -8,6 +8,7 @@ import { rpc } from "@/lib/supabase";
 import { ARROW, MODE_CARDS, art } from "./art";
 
 const MORE = [
+  ["/room", "play/shield-lock", "Private Room", "Create or join a room"],
   ["/arena?mode=team", "compete/friends", "2v2 Team", "Play with a teammate"],
   ["/arena?mode=ffa", "compete/gamepad", "Free-for-all", "3 or 4 players"],
   ["/quests?tab=bosses", "compete/flame", "Boss battles", "Limited lives"],
