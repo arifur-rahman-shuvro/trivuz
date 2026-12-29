@@ -3,6 +3,7 @@ import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import Icon from "@/ui/Icon";
 import Shell, { useMe } from "@/shell/Shell";
 import { rpc, supabase } from "@/lib/supabase";
 import { KINDS, percent, windowState, type Attempt, type Exam } from "@/lib/exam";
@@ -39,50 +40,68 @@ function Exams() {
     }
   }
 
+  const shown = exams?.filter((e) => (!kind || e.kind === kind) && (!me.level || me.role !== "student" || e.level === me.level));
+  const kinds = [...new Set(exams?.map((e) => e.kind) ?? [])];
+
   return (
-    <>
-      <h1 className="text-2xl font-bold">Exams and mock tests</h1>
+    <div className="tp">
+      <header className="tp-hero">
+        <div>
+          <h1>Exams and<br /> mock tests</h1>
+          <p>Test your knowledge,<br /> track your progress!</p>
+          <span className="tp-swoosh" aria-hidden="true" />
+        </div>
+        <img className="tp-art" src="/three/mock-hero.webp" alt="" width="720" height="565" />
+      </header>
       {error && <p className="error" role="alert">{error}</p>}
       {!exams && !error && <Skeleton />}
-      {exams?.length === 0 && <p className="muted empty">No exams yet. You can still build a timed test in <Link href="/practice" className="underline">Practice</Link>.</p>}
-      {exams && new Set(exams.map((e) => e.kind)).size > 1 && (
-        <select className="input" aria-label="Kind of exam" value={kind} onChange={(e) => setKind(e.target.value)}>
-          <option value="">All kinds</option>
-          {[...new Set(exams.map((e) => e.kind))].map((k) => <option key={k} value={k}>{KINDS[k]}</option>)}
-        </select>
+      {shown?.length === 0 && <p className="tp-card">No exams yet. You can still build a timed test in <Link href="/practice" className="underline">Practice</Link>.</p>}
+      {kinds.length > 1 && (
+        <div className="tp-chips" role="group" aria-label="Kind of exam">
+          {["", ...kinds].map((k) => <button key={k} className="tp-chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{k ? KINDS[k as Exam["kind"]] : "All kinds"}</button>)}
+        </div>
       )}
-      {exams?.filter((e) => (!kind || e.kind === kind) && (!me.level || me.role !== "student" || e.level === me.level)).map((e) => {
+      {shown?.map((e) => {
         const state = windowState(e);
         const mine = attempts.filter((a) => a.exam_id === e.id);
         const running = mine.find((a) => !a.finished);
         const usedUp = e.attempt_limit !== null && mine.length >= e.attempt_limit;
+        const label = usedUp ? "Attempts used" : state === "closed" ? "Closed" : state === "upcoming" ? "Not open yet" : "Start exam";
         return (
-          <section key={e.id} className="card space-y-2">
-            <p className="muted">{e.level} · {KINDS[e.kind]}</p>
-            <h2 className="font-semibold">{e.title}</h2>
-            <p>{e.question_count} questions · {e.duration_min} min · {e.total_marks} marks</p>
-            <p className="muted">{e.negative > 0 ? `Negative marking: −${e.negative} per wrong answer` : "No negative marking"}{e.attempt_limit ? ` · ${e.attempt_limit} attempt${e.attempt_limit > 1 ? "s" : ""}` : ""}</p>
-            {state === "upcoming" && <p className="muted">Opens {when(e.opens_at!)}</p>}
-            {state === "open" && e.closes_at && <p className="muted">Closes {when(e.closes_at)}</p>}
-            {running ? <Link href={`/session?id=${running.id}`} className="btn btn-primary w-full">Resume</Link>
-              : <button className="btn btn-primary w-full" disabled={busy || state !== "open" || usedUp} onClick={() => start(e)}>{usedUp ? "Attempts used" : state === "closed" ? "Closed" : state === "upcoming" ? "Not open yet" : "Start exam"}</button>}
+          <section key={e.id} className="tp-card tp-exam">
+            <span className="tp-burst" aria-hidden="true"><i /><i /><i /></span>
+            <p className="tp-level">{e.level} · {KINDS[e.kind]}</p>
+            <h2><i aria-hidden="true" />{e.title}</h2>
+            <ul className="tp-facts">
+              <li><i className="tp-q" aria-hidden="true">?</i><span><b>{e.question_count}</b> questions</span></li>
+              <li><Icon name="clock" size={22} className="tp-clock" /><span><b>{e.duration_min}</b> min</span></li>
+              <li><img src="/practice/i-star.webp" alt="" width="22" height="22" /><span><b>{e.total_marks}</b> marks</span></li>
+            </ul>
+            <p className="tp-shield">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.400 9 8 11 4.600-2 8-6 8-11V5z" /><path d="m8 12 3 3 5-6" fill="none" stroke="#fff" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              {e.negative > 0 ? `Negative marking: −${e.negative} per wrong answer` : "No negative marking"}{e.attempt_limit ? ` · ${e.attempt_limit} attempt${e.attempt_limit > 1 ? "s" : ""}` : ""}
+            </p>
+            {state === "upcoming" && <p className="tp-note">Opens {when(e.opens_at!)}</p>}
+            {state === "open" && e.closes_at && <p className="tp-note">Closes {when(e.closes_at)}</p>}
+            {running ? <Link href={`/session?id=${running.id}`} className="tp-cta"><Play />Resume<span aria-hidden="true">→</span></Link>
+              : <button className="tp-cta" disabled={busy || state !== "open" || usedUp} onClick={() => start(e)}><Play />{busy ? "Starting…" : label}<span aria-hidden="true">→</span></button>}
           </section>
         );
       })}
 
       {attempts.length > 0 && (
         <>
-          <h2 id="attempts" className="font-semibold text-lg scroll-mt-24">My attempts</h2>
+          <h2 id="attempts" className="tp-h2 scroll-mt-24">My attempts</h2>
           <Trend attempts={attempts} />
-          <ul className="space-y-2">
+          <ul className="tp-list">
             {attempts.map((a, i) => {
               const before = attempts.slice(i + 1).find((x) => x.exam_id === a.exam_id && x.score !== null);
               const change = a.score !== null && before ? Math.round((a.score - before.score!) * 100) / 100 : null;
               return (
                 <li key={a.id}>
-                  <Link href={`/session?id=${a.id}`} className="card block space-y-1">
+                  <Link href={`/session?id=${a.id}`} className="tp-card tp-attempt">
                     <span className="flex justify-between gap-3"><b>{a.title}</b><span>{!a.finished ? "Running" : a.released ? `${a.score}/${a.total_marks}` : "Result later"}</span></span>
-                    <span className="muted block">{when(a.created_at)}{a.released && ` · ${a.correct} right · ${a.wrong} wrong · blank ${a.unanswered}`}{change !== null && ` · ${change >= 0 ? "+" : ""}${change} since last try`}</span>
+                    <span className="tp-note block">{when(a.created_at)}{a.released && ` · ${a.correct} right · ${a.wrong} wrong · blank ${a.unanswered}`}{change !== null && ` · ${change >= 0 ? "+" : ""}${change} since last try`}</span>
                     {a.released && <span className="bar block"><i style={{ width: `${Math.max(0, percent(a)!)}%`, display: "block" }} /></span>}
                   </Link>
                 </li>
@@ -91,9 +110,11 @@ function Exams() {
           </ul>
         </>
       )}
-    </>
+    </div>
   );
 }
+
+const Play = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>;
 
 /** Percentage of the last released exam results, oldest first. */
 function Trend({ attempts }: { attempts: Attempt[] }) {
@@ -102,7 +123,7 @@ function Trend({ attempts }: { attempts: Attempt[] }) {
   if (points.length < 2) return null;
   const x = (i: number) => 12 + (i * 296) / (points.length - 1), y = (p: number) => 104 - p * 0.9;
   return (
-    <figure className="card">
+    <figure className="tp-card">
       <figcaption className="font-semibold">Score trend (%)</figcaption>
       <svg viewBox="0 0 320 120" className="w-full" role="group" aria-label={`Last ${points.length} exam scores: ${points.map((q) => q.p + "%").join(", ")}`}>
         {[0, 50, 100].map((v) => <line key={v} x1="12" x2="308" y1={y(v)} y2={y(v)} stroke="var(--line)" />)}

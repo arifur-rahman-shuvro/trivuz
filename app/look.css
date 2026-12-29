@@ -90,8 +90,6 @@ dialog { border-radius:28px; }
 .sheet { border:0; border-radius:28px 28px 0 0; box-shadow:0 -10px 50px rgb(23 32 51 / .28); }
 @media (min-width:640px) { .sheet { border-radius:28px; box-shadow:0 30px 70px rgb(23 32 51 / .3); } }
 .sheet::backdrop, dialog::backdrop { background:rgb(23 32 51 / .55); backdrop-filter:blur(6px); }
-.switch-row { border-radius:18px; }
-@media (hover:hover) { .switch-row:hover { border-color:var(--lav); background:var(--soft); } }
 
 /* ---- Messages, badges, progress, tables, loading ---- */
 .error, .success { position:relative; border-radius:18px; padding:12px 14px 12px 44px; }
