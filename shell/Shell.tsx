@@ -20,7 +20,7 @@ export const useMe = () => useContext(MeContext)!;
 
 /** The student environment. Admin pages use AdminShell. */
 /** Pages drawn on the shared sky background. A running match keeps the plain look. */
-const SKY = /^\/(exams|inbox|quests|arena|friends|room|history|tournaments(\/view)?)\/?$/;
+const SKY = /^\/(exams|inbox|quests|arena|friends|room|history|ranks|revise\/notebook|tournaments(\/view)?)\/?$/;
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
