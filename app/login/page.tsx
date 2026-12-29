@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
@@ -11,6 +11,10 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<{ ok?: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has("ended")) setMsg({ text: "You were signed out because this account signed in on another device." });
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
