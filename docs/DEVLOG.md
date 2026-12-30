@@ -260,3 +260,9 @@ The light-theme Home now draws Upcoming tournaments and Recent exam results afte
 - Empty leaderboard tabs now have a button (practice, or ranked match for Rating). Rating wording says ranked matches, not quizzes.
 - Print / PDF keeps a plain white layout. No database change.
 - Checked with mocked data at 320, 393, 1280 px, dark and print. Not checked on a real phone or against the live database.
+
+## 2026-12-30 Illustrated My Space
+- `/me` rebuilt to the owner's references with his artwork in `public/myspace/` (Overview, Competitive, Settings).
+- Achievement tiles use one picture per badge family and open their detail on tap. Added links to Progress and Badges, a "Play a match" button when there are no matches, and show/hide on the new password field.
+- All earlier functions are kept, including account deletion for students. No database change.
+- Checked with mocked data at 320, 393 and 1280 px, Light and Dark. Not checked on a real phone or against the live database.
