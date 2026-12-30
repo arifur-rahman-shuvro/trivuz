@@ -21,7 +21,7 @@ function Onboarding() {
         if (error) setError(error.message);
         else router.replace("/");
       }}>
-        <ProfileFields value={draft} onChange={setDraft} />
+        <ProfileFields value={draft} onChange={setDraft} subjects={false} />
         <ConsentFields value={consent} onChange={setConsent} />
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn btn-primary w-full">Start studying</button>

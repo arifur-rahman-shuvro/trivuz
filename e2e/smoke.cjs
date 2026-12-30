@@ -18,12 +18,14 @@ const base = process.argv[2] || "http://localhost:3000";
   const fits = async (path) => {
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) problems.push(`${path}: wider than the screen`);
   };
-  for (const path of ["/login", "/offline", "/reset"]) {
+  for (const path of ["/welcome", "/login", "/register", "/offline", "/reset"]) {
     await page.goto(base + path, { waitUntil: "networkidle" });
     if (!(await page.locator("body").innerText()).trim()) problems.push(`${path}: empty page`);
     await fits(path);
   }
-  for (const path of ["/", "/me", "/practice", "/admin"]) {
+  await page.goto(base + "/");
+  await page.waitForURL(/\/welcome/, { timeout: 15000 }).catch(() => problems.push("/: did not show the welcome page"));
+  for (const path of ["/me", "/practice", "/admin"]) {
     await page.goto(base + path);
     await page.waitForURL(/\/login/, { timeout: 15000 }).catch(() => problems.push(`${path}: did not ask to log in`));
   }

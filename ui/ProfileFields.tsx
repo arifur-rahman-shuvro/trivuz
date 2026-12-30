@@ -7,7 +7,7 @@ import { Glyph } from "./Icon";
 export type Draft = Pick<Profile, "level" | "group_name" | "subject_ids" | "daily_target" | "exam_date" | "avatar" | "optional_subject_id" | "weekly_target">;
 
 /** Study details, used by onboarding and by the profile page. */
-export default function ProfileFields({ value, onChange }: { value: Draft; onChange: (v: Draft) => void }) {
+export default function ProfileFields({ value, onChange, subjects = true }: { value: Draft; onChange: (v: Draft) => void; subjects?: boolean }) {
   const [tree, setTree] = useState<Subject[]>([]);
   useEffect(() => { loadTree().then(setTree, () => {}); }, []);
   const set = (patch: Partial<Draft>) => onChange({ ...value, ...patch });
@@ -27,7 +27,7 @@ export default function ProfileFields({ value, onChange }: { value: Draft; onCha
           </select>
         </label>
       </div>
-      {value.level && options.length > 0 && (
+      {subjects && value.level && options.length > 0 && (
         <fieldset className="pf-subjects">
           <legend className="font-semibold">My subjects <span className="muted">(none ticked means all)</span></legend>
           {options.map((s) => (
@@ -37,7 +37,7 @@ export default function ProfileFields({ value, onChange }: { value: Draft; onCha
           ))}
         </fieldset>
       )}
-      {extra.length > 0 && (
+      {subjects && extra.length > 0 && (
         <label className="block">Optional (4th) subject
           <select className="input" value={value.optional_subject_id ?? ""} onChange={(e) => set({ optional_subject_id: e.target.value || null })}>
             <option value="">None</option>{extra.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}

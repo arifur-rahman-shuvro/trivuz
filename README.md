@@ -68,3 +68,9 @@ Other staff roles are given in the app: Admin panel, Users and roles.
 See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 The app talks to Supabase from the browser (session in local storage) and scoring lives in Postgres functions.
+
+## Public pages
+
+`/welcome` (landing), `/login` and `/register` live in `modules/public/`, with styles in `app/public.css` and art in `public/brand/`. Signed-out visitors to `/` see `/welcome`; other private pages still send them to `/login`. The numbers and names on the landing page are labelled examples.
+
+Built but hidden, in `lib/flags.ts`: Google sign-in (needs the provider enabled in Supabase and `handle_new_user` to read `full_name`), Terms and Privacy pages (need the text in `modules/public/Legal.tsx`), institution search (needs a list and a table), and social links (`SOCIAL`).
