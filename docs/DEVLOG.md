@@ -283,6 +283,8 @@ The light-theme Home now draws Upcoming tournaments and Recent exam results afte
 - Migration `20261230115344_foreign_key_indexes` (additive, applied to production).
 
 Lab measurements (local server, mock data, 4x CPU, ~1.6 Mbps, 150 ms): LCP on Practice/Revise/Compete about 3.9-4.0 s to 2.3-2.5 s; Home layout shift 0.13 to 0.
-Open: the 15 px cells of the Progress heatmap are under the 24 px touch target; leaked password protection is off (needs the owner's approval).
+Fixed afterwards: the Progress date map now has 24 px cells and scrolls sideways (axe: no WCAG A/AA findings on any route, light theme, mock data).
+Home downloads about 256 KB compressed JavaScript before it starts, nearly all shared framework and Supabase; earlier 360 KB figures included prefetched pages.
+Open: leaked password protection is off (needs the owner's approval).
 
 Handoff: not tested on a real phone or against the live database from the app.
