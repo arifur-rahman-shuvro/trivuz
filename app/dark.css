@@ -30,3 +30,7 @@
 @media (max-width:1023px) {
   :root:root:root:root[data-theme="dark"] .student-frame .dock .nav-bar .nav-item[aria-current="page"]:not(.nav-practice) :is(.nav-icon, span, svg), :root:root:root:root[data-theme="dark"] .student-frame .dock .nav-bar .nav-item[aria-current="page"]:not(.nav-practice) { color:#e4dbff; }
 }
+
+/* Teal admin buttons and badge need dark lettering; the pressed demo tab needs a darker fill. */
+:root:root:root[data-theme="dark"] [data-space="admin"] :is(.btn-primary, .admin-badge) { color:#062a26; }
+:root:root:root[data-theme="dark"] .p-chart button[aria-pressed="true"] { background:#5c24f3; border-color:#8d6bff; color:#fff; }

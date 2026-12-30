@@ -8,7 +8,6 @@ import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import Shell from "@/shell/Shell";
 import Avatar from "@/ui/Avatar";
 import ReportPlayer from "@/ui/ReportPlayer";
 import { feedback } from "@/lib/feedback";
@@ -274,5 +273,5 @@ function FromUrl() {
 }
 
 export default function Page() {
-  return <Shell><Suspense><FromUrl /></Suspense></Shell>;
+  return <Suspense><FromUrl /></Suspense>;
 }

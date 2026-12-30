@@ -1,7 +1,7 @@
 "use client";
 import Skeleton from "@/ui/Skeleton";
 import { useEffect, useState } from "react";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import { rpc, supabase } from "@/lib/supabase";
 import { describe, type Entry } from "@/lib/audit";
 
@@ -40,5 +40,5 @@ function Audit() {
 }
 
 export default function Page() {
-  return <AdminShell perm="admin"><Audit /></AdminShell>;
+  return <Gate perm="admin"><Audit /></Gate>;
 }

@@ -2,7 +2,7 @@
 import Icon, { Glyph } from "@/ui/Icon";
 import Skeleton from "@/ui/Skeleton";
 import { useEffect, useState } from "react";
-import Shell, { useMe } from "@/shell/Shell";
+import { useMe } from "@/shell/Shell";
 import Avatar from "@/ui/Avatar";
 import Art from "@/ui/Art";
 import Tabs from "@/ui/Tabs";
@@ -200,5 +200,5 @@ function Rewards() {
 }
 
 export default function Page() {
-  return <Shell><Rewards /></Shell>;
+  return <Rewards />;
 }

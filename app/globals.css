@@ -237,7 +237,7 @@ dialog.zoom::backdrop { background:rgb(0 0 0 / .8); }
 dialog.zoom img { display:block; max-width:100%; max-height:80dvh; margin:0 auto 8px; object-fit:contain; background:#fff; }
 
 /* Look: soft white pages, rounded pastel cards, a floating navy menu. */
-:root[data-theme="light"]:not([data-accent]) .btn-primary, :root[data-theme="light"][data-accent="violet"] .btn-primary, :root:not([data-theme]):not([data-accent]) .btn-primary { background:var(--navy); border-color:var(--navy); box-shadow:0 6px 16px rgb(23 25 35 / .22); }
+:root[data-theme="light"]:not([data-accent]) .btn-primary, :root[data-theme="light"][data-accent="violet"] .btn-primary, :root:not([data-theme]):not([data-accent]) .btn-primary { color:#fff; background:var(--navy); border-color:var(--navy); box-shadow:0 6px 16px rgb(23 25 35 / .22); }
 :root[data-theme="light"] [data-space="admin"] .btn-primary { background:var(--accent); border-color:var(--accent); }
 .input { border-radius:14px; }
 .badge { padding:2px 12px; }

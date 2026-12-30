@@ -12,7 +12,7 @@ import { useProfile } from "./useProfile";
 import { ADMIN_LINKS } from "./adminNav";
 import AdminSearch from "./AdminSearch";
 import Skeleton from "@/ui/Skeleton";
-import { can, type Perm } from "@/lib/roles";
+import { can } from "@/lib/roles";
 
 const ICONS: Record<string, string> = {
   "/admin": "M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z",
@@ -39,13 +39,13 @@ const ICONS: Record<string, string> = {
 };
 
 /** The admin environment: its own colour, header and navigation. */
-export default function AdminShell({ children, perm = "staff" }: { children: React.ReactNode; perm?: Perm }) {
+export default function AdminShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [rail, collapse] = useRail();
   const { me, error } = useProfile();
   useEffect(() => { rememberSpace("admin"); }, []);
 
-  if (error) return <p className="error m-4">{error}</p>;
+  if (error && !me) return <p className="error m-4" role="alert">{error}</p>;
   if (!me) return <div className="p-6"><Skeleton /></div>;
   if (me.suspended_at) return <Suspended reason={me.suspended_reason} />;
   if (!can(me.role, "staff")) return <main className="p-4 space-y-3"><p className="error">Only staff can open the admin panel.</p><Link href="/" className="btn">Back to the app</Link></main>;
@@ -86,7 +86,7 @@ export default function AdminShell({ children, perm = "staff" }: { children: Rea
             {here && path !== "/admin" && (
               <nav aria-label="Breadcrumb" className="muted text-sm"><Link href="/admin" className="underline">Admin</Link> / {here.group} / <span aria-current="page">{here.label}</span></nav>
             )}
-            {can(me.role, perm) ? children : <p className="error">Your role cannot open this page.</p>}
+            {children}
           </main>
         </div>
         <div className="dock fixed inset-x-0 bottom-0 z-20 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">

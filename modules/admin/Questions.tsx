@@ -1,7 +1,7 @@
 "use client";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import { useMe } from "@/shell/Shell";
 import { useWide } from "@/shell/useWide";
 import { can } from "@/lib/roles";
@@ -258,5 +258,5 @@ function Questions() {
 }
 
 export default function Page() {
-  return <AdminShell perm="content"><Suspense><Questions /></Suspense></AdminShell>;
+  return <Gate perm="content"><Suspense><Questions /></Suspense></Gate>;
 }

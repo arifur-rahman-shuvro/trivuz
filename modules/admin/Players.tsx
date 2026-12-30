@@ -1,7 +1,7 @@
 "use client";
 import Skeleton from "@/ui/Skeleton";
 import { useCallback, useEffect, useState } from "react";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import { rpc } from "@/lib/supabase";
 
 type Data = {
@@ -60,5 +60,5 @@ function Players() {
 }
 
 export default function Page() {
-  return <AdminShell perm="users"><Players /></AdminShell>;
+  return <Gate perm="users"><Players /></Gate>;
 }

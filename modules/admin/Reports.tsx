@@ -2,7 +2,7 @@
 import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import { useMe } from "@/shell/Shell";
 import { can } from "@/lib/roles";
 import Rich from "@/ui/Rich";
@@ -54,5 +54,5 @@ function Reports() {
 }
 
 export default function Page() {
-  return <AdminShell perm="content"><Reports /></AdminShell>;
+  return <Gate perm="content"><Reports /></Gate>;
 }

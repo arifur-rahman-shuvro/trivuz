@@ -1,7 +1,7 @@
 "use client";
 import Skeleton from "@/ui/Skeleton";
 import { useCallback, useEffect, useState } from "react";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import { useMe } from "@/shell/Shell";
 import { rpc } from "@/lib/supabase";
 import { can } from "@/lib/roles";
@@ -41,5 +41,5 @@ function Sources() {
 }
 
 export default function Page() {
-  return <AdminShell perm="content"><Sources /></AdminShell>;
+  return <Gate perm="content"><Sources /></Gate>;
 }

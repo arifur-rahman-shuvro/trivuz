@@ -1,11 +1,10 @@
 "use client";
 import Link from "next/link";
-import Shell from "@/shell/Shell";
 import Back from "./Back";
 
 export default function Page() {
   return (
-    <Shell>
+    <>
       <div className="pp-sub">
         <Back title="Image Based Qs" />
         <div className="pp-soon">
@@ -15,6 +14,6 @@ export default function Page() {
           <Link href="/practice/custom" className="btn btn-primary">Build a test instead</Link>
         </div>
       </div>
-    </Shell>
+    </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import { useMe } from "@/shell/Shell";
 import { rpc, supabase } from "@/lib/supabase";
 import { chapterLabel, loadTree, type Subject } from "@/lib/curriculum";
@@ -131,5 +131,5 @@ function Curriculum() {
 }
 
 export default function Page() {
-  return <AdminShell perm="content"><Curriculum /></AdminShell>;
+  return <Gate perm="content"><Curriculum /></Gate>;
 }

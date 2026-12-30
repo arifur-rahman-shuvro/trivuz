@@ -2,7 +2,6 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import Shell from "@/shell/Shell";
 import Art from "@/ui/Art";
 import Link from "next/link";
 import { Glyph, Hero, PATHS, Retry } from "@/modules/play/parts";
@@ -163,5 +162,5 @@ function Friends() {
 }
 
 export default function Page() {
-  return <Shell><Friends /></Shell>;
+  return <Friends />;
 }

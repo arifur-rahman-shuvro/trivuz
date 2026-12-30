@@ -4,7 +4,7 @@ import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
-import Shell, { useMe } from "@/shell/Shell";
+import { useMe } from "@/shell/Shell";
 import Avatar from "@/ui/Avatar";
 import ReportPlayer from "@/ui/ReportPlayer";
 import { rpc } from "@/lib/supabase";
@@ -150,5 +150,5 @@ function FromUrl() {
 }
 
 export default function Page() {
-  return <Shell><Suspense><FromUrl /></Suspense></Shell>;
+  return <Suspense><FromUrl /></Suspense>;
 }

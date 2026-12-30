@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import Shell, { useMe } from "@/shell/Shell";
+import { useMe } from "@/shell/Shell";
 import ProfileFields, { type Draft } from "@/ui/ProfileFields";
 import ConsentFields, { type Consent } from "@/ui/ConsentFields";
 import { supabase } from "@/lib/supabase";
@@ -31,5 +31,5 @@ function Onboarding() {
 }
 
 export default function Page() {
-  return <Shell><Onboarding /></Shell>;
+  return <Onboarding />;
 }

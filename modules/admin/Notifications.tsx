@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import { rpc } from "@/lib/supabase";
 import { KINDS } from "@/lib/notify";
 
@@ -37,5 +37,5 @@ function Notifications() {
 }
 
 export default function Page() {
-  return <AdminShell perm="admin"><Notifications /></AdminShell>;
+  return <Gate perm="admin"><Notifications /></Gate>;
 }

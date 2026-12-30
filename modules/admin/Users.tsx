@@ -1,7 +1,7 @@
 "use client";
 import Skeleton from "@/ui/Skeleton";
 import { useCallback, useEffect, useState } from "react";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import { useMe } from "@/shell/Shell";
 import { rpc } from "@/lib/supabase";
 import { ROLE_LABELS, type Role } from "@/lib/roles";
@@ -72,5 +72,5 @@ function Users() {
 }
 
 export default function Page() {
-  return <AdminShell perm="users"><Users /></AdminShell>;
+  return <Gate perm="users"><Users /></Gate>;
 }

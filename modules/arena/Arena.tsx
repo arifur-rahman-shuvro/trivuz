@@ -5,7 +5,7 @@ import RankEmblem from "@/ui/RankEmblem";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import Shell, { useMe } from "@/shell/Shell";
+import { useMe } from "@/shell/Shell";
 import { chapterLabel, loadTree, type Subject } from "@/lib/curriculum";
 import { rpc } from "@/lib/supabase";
 import { Glyph, Hero, PATHS, Retry } from "@/modules/play/parts";
@@ -147,5 +147,5 @@ function Arena() {
 }
 
 export default function Page() {
-  return <Shell><Arena /></Shell>;
+  return <Arena />;
 }

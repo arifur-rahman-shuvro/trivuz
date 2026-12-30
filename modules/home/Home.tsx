@@ -4,7 +4,7 @@ import { ResultsCard, TournamentsCard, type Loaded } from "./BrightLists";
 import type { Analytics } from "@/lib/analytics";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import Shell, { useMe } from "@/shell/Shell";
+import { useMe } from "@/shell/Shell";
 import { rpc, supabase } from "@/lib/supabase";
 import { summarize, type Rev } from "@/lib/revision";
 import { windowState, type Attempt, type Exam } from "@/lib/exam";
@@ -84,5 +84,5 @@ function Home() {
 }
 
 export default function Page() {
-  return <Shell><Home /></Shell>;
+  return <Home />;
 }

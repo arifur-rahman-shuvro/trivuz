@@ -2,7 +2,7 @@
 import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import { useMe } from "@/shell/Shell";
 import { rpc } from "@/lib/supabase";
 import { can, ROLE_LABELS } from "@/lib/roles";
@@ -95,5 +95,5 @@ function Dashboard() {
 }
 
 export default function Page() {
-  return <AdminShell><Dashboard /></AdminShell>;
+  return <Gate><Dashboard /></Gate>;
 }

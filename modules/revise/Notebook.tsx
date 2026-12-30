@@ -3,7 +3,6 @@
 import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import Shell from "@/shell/Shell";
 import Rich from "@/ui/Rich";
 import { rpc, supabase } from "@/lib/supabase";
 import { Glyph, Hero, PATHS, Retry } from "@/modules/play/parts";
@@ -105,5 +104,5 @@ function Notebook() {
 }
 
 export default function Page() {
-  return <Shell><Notebook /></Shell>;
+  return <Notebook />;
 }

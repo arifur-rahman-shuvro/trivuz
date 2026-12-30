@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import { rpc } from "@/lib/supabase";
 import { chapterLabel, loadTree, type Subject } from "@/lib/curriculum";
 import { CADENCES, CATEGORIES, FORMATS, phase, type Tournament, type View } from "@/lib/tournament";
@@ -154,5 +154,5 @@ function AdminTournaments() {
 }
 
 export default function Page() {
-  return <AdminShell perm="tournaments"><AdminTournaments /></AdminShell>;
+  return <Gate perm="tournaments"><AdminTournaments /></Gate>;
 }

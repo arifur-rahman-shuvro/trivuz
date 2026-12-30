@@ -1,14 +1,19 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { signupProfile } from "@/lib/signup";
 import { PROFILE_COLUMNS, type Profile } from "@/lib/profile";
 
-/** Loads the signed-in profile, sending visitors to the welcome page or log in and new students to onboarding. */
+// The last profile loaded, so switching between the student and admin sides does not start blank.
+let cached: Profile | null = null;
+supabase.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") cached = null; });
+
+/** Loads the signed-in profile, sending visitors to the welcome page or log in and new students to onboarding. It is read again, behind the page, on every change of page. */
 export function useProfile() {
   const router = useRouter();
-  const [me, setMe] = useState<Profile | null>(null);
+  const path = usePathname();
+  const [me, setMe] = useState<Profile | null>(cached);
   const [error, setError] = useState("");
   useEffect(() => {
     let live = true;
@@ -27,9 +32,9 @@ export function useProfile() {
         if (!error) profile = { ...profile, ...pending };
       }
       if (!profile.level && profile.role === "student" && location.pathname !== "/onboarding") router.replace("/onboarding");
-      else setMe(profile);
+      else { cached = profile; setError(""); setMe(profile); }
     })();
     return () => { live = false; };
-  }, [router]);
+  }, [router, path]);
   return { me, error };
 }

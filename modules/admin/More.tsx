@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import { useMe } from "@/shell/Shell";
 import { ADMIN_LINKS } from "@/shell/adminNav";
 import { can } from "@/lib/roles";
@@ -22,5 +22,5 @@ function More() {
 }
 
 export default function Page() {
-  return <AdminShell><More /></AdminShell>;
+  return <Gate><More /></Gate>;
 }

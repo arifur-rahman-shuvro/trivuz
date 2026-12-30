@@ -273,3 +273,16 @@ The light-theme Home now draws Upcoming tournaments and Recent exam results afte
 - Dark keeps the Light layout: `scripts/dark-theme.mjs` builds `app/dark.generated.css` from the Light styles (run `npm run theme` after changing colours; a test fails if you forget). Hand-tuned rules are in `app/dark.css`, night backgrounds in `public/dark/` (`scripts/dark-scenery.py`).
 - Home and Progress now show the same illustrated screens in both themes; the old plain versions and their unused parts were deleted.
 - Checked with mocked data: all routes in Dark at 393 px, several at 320 and 1280 px; Light compared pixel by pixel with the previous build. Not checked on a real phone or against the live database.
+
+## 2026-12-30 Quality pass: navigation, loading, contrast
+
+- The header and navigation now stay mounted (`shell/AppFrame.tsx`, `app/admin/layout.tsx`); pages no longer wrap themselves. The profile is re-read behind the page on each change.
+- Home holds the level card's place while loading; the four main pages preload their top picture.
+- Light: dialog buttons inside tests and quests had navy text on navy. Dark: admin teal buttons had white text.
+- Pictures and fonts get cache headers (`public/_headers`).
+- Migration `20261230115344_foreign_key_indexes` (additive, applied to production).
+
+Lab measurements (local server, mock data, 4x CPU, ~1.6 Mbps, 150 ms): LCP on Practice/Revise/Compete about 3.9-4.0 s to 2.3-2.5 s; Home layout shift 0.13 to 0.
+Open: the 15 px cells of the Progress heatmap are under the 24 px touch target; leaked password protection is off (needs the owner's approval).
+
+Handoff: not tested on a real phone or against the live database from the app.

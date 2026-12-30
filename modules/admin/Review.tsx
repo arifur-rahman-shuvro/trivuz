@@ -2,7 +2,7 @@
 import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import { useWide } from "@/shell/useWide";
 import Rich from "@/ui/Rich";
 import { rpc, supabase } from "@/lib/supabase";
@@ -107,5 +107,5 @@ function Review() {
 }
 
 export default function Page() {
-  return <AdminShell perm="review"><Review /></AdminShell>;
+  return <Gate perm="review"><Review /></Gate>;
 }

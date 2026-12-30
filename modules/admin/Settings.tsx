@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import { supabase } from "@/lib/supabase";
 import { contentBackup } from "@/lib/backup";
 
@@ -57,5 +57,5 @@ function Settings() {
 }
 
 export default function Page() {
-  return <AdminShell perm="admin"><Settings /></AdminShell>;
+  return <Gate perm="admin"><Settings /></Gate>;
 }

@@ -1,7 +1,7 @@
 "use client";
 import Icon, { Glyph } from "@/ui/Icon";
 import { useCallback, useEffect, useState } from "react";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import { supabase } from "@/lib/supabase";
 import { TIERS, type Badge } from "@/lib/xp";
 
@@ -90,5 +90,5 @@ function Gamification() {
 }
 
 export default function Page() {
-  return <AdminShell perm="admin"><Gamification /></AdminShell>;
+  return <Gate perm="admin"><Gamification /></Gate>;
 }

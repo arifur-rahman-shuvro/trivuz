@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Icon from "@/ui/Icon";
-import Shell, { useMe } from "@/shell/Shell";
+import { useMe } from "@/shell/Shell";
 import { rpc, supabase } from "@/lib/supabase";
 import { KINDS, percent, windowState, type Attempt, type Exam } from "@/lib/exam";
 
@@ -136,5 +136,5 @@ function Trend({ attempts }: { attempts: Attempt[] }) {
 }
 
 export default function Page() {
-  return <Shell><Exams /></Shell>;
+  return <Exams />;
 }

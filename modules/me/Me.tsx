@@ -6,7 +6,7 @@ import Link from "next/link";
 import ProblemForm from "@/ui/ProblemForm";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Shell, { useMe } from "@/shell/Shell";
+import { useMe } from "@/shell/Shell";
 import { rpc, supabase } from "@/lib/supabase";
 import ProfileFields, { type Draft } from "@/ui/ProfileFields";
 import { studyTime } from "@/lib/profile";
@@ -227,5 +227,5 @@ function Me() {
 }
 
 export default function Page() {
-  return <Shell><Me /></Shell>;
+  return <Me />;
 }

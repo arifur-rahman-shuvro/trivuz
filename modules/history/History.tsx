@@ -3,7 +3,6 @@
 import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import Shell from "@/shell/Shell";
 import type { SessionRow } from "@/ui/SessionList";
 import { rpc } from "@/lib/supabase";
 import { Glyph, Hero, PATHS, Retry } from "@/modules/play/parts";
@@ -43,5 +42,5 @@ function History() {
 }
 
 export default function Page() {
-  return <Shell><History /></Shell>;
+  return <History />;
 }

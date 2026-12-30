@@ -6,7 +6,7 @@ import { Field } from "@/modules/play/settings";
 import Medal from "@/ui/Medal";
 import Skeleton from "@/ui/Skeleton";
 import { useCallback, useEffect, useState } from "react";
-import Shell, { useMe } from "@/shell/Shell";
+import { useMe } from "@/shell/Shell";
 import Avatar from "@/ui/Avatar";
 import ReportPlayer from "@/ui/ReportPlayer";
 import { chapterLabel, loadTree, type Subject } from "@/lib/curriculum";
@@ -120,5 +120,5 @@ function Ranks() {
 }
 
 export default function Page() {
-  return <Shell><Ranks /></Shell>;
+  return <Ranks />;
 }

@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import Shell from "@/shell/Shell";
 import RankHistory from "@/ui/RankHistory";
 import { MODES, place, type Home } from "@/lib/arena";
 import { rpc } from "@/lib/supabase";
@@ -38,7 +37,7 @@ function More() {
       <section className="cp-box">
         <h2>Recent matches</h2>
         {arena && !arena.history.length && <p className="cp-empty">No matches yet.</p>}
-        {!arena && !error && <p className="cp-empty">Loading…</p>}
+        {!arena && !error && <div className="skeleton h-16" role="status" aria-label="Loading" />}
         {arena?.history.slice(0, 5).map((m) => (
           <Link key={m.id} href={`/arena/match?id=${m.id}`} className="cp-row">
             <span><b>{m.scope_name ?? "Mixed"}</b><small>{MODES[m.mode][0]} · {m.correct}/{m.total} right</small></span>
@@ -51,5 +50,5 @@ function More() {
 }
 
 export default function Page() {
-  return <Shell><More /></Shell>;
+  return <More />;
 }

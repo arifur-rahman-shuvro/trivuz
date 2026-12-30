@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import Shell from "@/shell/Shell";
 import { rpc } from "@/lib/supabase";
 import { Glyph, Hero, PATHS } from "./parts";
 import { useRoomSettings } from "./settings";
@@ -52,5 +51,5 @@ function Room() {
 }
 
 export default function Page() {
-  return <Shell><Room /></Shell>;
+  return <Room />;
 }

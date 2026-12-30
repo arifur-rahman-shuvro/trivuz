@@ -6,7 +6,7 @@ import Skeleton from "@/ui/Skeleton";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import Shell, { useMe } from "@/shell/Shell";
+import { useMe } from "@/shell/Shell";
 import Celebrate from "@/ui/Celebrate";
 import { chapterLabel, loadTree, type Subject } from "@/lib/curriculum";
 import { mySubjects } from "@/lib/profile";
@@ -240,5 +240,5 @@ function Quests() {
 }
 
 export default function Page() {
-  return <Shell><Suspense><Quests /></Suspense></Shell>;
+  return <Suspense><Quests /></Suspense>;
 }

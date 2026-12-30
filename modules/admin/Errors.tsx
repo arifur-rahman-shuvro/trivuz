@@ -1,7 +1,7 @@
 "use client";
 import Skeleton from "@/ui/Skeleton";
 import { useEffect, useState } from "react";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import { rpc } from "@/lib/supabase";
 
 type Row = { kind: "error" | "slow"; message: string; page: string; times: number; people: number; last: string; agent: string };
@@ -29,5 +29,5 @@ function Errors() {
 }
 
 export default function Page() {
-  return <AdminShell perm="admin"><Errors /></AdminShell>;
+  return <Gate perm="admin"><Errors /></Gate>;
 }

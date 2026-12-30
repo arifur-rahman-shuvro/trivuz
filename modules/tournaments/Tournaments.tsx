@@ -4,7 +4,6 @@ import Icon from "@/ui/Icon";
 import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Shell from "@/shell/Shell";
 import { rpc } from "@/lib/supabase";
 import { enablePush, pushEnabled, pushSupported } from "@/lib/push";
 import { CATEGORIES, FORMATS, isOver, phase, type Tournament } from "@/lib/tournament";
@@ -106,5 +105,5 @@ function Tournaments() {
 }
 
 export default function Page() {
-  return <Shell><Tournaments /></Shell>;
+  return <Tournaments />;
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import ExamIcon from "@/ui/ExamIcon";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Shell, { useMe } from "@/shell/Shell";
+import { useMe } from "@/shell/Shell";
 import { mySubjects } from "@/lib/profile";
 import { rpc } from "@/lib/supabase";
 import { chapterLabel, loadTree, type Subject } from "@/lib/curriculum";
@@ -221,5 +221,5 @@ function Builder() {
 }
 
 export default function Page() {
-  return <Shell><Builder /></Shell>;
+  return <Builder />;
 }

@@ -1,7 +1,6 @@
 "use client";
 import Skeleton from "@/ui/Skeleton";
 import { useEffect, useState } from "react";
-import Shell from "@/shell/Shell";
 import NoteList from "@/ui/NoteList";
 import { loadNotes, savedNotes, type Note } from "@/lib/notes";
 
@@ -26,5 +25,5 @@ function Notes() {
 }
 
 export default function Page() {
-  return <Shell><Notes /></Shell>;
+  return <Notes />;
 }
