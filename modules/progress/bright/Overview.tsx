@@ -25,6 +25,9 @@ function Latest({ a }: { a?: Attempt }) {
   );
 }
 
+// Outside the component, so it runs once and not on every tap.
+const latest = (el: HTMLDivElement | null) => { if (el) el.scrollLeft = el.scrollWidth; };
+
 function ByDate({ data }: { data: Analytics }) {
   const [picked, setPicked] = useState("");
   const [all, setAll] = useState(false);
@@ -39,10 +42,13 @@ function ByDate({ data }: { data: Analytics }) {
     <div ref={box} id="dates" className="pg-anchor">
       <Card title="Questions by date" icon="chart">
         <Art src="/progress/calendar-clock.webp" className="pg-corner" />
-        <div className="pg-grid pg-short">
+        {/* Big enough to tap, so a phone scrolls it sideways, opening on the latest weeks. */}
+        <div className="pg-scroll pg-short" ref={latest} role="group" aria-label="Questions on each day, last 14 weeks">
+        <div className="pg-grid">
           {grid.map((d, i) => d
             ? <button key={d.day} type="button" data-l={d.n ? Math.ceil((3 * d.n) / busiest) : 0} aria-pressed={picked === d.day} aria-label={`${longDay(d.day)}: ${d.n} questions`} onClick={() => setPicked(d.day)} />
             : <span key={i} />)}
+        </div>
         </div>
         <p className="pg-note" aria-live="polite">{chosen ? `${longDay(chosen.day)}: ${chosen.n} questions` : "Last 14 weeks. Tap a square."}</p>
         {!dates.length && <p className="pg-sub">No questions solved yet.</p>}
