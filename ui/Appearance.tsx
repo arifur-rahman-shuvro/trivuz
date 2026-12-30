@@ -1,7 +1,20 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 import { useEffect, useState } from "react";
 import { ACCENTS, SIZES, read, write } from "@/lib/prefs";
 import { feedback } from "@/lib/feedback";
+import { Glyph, PATHS } from "@/modules/play/parts";
+
+/** A setting that is on or off, with its picture. */
+export function Toggle({ art, label, note, checked, onChange }: { art: string; label: string; note?: string; checked: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <label className="tp-card ms-toggle">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span>{label}{note && <span className="tp-note">{note}</span>}</span>
+      <img src={`/myspace/${art}.webp`} alt="" width={62} height={56} loading="lazy" />
+    </label>
+  );
+}
 
 /** Accent colour, text size, sounds and vibration. */
 export default function Appearance() {
@@ -13,19 +26,23 @@ export default function Appearance() {
     if ((key === "sound" || key === "haptics") && value === "1") feedback("right");
   };
   return (
-    <section className="card space-y-2">
-      <h2 className="font-semibold">Colour</h2>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Accent colour">
-        {ACCENTS.map(([v, l]) => (
-          <button key={v} className={`swatch ${prefs.accent === v ? "swatch-on" : ""}`} data-swatch={v} aria-label={l} aria-pressed={prefs.accent === v} onClick={() => set("accent", v)}>{prefs.accent === v ? "✓" : ""}</button>
-        ))}
-      </div>
-      <h2 className="font-semibold">Text size</h2>
-      <div className="flex gap-2" role="group" aria-label="Text size">
-        {SIZES.map(([v, l]) => <button key={l} className={`btn flex-1 !px-1 ${prefs.textSize === v ? "chip-on" : ""}`} aria-pressed={prefs.textSize === v} onClick={() => set("textSize", v)}>{l}</button>)}
-      </div>
-      <label className="flex items-center gap-3 min-h-11 cursor-pointer"><input type="checkbox" checked={prefs.sound === "1"} onChange={(e) => set("sound", e.target.checked ? "1" : "0")} />Sounds for answers and rewards</label>
-      <label className="flex items-center gap-3 min-h-11 cursor-pointer"><input type="checkbox" checked={prefs.haptics === "1"} onChange={(e) => set("haptics", e.target.checked ? "1" : "0")} />Vibration (phones that support it)</label>
-    </section>
+    <>
+      <section className="tp-card">
+        <h2><Glyph d={PATHS.palette} /> Colour</h2>
+        <div className="flex flex-wrap gap-3" role="group" aria-label="Accent colour">
+          {ACCENTS.map(([v, l]) => (
+            <button key={v} type="button" className={`swatch ${prefs.accent === v ? "swatch-on" : ""}`} data-swatch={v} aria-label={l} aria-pressed={prefs.accent === v} onClick={() => set("accent", v)}>{prefs.accent === v ? "✓" : ""}</button>
+          ))}
+        </div>
+      </section>
+      <section className="tp-card">
+        <h2>Text size</h2>
+        <div className="ms-seg" role="group" aria-label="Text size">
+          {SIZES.map(([v, l]) => <button key={l} type="button" aria-pressed={prefs.textSize === v} onClick={() => set("textSize", v)}>{l}</button>)}
+        </div>
+      </section>
+      <Toggle art="set-sounds" label="Sounds for answers and rewards" checked={prefs.sound === "1"} onChange={(on) => set("sound", on ? "1" : "0")} />
+      <Toggle art="set-vibration" label="Vibration (phones that support it)" checked={prefs.haptics === "1"} onChange={(on) => set("haptics", on ? "1" : "0")} />
+    </>
   );
 }

@@ -28,7 +28,7 @@ export default function ProfileFields({ value, onChange }: { value: Draft; onCha
         </label>
       </div>
       {value.level && options.length > 0 && (
-        <fieldset>
+        <fieldset className="pf-subjects">
           <legend className="font-semibold">My subjects <span className="muted">(none ticked means all)</span></legend>
           {options.map((s) => (
             <label key={s.id} className="flex items-center gap-2 min-h-11">
@@ -55,7 +55,7 @@ export default function ProfileFields({ value, onChange }: { value: Draft; onCha
       <label className="block">Weekly target (optional)
         <input className="input" type="number" min={10} max={2000} value={value.weekly_target ?? ""} onChange={(e) => set({ weekly_target: e.target.value ? Number(e.target.value) : null })} />
       </label>
-      <fieldset>
+      <fieldset className="pf-picture">
         <legend className="font-semibold">Picture</legend>
         <div className="flex flex-wrap gap-2">
           {AVATARS.map((a) => <button type="button" key={a} className={`btn !px-0 w-11 text-xl ${value.avatar === a ? "chip-on" : ""}`} aria-pressed={value.avatar === a} aria-label={`Picture ${AVATARS.indexOf(a) + 1}`} onClick={() => set({ avatar: value.avatar === a ? null : a })}><Glyph g={a} size={26} /></button>)}

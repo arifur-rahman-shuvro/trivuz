@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useMe } from "@/shell/Shell";
 import Avatar from "./Avatar";
 import RankEmblem from "./RankEmblem";
+import { Glyph, PATHS } from "@/modules/play/parts";
 import { rankOf } from "@/lib/rank";
 import { showId } from "@/lib/social";
 import { rpc, supabase } from "@/lib/supabase";
@@ -21,15 +22,15 @@ export default function ProfileHeader({ name, photo }: { name: string; photo: st
   }, []);
   const rank = rankOf(rating?.rating ?? 1000, rating?.games ?? 0);
   return (
-    <section className="card card-hero flex items-center gap-3">
+    <section className="tp-card ms-who">
       <Avatar me={{ display_name: name, avatar: me.avatar, frame: me.frame, accessory: me.accessory, photo_path: photo }} large />
-      <div className="flex-1 min-w-0">
-        <p className="text-lg font-bold truncate">{name}</p>
-        <p className="muted text-sm">{[me.level, rank?.name ?? "Unranked"].filter(Boolean).join(" · ")}</p>
-        {id && <p className="text-sm font-mono">ID {showId(id)}</p>}
-        {joined && <p className="muted text-xs">Joined {new Date(joined).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</p>}
+      <div className="ms-whotext">
+        <p className="ms-name">{name}</p>
+        <p>{[me.level, rank?.name ?? "Unranked"].filter(Boolean).join(" · ")}</p>
+        {id && <p><Glyph d={PATHS.id} size={15} /> ID {showId(id)}</p>}
+        {joined && <p><Glyph d={PATHS.calendar} size={15} /> Joined {new Date(joined).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</p>}
       </div>
-      <RankEmblem rank={rank} size={56} />
+      <span className="ms-rank"><RankEmblem rank={rank} size={56} /></span>
     </section>
   );
 }

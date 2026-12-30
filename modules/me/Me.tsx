@@ -1,5 +1,7 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 import Icon from "@/ui/Icon";
+import { Glyph, PATHS } from "@/modules/play/parts";
 import Link from "next/link";
 import ProblemForm from "@/ui/ProblemForm";
 import { useRouter } from "next/navigation";
@@ -14,7 +16,7 @@ import { signOut } from "@/lib/push";
 import InstallCard from "@/ui/InstallCard";
 import { lowData } from "@/lib/lowData";
 import Avatar from "@/ui/Avatar";
-import Appearance from "@/ui/Appearance";
+import Appearance, { Toggle } from "@/ui/Appearance";
 import Showcase from "@/ui/Showcase";
 import Tabs from "@/ui/Tabs";
 import ProfileHeader from "@/ui/ProfileHeader";
@@ -23,7 +25,7 @@ import ConsentFields, { type Consent } from "@/ui/ConsentFields";
 import { photoPath, removePhoto, savePhoto } from "@/lib/photo";
 
 const TABS = ["Overview", "Competitive", "Settings"] as const;
-const THEMES = [["light", "Light"], ["dark", "Dark"], ["amoled", "AMOLED"]] as const;
+const THEMES = [["light", "Light", PATHS.sun], ["dark", "Dark", PATHS.moon], ["amoled", "AMOLED", PATHS.phone]] as const;
 
 function Me() {
   const me = useMe();
@@ -38,6 +40,7 @@ function Me() {
   const [stats, setStats] = useState<{ total_answered: number; total_correct: number; total_checked: number; total_seconds: number; study_days: number } | null>(null);
   const [password, setPassword] = useState("");
   const [word, setWord] = useState("");
+  const [reveal, setReveal] = useState(false);
   const [account, setAccount] = useState<{ ok: boolean; text: string } | null>(null);
   useEffect(() => { rpc<NonNullable<typeof stats>>("my_dashboard").then(setStats, () => {}); }, []);
   const [photo, setPhoto] = useState(me.photo_path);
@@ -67,37 +70,46 @@ function Me() {
   }
 
   return (
-    <>
-      <h1 className="wide-main text-2xl font-bold">My Space</h1>
+    <div className="tp ms">
+      <header className="tp-hero ms-hero">
+        <div>
+          <h1>My Space</h1>
+          <p>Your learning journey, all in one place!</p>
+          <span className="tp-swoosh" aria-hidden="true" />
+        </div>
+        <img className="tp-art" src="/myspace/hero.webp" alt="" width={230} height={190} />
+      </header>
       <ProfileHeader name={name} photo={photo} />
       <Tabs tabs={TABS} value={tab} onChange={show} label="Profile sections" />
       {tab === "Competitive" && <CompeteRecord />}
-      {tab === "Overview" && (<div className="split"><div className="col">
+      {tab === "Overview" && (<>
       {stats && (
-        <section className="card">
-          <h2 className="font-semibold">My numbers</h2>
-          <p>{stats.total_answered} answered · {stats.total_checked ? Math.round((100 * stats.total_correct) / stats.total_checked) : 0}% correct</p>
-          <p className="muted">{studyTime(stats.total_seconds)} on questions across {stats.study_days} {stats.study_days === 1 ? "day" : "days"}</p>
+        <section className="tp-card">
+          <div className="ms-head"><h2>My numbers</h2><Link href="/progress" className="ms-more">View details <Glyph d={PATHS.arrow} size={15} /></Link></div>
+          <div className="ms-two">
+            <p><img src="/myspace/i-check.webp" alt="" width={54} height={54} /><span><b>{stats.total_answered}</b>Questions answered</span></p>
+            <p><img src="/myspace/i-target.webp" alt="" width={54} height={54} /><span><b>{stats.total_checked ? Math.round((100 * stats.total_correct) / stats.total_checked) : 0}%</b>Accuracy</span></p>
+          </div>
+          <p className="tp-note">{studyTime(stats.total_seconds)} on questions across {stats.study_days} {stats.study_days === 1 ? "day" : "days"}</p>
         </section>
       )}
       <Showcase />
-      </div><div className="col">
-      <nav className="grid grid-cols-2 gap-2" aria-label="My Space">
+      <nav className="ms-links" aria-label="My Space">
         {([["/notes", "Notes and formulas", "book"], ["/revise/notebook", "Mistake notebook", "note"], ["/history", "Test history", "clock"], ["/exams", "My exams", "pencil"], ["/rewards", "Badges and rewards", "medal"], ["/friends", "Friends", "swords"], ["/offline", "Offline practice", "download"], ["/inbox", "Notifications", "bell"]] as const).map(([href, label, icon]) => (
-          <Link key={href} href={href} className="btn !px-2 text-center"><Icon name={icon} />{label}</Link>
+          <Link key={href} href={href}><Icon name={icon} size={22} /><span>{label}</span></Link>
         ))}
       </nav>
       <InstallCard always />
       {can(me.role, "staff") && (
-        <button className="btn w-full" onClick={() => { rememberSpace("admin"); router.push("/admin"); }}>Switch to Admin panel</button>
+        <button type="button" className="ms-wide" onClick={() => { rememberSpace("admin"); router.push("/admin"); }}><Glyph d={PATHS.gear} /> Switch to Admin panel</button>
       )}
-      </div></div>)}
-      {tab === "Settings" && (<div className="split"><div className="col">
-      <section className="card flex items-center gap-3">
+      </>)}
+      {tab === "Settings" && (<>
+      <section className="tp-card ms-photo">
         <Avatar me={{ display_name: me.display_name, avatar: me.avatar, frame: me.frame, accessory: me.accessory, photo_path: photo }} large />
         <div className="flex-1 min-w-0 space-y-1">
           <div className="flex flex-wrap gap-2">
-            <label className="btn cursor-pointer">{photo ? "Change photo" : "Add photo"}
+            <label className="ms-pill"><Glyph d={PATHS.camera} /> {photo ? "Change photo" : "Add photo"}
               <input type="file" accept="image/*" className="sr-only" onChange={async (e) => {
                 const file = e.target.files?.[0];
                 e.target.value = "";
@@ -106,14 +118,14 @@ function Me() {
                 try { await savePhoto(me.id, file); setPhoto(photoPath(me.id)); setPhotoMsg("Photo saved."); } catch (err) { setPhotoMsg((err as Error).message); }
               }} />
             </label>
-            {photo && <button className="btn" onClick={async () => {
+            {photo && <button type="button" className="ms-pill" onClick={async () => {
               try { await removePhoto(me.id); setPhoto(null); setPhotoMsg("Photo removed."); } catch (err) { setPhotoMsg((err as Error).message); }
             }}>Remove</button>}
           </div>
-          <p className="muted text-sm" role="status">{photoMsg || "Only you can see your photo. Others see your chosen picture."}</p>
+          <p className="tp-note" role="status">{photoMsg || "Only you can see your photo. Others see your chosen picture."}</p>
         </div>
       </section>
-      <form className="card space-y-2" onSubmit={async (e) => {
+      <form className="tp-card ms-form space-y-3" onSubmit={async (e) => {
         e.preventDefault();
         const { error } = await supabase.from("profiles").update({ display_name: name.trim(), ...study }).eq("id", me.id);
         setMsg(error ? { ok: false, text: error.message } : { ok: true, text: "Profile saved." });
@@ -121,10 +133,10 @@ function Me() {
         <label className="block">Display name<input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required /></label>
         <ProfileFields value={study} onChange={(v) => { setStudy(v); setMsg(null); }} />
         {msg && <p className={msg.ok ? "success" : "error"} role="status">{msg.text}</p>}
-        <button className="btn btn-primary w-full">Save profile</button>
+        <button className="tp-cta"><Glyph d={PATHS.save} /> Save profile</button>
       </form>
-      <section className="card space-y-1">
-        <h2 className="font-semibold">Privacy</h2>
+      <section className="tp-card space-y-1">
+        <h2><Glyph d={PATHS.lock} /> Privacy</h2>
         {me.role === "student" && (
           <label className="flex items-center gap-3 min-h-11 cursor-pointer">
             <input type="checkbox" checked={privacy.leaderboard} onChange={(e) => setPrivate({ leaderboard: e.target.checked })} />
@@ -135,42 +147,36 @@ function Me() {
           <input type="checkbox" checked={privacy.show_avatar} onChange={(e) => setPrivate({ show_avatar: e.target.checked })} />
           <span>Let other players see my chosen picture</span>
         </label>
-        <p className="muted text-sm">Your email, answers, notes and photo are never shown to other players. If you join a tournament, your display name is listed there.</p>
+        <p className="tp-note">Your email, answers, notes and photo are never shown to other players. If you join a tournament, your display name is listed there.</p>
       </section>
-      <form className="card space-y-2" onSubmit={async (e) => {
+      <form className="tp-card ms-consent space-y-2" onSubmit={async (e) => {
         e.preventDefault();
         const { error } = await supabase.from("profiles").update(consent).eq("id", me.id);
         setConsentMsg(error ? error.message : "Saved.");
       }}>
+        <img src="/myspace/consent.webp" alt="" width={120} height={130} loading="lazy" />
         <ConsentFields value={consent} onChange={(v) => { setConsent(v); setConsentMsg(""); }} />
-        {me.consent_at && <p className="muted text-sm">Recorded on {new Date(me.consent_at).toLocaleDateString()}</p>}
+        {me.consent_at && <p className="tp-note">Recorded on {new Date(me.consent_at).toLocaleDateString()}</p>}
         {consentMsg && <p role="status">{consentMsg}</p>}
-        <button className="btn">Save consent</button>
+        <button className="ms-pill">Save consent</button>
       </form>
-      </div><div className="col">
-      <section className="card space-y-2">
-        <h2 className="font-semibold">Theme</h2>
-        <div className="flex gap-2">
-          {THEMES.map(([v, l]) => <button key={v} className={`btn flex-1 ${theme === v ? "chip-on" : ""}`} aria-pressed={theme === v} onClick={() => choose(v)}>{l}</button>)}
+      <section className="tp-card">
+        <h2>Theme</h2>
+        <div className="ms-seg">
+          {THEMES.map(([v, l, d]) => <button key={v} type="button" aria-pressed={theme === v} onClick={() => choose(v)}><Glyph d={d} /> {l}</button>)}
         </div>
       </section>
       <Appearance />
-      <label className="card flex items-center gap-3 cursor-pointer">
-        <input type="checkbox" checked={shuffle} onChange={(e) => { setShuffle(e.target.checked); try { localStorage.setItem("shuffle", e.target.checked ? "1" : "0"); } catch {} }} />
-        <span>Shuffle answer options<span className="muted block">Saved on this device.</span></span>
-      </label>
-      <label className="card flex items-center gap-3 cursor-pointer">
-        <input type="checkbox" checked={saveData} onChange={(e) => { setSaveData(e.target.checked); try { localStorage.setItem("lowData", e.target.checked ? "1" : "0"); } catch {} }} />
-        <span>Low data mode<span className="muted block">Pictures load only when you tap them. Saved on this device.</span></span>
-      </label>
+      <Toggle art="set-shuffle" label="Shuffle answer options" note="Saved on this device." checked={shuffle} onChange={(on) => { setShuffle(on); try { localStorage.setItem("shuffle", on ? "1" : "0"); } catch {} }} />
+      <Toggle art="set-data" label="Low data mode" note="Pictures load only when you tap them. Saved on this device." checked={saveData} onChange={(on) => { setSaveData(on); try { localStorage.setItem("lowData", on ? "1" : "0"); } catch {} }} />
       <ProblemForm />
-      <details className="card">
-        <summary className="cursor-pointer min-h-11 content-center font-semibold">Account</summary>
+      <details className="tp-card ms-fold">
+        <summary>Account<img src="/myspace/i-account.webp" alt="" width={32} height={37} /></summary>
         <div className="space-y-3">
           {email && (
             <div>
-              <p className="break-all">{email.address} {email.confirmed ? <span className="success">✓ confirmed</span> : <span className="error">not confirmed</span>}</p>
-              {!email.confirmed && <button className="btn" onClick={async () => {
+              <p className="ms-email"><span>{email.address}</span> <em data-ok={email.confirmed || undefined}>{email.confirmed ? "✓ Confirmed" : "Not confirmed"}</em></p>
+              {!email.confirmed && <button type="button" className="ms-pill" onClick={async () => {
                 const { error } = await supabase.auth.resend({ type: "signup", email: email.address });
                 setAccount(error ? { ok: false, text: error.message } : { ok: true, text: "Confirmation email sent." });
               }}>Send confirmation email again</button>}
@@ -182,10 +188,14 @@ function Me() {
             setAccount(error ? { ok: false, text: error.message } : { ok: true, text: "Password changed." });
             if (!error) setPassword("");
           }}>
-            <label className="block">New password<input className="input" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-            <button className="btn">Change password</button>
+            <label className="block" htmlFor="ms-password">New password</label>
+            <div className="ms-pass">
+              <input id="ms-password" className="input" type={reveal ? "text" : "password"} autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
+              <button type="button" aria-label="Show password" aria-pressed={reveal} onClick={() => setReveal(!reveal)}><Glyph d={PATHS.eye} size={20} /></button>
+            </div>
+            <button className="ms-pill">Change password</button>
           </form>
-          <button className="btn w-full" onClick={async () => {
+          <button type="button" className="ms-wide" onClick={async () => {
             try {
               const url = URL.createObjectURL(new Blob([JSON.stringify({ ...(await rpc<object>("my_export")), progression: await rpc("my_progression") }, null, 2)], { type: "application/json" }));
               Object.assign(document.createElement("a"), { href: url, download: "trivuz my data.json" }).click();
@@ -193,7 +203,7 @@ function Me() {
             } catch (e) {
               setAccount({ ok: false, text: (e as Error).message });
             }
-          }}>Download my data</button>
+          }}><Glyph d={PATHS.download} /> Download my data</button>
           {me.role === "student" && (
             <form className="space-y-2 border-t pt-3" style={{ borderColor: "var(--line)" }} onSubmit={async (e) => {
               e.preventDefault();
@@ -206,17 +216,17 @@ function Me() {
                 setAccount({ ok: false, text: (err as Error).message });
               }
             }}>
-              <p className="muted">Deleting your account removes your tests, bookmarks and notes for good.</p>
+              <p className="tp-note">Deleting your account removes your tests, bookmarks and notes for good.</p>
               <label className="block">Type DELETE to confirm<input className="input" value={word} onChange={(e) => setWord(e.target.value)} autoComplete="off" /></label>
-              <button className="btn w-full error" disabled={word !== "DELETE"}>Delete my account</button>
+              <button className="ms-wide ms-danger" disabled={word !== "DELETE"}>Delete my account</button>
             </form>
           )}
           {account && <p className={account.ok ? "success" : "error"} role="status">{account.text}</p>}
         </div>
       </details>
-      </div></div>)}
-      <button className="btn w-full" onClick={async () => { await signOut(); router.replace("/login"); }}>Log out</button>
-    </>
+      </>)}
+      <button type="button" className="ms-wide" onClick={async () => { await signOut(); router.replace("/login"); }}><Glyph d={PATHS.logout} /> Log out</button>
+    </div>
   );
 }
 
