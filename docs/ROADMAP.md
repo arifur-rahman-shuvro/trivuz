@@ -560,8 +560,7 @@ Blueprint §19–23, §27–28.
 - [x] Tablet Support
 - [x] Desktop Support
 - [x] Light Mode
-- [x] Dark Mode
-- [x] AMOLED Black Mode
+- [x] Dark Mode (AMOLED removed, 2026-12-30)
 - [x] Custom Accent Colors
 - [x] Smooth Animations
 - [x] Micro-interactions

@@ -10,6 +10,8 @@ import "./three.css";
 import "./quests.css";
 import "./play.css";
 import "./myspace.css";
+import "./dark.generated.css";
+import "./dark.css";
 import OfflineSync from "@/ui/OfflineSync";
 import ErrorReport from "@/ui/ErrorReport";
 import type { Metadata, Viewport } from "next";
@@ -17,7 +19,7 @@ import type { Metadata, Viewport } from "next";
 export const metadata: Metadata = { title: "ত্রিভুজ", description: "SSC and HSC MCQ practice", icons: { icon: "/icon-192.png", apple: "/icon-192.png" }, appleWebApp: { capable: true, title: "ত্রিভুজ" } };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#5b46d9" };
 
-const themeScript = `try{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var d=document.documentElement.dataset;d.theme=t;d.accent=localStorage.getItem("accent")||"violet";d.textSize=localStorage.getItem("textSize")||""}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");t=t==="light"?"light":"dark";var d=document.documentElement.dataset;d.theme=t;d.accent=localStorage.getItem("accent")||"violet";d.textSize=localStorage.getItem("textSize")||"";if(t==="dark")document.querySelector('meta[name="theme-color"]')?.setAttribute("content","#080a26")}catch(e){}`;
 // Runs before the app loads, because the browser may offer installation that early.
 const pwaScript = `addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.installPrompt=e;dispatchEvent(new Event("installchange"))});addEventListener("appinstalled",function(){window.installPrompt=null;dispatchEvent(new Event("installchange"))});if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(function(){})`;
 

@@ -266,3 +266,10 @@ The light-theme Home now draws Upcoming tournaments and Recent exam results afte
 - Achievement tiles use one picture per badge family and open their detail on tap. Added links to Progress and Badges, a "Play a match" button when there are no matches, and show/hide on the new password field.
 - All earlier functions are kept, including account deletion for students. No database change.
 - Checked with mocked data at 320, 393 and 1280 px, Light and Dark. Not checked on a real phone or against the live database.
+
+## 2026-12-30 Dark theme
+- Two themes only: Light and Dark. AMOLED removed; a saved AMOLED choice opens as Dark.
+- Light/Dark switch in the student header (between Notifications and My Space), desktop side bar, admin header and the sign-in pages.
+- Dark keeps the Light layout: `scripts/dark-theme.mjs` builds `app/dark.generated.css` from the Light styles (run `npm run theme` after changing colours; a test fails if you forget). Hand-tuned rules are in `app/dark.css`, night backgrounds in `public/dark/` (`scripts/dark-scenery.py`).
+- Home and Progress now show the same illustrated screens in both themes; the old plain versions and their unused parts were deleted.
+- Checked with mocked data: all routes in Dark at 393 px, several at 320 and 1280 px; Light compared pixel by pixel with the previous build. Not checked on a real phone or against the live database.

@@ -159,6 +159,6 @@
 @media (prefers-reduced-motion:reduce) { .cx *, .ex * { animation:none !important; transition:none !important; } }
 #main .cx h2::before, #main .ex h2::before { display:none !important; }
 .ex .btn { min-height:34px; padding:0 12px; font-size:.78rem; }
-:root:is([data-theme="dark"], [data-theme="amoled"]) :is(.cx, .ex) { --x-violet:#b9a6ff; }
-:root:is([data-theme="dark"], [data-theme="amoled"]) .ex :is(.ex-radio) { border-color:#b9a6ff; }
+:root[data-theme="dark"] :is(.cx, .ex) { --x-violet:#b9a6ff; }
+:root[data-theme="dark"] .ex :is(.ex-radio) { border-color:#b9a6ff; }
 .ex-strike { width:22px; margin-left:-3px; }

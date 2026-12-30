@@ -1,4 +1,5 @@
 "use client";
+import ThemeToggle from "@/shell/ThemeToggle";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { FLAGS, SOCIAL } from "@/lib/flags";
@@ -47,6 +48,7 @@ export default function Landing() {
           {LINKS.map(([label, id]) => <a key={id} href={`#${id}`} onClick={() => setMenu(false)}>{label}</a>)}
         </nav>
         <div className="p-nav-actions">
+          <ThemeToggle />
           {!signedIn && <Link href="/login" className="p-btn p-btn-soft">Log In</Link>}
           <Link href={start} className="p-btn p-btn-main p-nav-start">{signedIn ? "Open app" : "Get Started"}</Link>
           <button type="button" className="p-burger" aria-label="Menu" aria-expanded={menu} aria-controls="p-menu" onClick={() => setMenu(!menu)}>{menu ? "✕" : "☰"}</button>

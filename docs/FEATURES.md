@@ -448,7 +448,6 @@ TRIBHUJ (ত্রিভুজ) — COMPLETE FEATURE LIST
 - Desktop Support
 - Light Mode
 - Dark Mode
-- AMOLED Black Mode
 - Custom Accent Colors
 - Smooth Animations
 - Micro-interactions

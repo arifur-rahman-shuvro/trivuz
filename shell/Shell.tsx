@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import BottomNav from "./BottomNav";
 import Bell from "./Bell";
+import ThemeToggle from "./ThemeToggle";
 import RailToggle from "./RailToggle";
 import { useWide } from "./useWide";
 import { useRail } from "./useRail";
@@ -74,7 +75,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             <BottomNav />
           </div>
           <div className="side-foot hidden lg:flex">
-            {wide && <Bell prefs={me.notify} />}{account(true)}
+            {wide && <Bell prefs={me.notify} />}{wide && <ThemeToggle wide />}{account(true)}
             <RailToggle rail={rail} onClick={collapse} what="menu" />
           </div>
         </aside>
@@ -82,7 +83,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           {!focus && (
             <header className="mobile-top lg:hidden">
               <Link href="/" className="brand"><span className="brand-mark" aria-hidden="true">△</span>ত্রিভুজ</Link>
-              <div className="flex items-center gap-2">{wide === false && <Bell prefs={me.notify} />}{account(false)}</div>
+              <div className="flex items-center gap-2">{wide === false && <Bell prefs={me.notify} />}{wide === false && <ThemeToggle />}{account(false)}</div>
             </header>
           )}
           <main id="main" data-page={path.split("/")[1] || "home"} tabIndex={-1} className="p-4 space-y-4 lg:px-8 lg:pt-6 lg:mx-auto lg:w-full lg:max-w-3xl">{children}</main>

@@ -1,30 +1,21 @@
 "use client";
-import Art from "@/ui/Art";
 import BrightHome from "./BrightHome";
 import { ResultsCard, TournamentsCard, type Loaded } from "./BrightLists";
-import { useTheme } from "@/lib/useTheme";
-import HeroArt from "@/ui/HeroArt";
-import { ActivityCard, WeekStrip } from "@/ui/Activity";
 import type { Analytics } from "@/lib/analytics";
-import Icon from "@/ui/Icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Shell, { useMe } from "@/shell/Shell";
 import { rpc, supabase } from "@/lib/supabase";
 import { summarize, type Rev } from "@/lib/revision";
 import { windowState, type Attempt, type Exam } from "@/lib/exam";
-import { examPlan, mySubjects, studyTime } from "@/lib/profile";
+import { examPlan, mySubjects } from "@/lib/profile";
 import { stat } from "@/lib/stats";
 import { subjectTopics, useBank } from "@/lib/useBank";
-import Announcements from "@/ui/Announcements";
-import InstallCard from "@/ui/InstallCard";
 import { nextStep } from "@/lib/next";
 import type { Insights } from "@/lib/insights";
 import type { Home as ArenaHome } from "@/lib/arena";
-import LevelCard from "@/ui/LevelCard";
-import Mastery from "@/ui/Mastery";
 import type { Tournament } from "@/lib/tournament";
-import SessionList, { type SessionRow as Row } from "@/ui/SessionList";
+import type { SessionRow as Row } from "@/ui/SessionList";
 
 type Dash = { today: string; today_answered: number; today_correct: number; total_answered: number; total_correct: number; total_checked: number; total_seconds: number; streak: number; week_answered: number };
 
@@ -41,7 +32,6 @@ function Home() {
   const [weak, setWeak] = useState<Insights["weak"][number] | null>(null);
   const [live, setLive] = useState<string | null>(null);
   const [activity, setActivity] = useState<Analytics | null>(null);
-  const theme = useTheme();
   useEffect(() => {
     rpc<Analytics>("my_analytics").then(setActivity, () => {});
     rpc<Row[]>("my_sessions").then(setRows, (e) => setError(e.message));
@@ -87,91 +77,10 @@ function Home() {
     </>
   );
 
-  const lists = (
-    <>
-      {nextCups.length > 0 && (
-        <section className="card">
-          <h2 className="font-semibold">Upcoming tournaments</h2>
-          {nextCups.map((t) => (
-            <Link key={t.id} href={`/tournaments/view?id=${t.id}`} className="block py-1">{t.title}<span className="muted block">{t.status === "running" ? "Ongoing" : `Starts ${new Date(t.starts_at).toLocaleString()}`}{t.registered ? " · you are in" : ""}</span></Link>
-          ))}
-        </section>
-      )}
-      {results.length > 0 && (
-        <section className="card">
-          <h2 className="font-semibold">Recent exam results</h2>
-          {results.map((a) => <Link key={a.id} href={`/session?id=${a.id}`} className="flex justify-between gap-3 min-h-11 items-center"><span>{a.title}</span><b>{a.score}/{a.total_marks}</b></Link>)}
-        </section>
-      )}
-    </>
-  );
-
-  if (theme === null) return <div className="skeleton h-40" />;
-  if (theme === "light") return <BrightHome {...{ me, dash, rows, activity, step, error, done, extras, bank: bank.data ?? null }}>
+  return <BrightHome {...{ me, dash, rows, activity, step, error, done, extras, bank: bank.data ?? null }}>
     <TournamentsCard items={cups && nextCups} />
     <ResultsCard items={exAttempts && results} />
   </BrightHome>;
-
-  return (
-    <>
-      <h1 className="text-2xl font-bold">Hello, {me.display_name}</h1>
-      {error && <p className="error">{error}</p>}
-      <Announcements level={me.level} />
-      <div className="dash">
-      <div className="col">
-      {step ? (
-        <section className="card card-hero space-y-2" aria-label="Next best action">
-          <HeroArt />
-          <div className="eyebrow">Next best action</div>
-          <h2 className="text-xl font-bold">{step.title}</h2>
-          <p className="muted">{step.why}</p>
-          <Link href={step.href} className="btn btn-primary w-full">{step.label}</Link>
-        </section>
-      ) : !error && <div className="skeleton h-40" />}
-      <div className="tiles grid grid-cols-3 gap-3">
-        {[["Solved", dash?.total_answered ?? "–"], ["Accuracy", dash?.total_checked ? Math.round((100 * dash.total_correct) / dash.total_checked) + "%" : "–"], ["Study time", dash ? studyTime(dash.total_seconds) : "–"]].map(([k, v]) => (
-          <div key={k} className="card"><div className="muted">{k}</div><div className="stat">{v}</div></div>
-        ))}
-      </div>
-
-      <div className="quick grid grid-cols-3 gap-3">
-        <Link href="/practice" className="btn !px-1">Practice</Link>
-        <Link href="/revise" className="btn !px-1">Revision</Link>
-        <Link href="/exams" className="btn !px-1">Exams</Link>
-      </div>
-      <LevelCard />
-      <InstallCard />
-      </div><div className="col dash-mid">
-      {activity ? <ActivityCard data={activity} /> : null}
-      <section className="card space-y-2">
-        <div className="flex justify-between gap-3"><h2 className="font-semibold">Today</h2><span className="font-semibold"><Icon name="flame" /> {dash?.streak ?? 0}-day streak</span></div>
-        <p>{dash?.today_answered ?? 0} of {me.daily_target} questions{dash && dash.today_answered > 0 ? ` · ${dash.today_correct} correct` : ""}</p>
-        <div className="bar" role="progressbar" aria-label="Daily target" aria-valuemin={0} aria-valuemax={100} aria-valuenow={done}><i style={{ width: `${done}%` }} /></div>
-        {done >= 100 && <p className="muted">Daily target reached</p>}
-        {dash && me.weekly_target && (
-          <>
-            <p>This week: {dash.week_answered} of {me.weekly_target}{dash.week_answered >= me.weekly_target ? " · done" : ""}</p>
-            <div className="bar" role="progressbar" aria-label="Weekly target" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round((100 * dash.week_answered) / me.weekly_target))}><i style={{ width: `${Math.min(100, (100 * dash.week_answered) / me.weekly_target)}%` }} /></div>
-          </>
-        )}
-      </section>
-
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold">Recent tests</h2>
-        {!!rows?.length && <Link href="/history" className="muted underline min-h-11 content-center">See all</Link>}
-      </div>
-      {rows && rows.length === 0 && <><Art kind="list" /><p className="muted text-center empty">No tests yet.</p></>}
-      <SessionList rows={rows?.slice(0, 3) ?? []} />
-      </div><div className="col dash-side">
-      {activity && <WeekStrip data={activity} />}
-      {extras}
-      {lists}
-
-      {bank.data && <Mastery subjects={mySubjects(bank.data.tree, me)} counts={bank.data.counts} />}
-      </div>
-      </div>
-    </>
-  );
 }
 
 export default function Page() {

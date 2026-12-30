@@ -128,5 +128,5 @@
 @media (min-width:640px) { .pp-acts { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
 
 /* Dark themes keep the layout on dark surfaces. */
-:root:is([data-theme="dark"], [data-theme="amoled"]) .pp :is(.pp-quick, .pp-custom, .pp-banner, .pp-tile) { background:var(--card); border-color:var(--line); box-shadow:none; }
+:root[data-theme="dark"] .pp :is(.pp-quick, .pp-custom, .pp-banner, .pp-tile) { background:var(--card); border-color:var(--line); box-shadow:none; }
 @media (prefers-reduced-motion:reduce) { .pp [aria-busy="true"] { animation:none; } .pp *, .pp-act, .pp-row { transition:none !important; } }

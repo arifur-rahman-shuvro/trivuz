@@ -34,7 +34,7 @@
 [role="tablist"] { padding:5px; border-radius:99px; background:var(--elevated); }
 [role="tablist"] > .btn { border-color:transparent; background:transparent; box-shadow:none; }
 [role="tablist"] > .btn[aria-selected="true"] { background:#172033; color:#fff; box-shadow:0 6px 14px rgb(23 32 51 / .22); }
-:root[data-theme="dark"] [role="tablist"] > .btn[aria-selected="true"], :root[data-theme="amoled"] [role="tablist"] > .btn[aria-selected="true"] { background:var(--lav); color:#10131f; }
+:root[data-theme="dark"] [role="tablist"] > .btn[aria-selected="true"] { background:var(--lav); color:#10131f; }
 
 /* ---- Cards and boxes ---- */
 .card { border-radius:24px; }
