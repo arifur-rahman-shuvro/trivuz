@@ -1,11 +1,7 @@
 name: Auth platform (Rust)
 
+# Paused on 2026-12-30: the Rust work is kept here but not in use. Run it by hand if needed.
 on:
-  pull_request:
-    paths: ["auth-platform/**", "supabase/**", ".github/workflows/auth-platform.yml"]
-  push:
-    branches: [main]
-    paths: ["auth-platform/**", "supabase/**", ".github/workflows/auth-platform.yml"]
   workflow_dispatch:
 
 permissions:

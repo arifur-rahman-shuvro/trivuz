@@ -1,5 +1,7 @@
 # Trivuz identity platform (Rust)
 
+> **Paused (2026-12-30).** The application runs on Supabase as before. This code is kept for later and its automatic checks are switched off.
+
 A self-hosted replacement for hosted authentication, written in Rust with PostgreSQL.
 Code: [`auth-platform/`](../../auth-platform). **It is not deployed and the live application does not use it yet.**
 
