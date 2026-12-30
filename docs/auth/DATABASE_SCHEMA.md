@@ -4,7 +4,7 @@ Source of truth: [`migrations/`](../../auth-platform/crates/auth-store/migration
 
 | Table | Purpose |
 | --- | --- |
-| users | UUID, email, username, hash, status, auth_version |
+| users | UUID, email, username, hash, status, role, auth_version |
 | sessions | One row per sign-in; unique index allows one unrevoked row per user |
 | refresh_tokens | Digests; a session is the token family |
 | one_time_tokens | Verification and reset digests |

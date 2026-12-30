@@ -4,7 +4,7 @@ use crate::{
     routes::{check, ip, limit, notify, signed_in, Reply},
     App,
 };
-use auth_core::{password, secret, totp};
+use auth_core::{password, roles::Role, secret, totp};
 use auth_store::{Client, User};
 use axum::{extract::State, http::StatusCode, response::IntoResponse, Json};
 use serde::Deserialize;
@@ -124,10 +124,22 @@ pub async fn finish_login(State(app): State<App>, Caller(client): Caller, Json(i
     let refresh = secret::generate();
     let session = app
         .store
-        .open_session(user.id, user.auth_version, &secret::digest(&refresh), &client)
+        .open_session(user.id, user.auth_version, true, &secret::digest(&refresh), &client)
         .await?
         .ok_or(ApiError::Unauthenticated)?;
     Ok(signed_in(&app, session, &refresh))
+}
+
+/// Proves the second factor again inside a live session, before a sensitive action.
+pub async fn step_up(
+    State(app): State<App>,
+    Caller(client): Caller,
+    signed: SignedIn,
+    Json(input): Json<Code>,
+) -> Reply {
+    accept(&app, &signed.user, &input.code, &client).await?;
+    app.store.mark_second_factor(signed.session).await?;
+    Ok(StatusCode::NO_CONTENT.into_response())
 }
 
 pub async fn status(State(app): State<App>, signed: SignedIn) -> Reply {
@@ -196,6 +208,9 @@ pub async fn disable(
     Json(input): Json<Proof>,
 ) -> Reply {
     let user = signed.user;
+    if Role::parse(&user.role).is_none_or(Role::is_staff) {
+        return Err(ApiError::SecondFactorRequired);
+    }
     confirm_password(&app, &user, input.password).await?;
     accept(&app, &user, &input.code, &client).await?;
     app.store.disable_totp(user.id, &client).await?;

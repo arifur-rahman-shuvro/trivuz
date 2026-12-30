@@ -94,6 +94,8 @@ dependencies = [
 name = "auth-store"
 version = "0.1.0"
 dependencies = [
+ "auth-core",
+ "serde",
  "sqlx",
  "thiserror",
  "tokio",

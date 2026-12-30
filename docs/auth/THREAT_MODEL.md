@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | Password guessing | Argon2id, per account and address limits | Attacker can lock a victim out for 15 min; distributed guessing across many accounts |
 | Credential stuffing | Limits, generic errors, optional second factor | No breached-password check; second factor is opt-in |
+| Compromised staff account | Required second factor, rank limits, recent code, audit, owner notified | A live admin session can act for up to 10 minutes after a code |
 | Phished one-time code | Single use, 30 s steps | Real-time phishing still works; passkeys would prevent it |
 | Attacker with the password blocks the second step | Code limits | The owner is locked out until the window passes; reset the password |
 | Stolen refresh token | HttpOnly cookie, rotation, replay detection, single session | A thief who refreshes first holds the session until the owner signs in again |

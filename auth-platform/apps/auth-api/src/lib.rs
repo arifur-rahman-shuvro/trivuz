@@ -1,4 +1,5 @@
 //! The HTTP service.
+mod admin;
 pub mod http;
 pub mod mail;
 mod routes;
@@ -67,6 +68,17 @@ pub fn router(app: App) -> Router {
         .route("/change-password", post(routes::change_password))
         .route("/login/mfa", post(second_factor::finish_login))
         .route("/mfa", get(second_factor::status))
+        .route("/mfa/step-up", post(second_factor::step_up))
+        .route("/admin/users", get(admin::users))
+        .route("/admin/users/{id}/role", post(admin::set_role))
+        .route("/admin/users/{id}/suspend", post(admin::suspend))
+        .route("/admin/users/{id}/restore", post(admin::restore))
+        .route("/admin/users/{id}/sign-out", post(admin::sign_out))
+        .route(
+            "/admin/users/{id}/reset-second-factor",
+            post(admin::reset_second_factor),
+        )
+        .route("/admin/audit", get(admin::audit))
         .route("/mfa/totp/setup", post(second_factor::setup))
         .route("/mfa/totp/confirm", post(second_factor::confirm))
         .route("/mfa/totp/disable", post(second_factor::disable))

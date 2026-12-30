@@ -1,6 +1,6 @@
 use auth_api::{mail, router, App, Config};
 use auth_core::{seal::Sealer, token::Signer};
-use auth_store::Store;
+use auth_store::{Outcome, Store};
 use std::{env, net::SocketAddr, sync::Arc};
 
 fn var(name: &str) -> Option<String> {
@@ -31,7 +31,23 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     match command.as_str() {
         "migrate" => return Ok(store.migrate().await?),
         "serve" => {}
-        other => return Err(format!("unknown command {other}; use serve, migrate, keygen or secretkey").into()),
+        "first-super-admin" => {
+            let email = env::args().nth(2).ok_or("usage: first-super-admin <email>")?;
+            return match store.first_super_admin(&email).await? {
+                Outcome::Done => {
+                    println!("done; sign in again");
+                    Ok(())
+                }
+                Outcome::NotFound => Err("no account with that email".into()),
+                Outcome::TargetNeedsSecondFactor => Err("that account must turn on two-step sign-in first".into()),
+                Outcome::Forbidden => Err("refused: a super admin exists already, or the account is not active".into()),
+            };
+        }
+        other => {
+            return Err(
+                format!("unknown command {other}; use serve, migrate, first-super-admin, keygen or secretkey").into(),
+            )
+        }
     }
 
     let app_origin = required("AUTH_APP_ORIGIN")?.trim_end_matches('/').to_string();

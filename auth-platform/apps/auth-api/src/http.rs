@@ -22,6 +22,10 @@ pub enum ApiError {
     Forbidden,
     UsernameTaken,
     AlreadyEnabled,
+    SecondFactorRequired,
+    CodeNeeded,
+    TargetNeedsSecondFactor,
+    NotFound,
     TooManyRequests,
     Internal(String),
 }
@@ -65,6 +69,22 @@ impl IntoResponse for ApiError {
                 "already_enabled",
                 "Two-step sign-in is already on.",
             ),
+            SecondFactorRequired => (
+                StatusCode::FORBIDDEN,
+                "second_factor_required",
+                "This account role requires two-step sign-in.",
+            ),
+            CodeNeeded => (
+                StatusCode::FORBIDDEN,
+                "code_needed",
+                "Enter a two-step code to continue.",
+            ),
+            TargetNeedsSecondFactor => (
+                StatusCode::CONFLICT,
+                "target_needs_second_factor",
+                "That account must turn on two-step sign-in first.",
+            ),
+            NotFound => (StatusCode::NOT_FOUND, "not_found", "Not found."),
             TooManyRequests => (
                 StatusCode::TOO_MANY_REQUESTS,
                 "too_many_requests",

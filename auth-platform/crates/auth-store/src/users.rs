@@ -8,6 +8,7 @@ pub struct User {
     pub username: String,
     pub password_hash: String,
     pub status: String,
+    pub role: String,
     pub auth_version: i32,
     pub email_verified: bool,
 }
@@ -15,7 +16,7 @@ pub struct User {
 macro_rules! select_user {
     ($tail:literal) => {
         concat!(
-            "select id, email, username, password_hash, status, auth_version, ",
+            "select id, email, username, password_hash, status, role, auth_version, ",
             "email_verified_at is not null as email_verified from iam.users where ",
             $tail
         )

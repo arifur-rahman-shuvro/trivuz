@@ -4,10 +4,12 @@
 use sqlx::{postgres::PgPoolOptions, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
+mod admin;
 mod mfa;
 mod sessions;
 mod users;
 
+pub use admin::{Action, Event, Listed, Outcome};
 pub use mfa::Totp;
 pub use sessions::{Refreshed, Session};
 pub use users::{Purpose, Registered, User};

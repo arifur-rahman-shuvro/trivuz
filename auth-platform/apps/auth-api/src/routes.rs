@@ -2,7 +2,7 @@ use crate::{
     http::{ApiError, Caller, SignedIn},
     App,
 };
-use auth_core::{password, secret};
+use auth_core::{password, roles::Role, secret};
 use auth_store::{Client, Purpose, Refreshed, Registered, Session, User};
 use axum::{
     extract::State,
@@ -334,7 +334,7 @@ pub async fn login(State(app): State<App>, Caller(client): Caller, Json(input): 
     let refresh = secret::generate();
     let session = app
         .store
-        .open_session(user.id, user.auth_version, &secret::digest(&refresh), &client)
+        .open_session(user.id, user.auth_version, false, &secret::digest(&refresh), &client)
         .await?
         .ok_or(ApiError::InvalidCredentials)?;
     Ok(signed_in(&app, session, &refresh))
@@ -375,6 +375,8 @@ fn profile(user: &User) -> Response {
         "email": user.email,
         "username": user.username,
         "email_verified": user.email_verified,
+        "role": user.role,
+        "permissions": Role::parse(&user.role).map_or(&[][..], Role::permissions).iter().map(|p| p.name()).collect::<Vec<_>>(),
     }))
     .into_response()
 }

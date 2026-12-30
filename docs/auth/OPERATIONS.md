@@ -1,6 +1,8 @@
 # Operations
 
-**Administration.** No admin interface yet. To suspend a user, run as a database operator:
+**First super admin.** The person registers, verifies and turns on two-step sign-in; then on the server run `auth-api first-super-admin their@email`. It works only while no super admin exists. Create a second one as a backup.
+
+**Administration.** No admin screens yet; use the staff API. In an emergency, to suspend a user as a database operator:
 `update iam.users set status = 'suspended' where lower(email) = lower('...');` (effective on the next request).
 
 **Sign one user out.** `update iam.sessions set revoked_at = now(), revoked_reason = 'operator' where user_id = '...' and revoked_at is null;`

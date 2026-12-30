@@ -28,6 +28,7 @@ impl Store {
         &self,
         user: Uuid,
         auth_version: i32,
+        second_factor: bool,
         refresh_digest: &[u8],
         client: &Client,
     ) -> Result<Option<Session>> {
@@ -47,14 +48,15 @@ impl Store {
         revoke_all(&mut tx, user, "signed_in_elsewhere").await?;
         let id = Uuid::new_v4();
         sqlx::query(
-            "insert into iam.sessions (id, user_id, expires_at, user_agent, ip) \
-             values ($1, $2, now() + make_interval(secs => $3::int), $4, $5)",
+            "insert into iam.sessions (id, user_id, expires_at, user_agent, ip, mfa_at) \
+             values ($1, $2, now() + make_interval(secs => $3::int), $4, $5, case when $6 then now() end)",
         )
         .bind(id)
         .bind(user)
         .bind(ABSOLUTE_SECS)
         .bind(client.user_agent.as_deref())
         .bind(client.ip.as_deref())
+        .bind(second_factor)
         .execute(&mut *tx)
         .await?;
         sqlx::query("insert into iam.refresh_tokens (digest, session_id) values ($1, $2)")
@@ -148,6 +150,28 @@ impl Store {
                 .await?;
         }
         Ok(found.is_some())
+    }
+
+    /// Whether this session proved the second factor, at all or within `within_secs`.
+    pub async fn session_has_second_factor(&self, session: Uuid, within_secs: Option<i32>) -> Result<bool> {
+        let (found,): (bool,) = sqlx::query_as(
+            "select exists (select 1 from iam.sessions s join iam.totp t on t.user_id = s.user_id \
+             where s.id = $1 and t.confirmed_at is not null and s.mfa_at is not null \
+             and ($2::int is null or s.mfa_at > now() - make_interval(secs => $2::int)))",
+        )
+        .bind(session)
+        .bind(within_secs)
+        .fetch_one(&self.pool)
+        .await?;
+        Ok(found)
+    }
+
+    pub async fn mark_second_factor(&self, session: Uuid) -> Result<()> {
+        sqlx::query("update iam.sessions set mfa_at = now() where id = $1 and revoked_at is null")
+            .bind(session)
+            .execute(&self.pool)
+            .await
+            .map(drop)
     }
 
     /// Ends the session a refresh token belongs to, if it is still open.

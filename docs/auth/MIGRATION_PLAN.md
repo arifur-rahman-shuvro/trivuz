@@ -2,6 +2,8 @@
 
 Nothing here has been run. Production changes need the owner's authorisation.
 
+Role names match the current app's, plus moderator and super_admin. Imported staff must turn on two-step sign-in before using the staff API.
+
 1. Finish roadmap phases 4 and 5; the application's database rules depend on Supabase Auth until then.
 2. On a staging copy, import into `iam.users`: the same `id`, email, bcrypt hash, confirmation time, and the username from the profile. No import tool exists yet.
 3. Verify counts and that every ID matches its profile; test sign-in with test accounts.
