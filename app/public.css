@@ -1,4 +1,4 @@
-/* Landing, log in and registration. Light by design: the artwork has no dark version. */
+/* Landing, log in and registration. Night colours come from dark.generated.css and dark.css. */
 @font-face { font-family:PJS; font-weight:500 600; font-display:swap; src:url(/brand/font/plus-jakarta-sans-latin-500-normal.woff2) format("woff2"); }
 @font-face { font-family:PJS; font-weight:700; font-display:swap; src:url(/brand/font/plus-jakarta-sans-latin-700-normal.woff2) format("woff2"); }
 @font-face { font-family:PJS; font-weight:800; font-display:swap; src:url(/brand/font/plus-jakarta-sans-latin-800-normal.woff2) format("woff2"); }

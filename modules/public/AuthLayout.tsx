@@ -1,5 +1,6 @@
 import Art from "./Art";
 import Brand from "./Brand";
+import ThemeToggle from "@/shell/ThemeToggle";
 
 /** Sky backdrop with the art panel beside the form; on phones the art sits above it. */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -9,6 +10,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <Art name="leaves-teal" className="p-leaf p-leaf-r" />
       {[1, 3, 5].map((n) => <Art key={n} name={`crystal-${n}`} className={`p-gem p-gem-${n}`} />)}
       <header className="p-auth-top"><Brand /></header>
+      <span className="p-auth-toggle"><ThemeToggle /></span>
       <div className="p-split">
         <section className="p-panel">
           <div className="p-panel-copy">

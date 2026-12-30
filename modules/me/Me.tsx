@@ -11,6 +11,8 @@ import { rpc, supabase } from "@/lib/supabase";
 import ProfileFields, { type Draft } from "@/ui/ProfileFields";
 import { studyTime } from "@/lib/profile";
 import { can } from "@/lib/roles";
+import { setTheme } from "@/lib/theme";
+import { useTheme } from "@/lib/useTheme";
 import { rememberSpace } from "@/shell/SpaceSwitcher";
 import { signOut } from "@/lib/push";
 import InstallCard from "@/ui/InstallCard";
@@ -25,13 +27,13 @@ import ConsentFields, { type Consent } from "@/ui/ConsentFields";
 import { photoPath, removePhoto, savePhoto } from "@/lib/photo";
 
 const TABS = ["Overview", "Competitive", "Settings"] as const;
-const THEMES = [["light", "Light", PATHS.sun], ["dark", "Dark", PATHS.moon], ["amoled", "AMOLED", PATHS.phone]] as const;
+const THEMES = [["light", "Light", PATHS.sun], ["dark", "Dark", PATHS.moon]] as const;
 
 function Me() {
   const me = useMe();
   const router = useRouter();
   const [name, setName] = useState(me.display_name);
-  const [theme, setTheme] = useState("");
+  const theme = useTheme();
   const [tab, setTab] = useState<(typeof TABS)[number]>("Overview");
   useEffect(() => { const t = new URLSearchParams(location.search).get("tab") as (typeof TABS)[number]; if (TABS.includes(t)) setTab(t); }, []);
   const show = (t: (typeof TABS)[number]) => { setTab(t); history.replaceState(null, "", `/me?tab=${t}`); };
@@ -59,15 +61,9 @@ function Me() {
   const [saveData, setSaveData] = useState(false);
   useEffect(() => { setSaveData(lowData()); }, []);
   useEffect(() => {
-    setTheme(document.documentElement.dataset.theme ?? "light");
     try { setShuffle(localStorage.getItem("shuffle") === "1"); } catch {}
   }, []);
 
-  function choose(t: string) {
-    document.documentElement.dataset.theme = t;
-    setTheme(t);
-    try { localStorage.setItem("theme", t); } catch {}
-  }
 
   return (
     <div className="tp ms">
@@ -163,7 +159,7 @@ function Me() {
       <section className="tp-card">
         <h2>Theme</h2>
         <div className="ms-seg">
-          {THEMES.map(([v, l, d]) => <button key={v} type="button" aria-pressed={theme === v} onClick={() => choose(v)}><Glyph d={d} /> {l}</button>)}
+          {THEMES.map(([v, l, d]) => <button key={v} type="button" aria-pressed={theme === v} onClick={() => setTheme(v)}><Glyph d={d} /> {l}</button>)}
         </div>
       </section>
       <Appearance />

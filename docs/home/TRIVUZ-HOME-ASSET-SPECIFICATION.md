@@ -10,7 +10,7 @@ Status: Phase 1 only. No application code was changed. Phase 2 starts only after
 | Home | `modules/home/Home.tsx` |
 | Shell and navigation | `shell/Shell.tsx`, `shell/BottomNav.tsx`, `shell/registry.ts` (Home, Revision, Practice, Compete, Progress) |
 | Components | `ui/LevelCard`, `ui/Activity` (ActivityCard, WeekStrip), `ui/SessionList`, `ui/Mastery`, `ui/Announcements`, `ui/InstallCard`, `ui/Avatar`, `shell/Bell`, `shell/SpaceSwitcher`, `ui/Celebrate` |
-| Styles | `app/globals.css`, `app/look.css`; themes light, dark, AMOLED, five accents, large text |
+| Styles | `app/globals.css`, `app/look.css`; themes light and dark, five accents, large text |
 | Fonts | System fonts only, on purpose (speed on slow data). The reference looks like Android's own Roboto and Noto Sans Bengali, so no font file is needed |
 | Icons and art | `ui/Icon.tsx` (own SVG set), `ui/HeroArt.tsx` (flat cup), `ui/Art.tsx`; `public/` has only the app icons. None matches the reference illustration style |
 | Data | RPC `my_dashboard`, `my_sessions`, `my_analytics`, `my_revision`, `my_insights`, `arena_home`, `my_exam_attempts`, `tournaments_list`, `my_quests`, `my_progression`; tables `exams`, `achievements`, `announcements` |

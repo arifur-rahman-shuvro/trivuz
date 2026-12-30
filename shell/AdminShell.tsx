@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { MeContext } from "./Shell";
 import SpaceSwitcher, { rememberSpace } from "./SpaceSwitcher";
+import ThemeToggle from "./ThemeToggle";
 import Suspended from "./Suspended";
 import RailToggle from "./RailToggle";
 import { useRail } from "./useRail";
@@ -65,7 +66,7 @@ export default function AdminShell({ children, perm = "staff" }: { children: Rea
         <a href="#main" className="skip btn btn-primary">Skip to content</a>
         <header className="admin-top">
           <Link href="/admin" className="text-xl font-bold">ত্রিভুজ <span className="admin-badge">ADMIN</span></Link>
-          <div className="flex items-center gap-2"><AdminSearch links={links} /><SpaceSwitcher me={me} space="admin" /></div>
+          <div className="flex items-center gap-2"><AdminSearch links={links} /><ThemeToggle /><SpaceSwitcher me={me} space="admin" /></div>
         </header>
         <div className="frame admin-frame mx-auto max-w-[1600px] lg:grid" data-rail={rail ? "1" : undefined}>
           <aside className="admin-side">

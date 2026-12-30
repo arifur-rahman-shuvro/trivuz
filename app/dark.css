@@ -1,0 +1,32 @@
+/* Hand-tuned night rules, on top of dark.generated.css. */
+
+/* Pastel tiles become deep tints of the same colours. */
+:root[data-theme="dark"] { --grape:#29246a; --peach:#4a2f22; --mint:#12403a; --blue:#1b2c6e; --pink:#46204a; --butter:#46391c; --page:#080a26; }
+:root[data-theme="dark"] body { background-color:var(--bg); }
+
+/* Plain page banners (pages without their own picture). */
+:root[data-theme="dark"] #main h1 { color:#f3f3ff; background-color:var(--tone); }
+:root[data-theme="dark"] :is(.tp-hero, .student-frame[data-compete], .student-frame[data-practice], .student-frame[data-revise], .student-frame[data-bright]) h1 { background-color:transparent; }
+
+/* Progress: the empty days of the maps must still show. */
+:root[data-theme="dark"] #main { --pg-track:#2b3178; }
+
+/* The switch on the sign-in pages. */
+.p-auth { position:relative; }
+@media (max-width:1023px) { .pub.p-auth { padding-top:58px; } }
+.p-auth-toggle { position:absolute; top:10px; right:12px; z-index:5; }
+:root[data-theme="dark"] #main :is(.pg-map, .pg-grid, .pg-key) { --pg-track:#2b3178; }
+
+/* The level card inside a test uses the same navy as the other cards. */
+:root[data-theme="dark"] a.card.card-hero { background:#1b1f52; border:1px solid var(--line); }
+
+/* Matched to the owner's night reference: blue glass triangle and a violet pill on the open tab. */
+:root[data-theme="dark"] .hb-glass path { stroke:#4f7dff; filter:drop-shadow(0 0 5px rgb(70 110 255 / .85)); }
+:root[data-theme="dark"] #hb-glass stop:first-child { stop-color:#6a8dff; }
+:root[data-theme="dark"] #hb-glass stop:last-child { stop-color:#2b3fd0; }
+@media (max-width:1023px) {
+  :root[data-theme="dark"] .student-frame:is([data-bright], [data-practice], [data-compete], [data-revise], [data-sky]) .dock .nav-item[aria-current="page"]:not(.nav-practice) { background:linear-gradient(180deg, rgb(105 70 230 / .6), rgb(70 40 180 / .45)); border-radius:99px; color:#d6c9ff; }
+}
+@media (max-width:1023px) {
+  :root:root:root:root[data-theme="dark"] .student-frame .dock .nav-bar .nav-item[aria-current="page"]:not(.nav-practice) :is(.nav-icon, span, svg), :root:root:root:root[data-theme="dark"] .student-frame .dock .nav-bar .nav-item[aria-current="page"]:not(.nav-practice) { color:#e4dbff; }
+}
