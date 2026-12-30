@@ -1,0 +1,17 @@
+[package]
+name = "auth-store"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+auth-core = { version = "0.1.0", path = "../auth-core" }
+serde = { version = "1.0.230", features = ["derive"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "migrate", "macros"] }
+thiserror = "2.0.27"
+tokio = { version = "1.55.1", features = ["time"] }
+uuid = { version = "1.30.0", features = ["v4"] }
+
+[dev-dependencies]
+tokio = { version = "1.55.1", features = ["macros", "rt-multi-thread"] }
