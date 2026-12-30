@@ -27,6 +27,7 @@ cargo run -- serve
 | AUTH_SMTP_URL | `smtps://user:pass@host:465` (secret) |
 | AUTH_MAIL_FROM | Sender address |
 | AUTH_DEV_MAIL | Print mail to the terminal; localhost only |
+| AUTH_DATA_GATEWAY | `1` serves `/api/rpc` (prototype) |
 | AUTH_BIND | Default `127.0.0.1:8080` |
 | AUTH_TRUSTED_IP_HEADER | Client address header set by your proxy |
 | RUST_LOG | Log filter, default `info` |
