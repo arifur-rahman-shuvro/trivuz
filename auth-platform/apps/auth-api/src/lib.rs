@@ -1,5 +1,6 @@
 //! The HTTP service.
 mod admin;
+mod gateway;
 pub mod http;
 pub mod mail;
 mod routes;
@@ -20,6 +21,8 @@ pub struct Config {
     /// The web application's origin, e.g. `https://example.com`. Also the base of mailed links.
     pub app_origin: String,
     pub trusted_ip_header: Option<String>,
+    /// Serve the application's database functions at `/api/rpc`. Off unless asked for.
+    pub data_gateway: bool,
 }
 
 #[derive(Clone)]
@@ -84,12 +87,20 @@ pub fn router(app: App) -> Router {
         .route("/mfa/totp/disable", post(second_factor::disable))
         .route("/mfa/recovery-codes", post(second_factor::new_recovery_codes))
         .route("/me", get(routes::me).patch(routes::update_me))
-        .layer(middleware::from_fn_with_state(app.clone(), http::same_origin));
-    Router::new()
-        .nest("/api/auth/v1", api)
+        .layer(middleware::from_fn_with_state(app.clone(), http::same_origin))
+        .layer(DefaultBodyLimit::max(16 * 1024));
+    let mut router = Router::new().nest("/api/auth/v1", api);
+    if app.config.data_gateway {
+        let rpc = Router::new()
+            .route("/{function}", post(gateway::call))
+            // Question imports are far larger than sign-in requests.
+            .layer(DefaultBodyLimit::max(2 * 1024 * 1024))
+            .layer(middleware::from_fn_with_state(app.clone(), http::same_origin));
+        router = router.nest("/api/rpc", rpc);
+    }
+    router
         .route("/health", get(routes::health))
         .route("/ready", get(routes::ready))
-        .layer(DefaultBodyLimit::max(16 * 1024))
         .layer(middleware::from_fn(http::security_headers))
         .with_state(app)
 }

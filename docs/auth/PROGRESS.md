@@ -18,7 +18,8 @@
 | Roles, permissions and staff API (list, role, suspend, sign out, reset second factor, audit) | Fully implemented |
 | Admin screens; enforcing permissions on application content | Not implemented |
 | Risk engine, security centre UI, frontend integration | Not implemented |
-| Application data API, file storage, push (replacing Supabase) | Not implemented |
+| Calling the app's database functions from Rust ([gateway](DATA_GATEWAY.md)) | Foundation prepared (prototype) |
+| Direct table queries, file storage, push through Rust | Not implemented |
 | Hosting and production cutover | Not implemented (needs owner authorisation) |
 
 "Fully implemented" means covered by tests against a real local PostgreSQL 16 server.

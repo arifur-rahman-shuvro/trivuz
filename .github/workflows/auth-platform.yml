@@ -2,10 +2,10 @@ name: Auth platform (Rust)
 
 on:
   pull_request:
-    paths: ["auth-platform/**", ".github/workflows/auth-platform.yml"]
+    paths: ["auth-platform/**", "supabase/**", ".github/workflows/auth-platform.yml"]
   push:
     branches: [main]
-    paths: ["auth-platform/**", ".github/workflows/auth-platform.yml"]
+    paths: ["auth-platform/**", "supabase/**", ".github/workflows/auth-platform.yml"]
   workflow_dispatch:
 
 permissions:

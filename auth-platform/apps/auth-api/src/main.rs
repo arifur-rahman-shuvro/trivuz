@@ -78,6 +78,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let config = Config {
         app_origin,
         trusted_ip_header: var("AUTH_TRUSTED_IP_HEADER"),
+        data_gateway: var("AUTH_DATA_GATEWAY").is_some_and(|v| v == "1"),
     };
     let app = App::new(store, signer, sealer, notifier, config);
     let address = var("AUTH_BIND").unwrap_or_else(|| "127.0.0.1:8080".into());

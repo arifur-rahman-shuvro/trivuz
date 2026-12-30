@@ -6,6 +6,7 @@ Code: [`auth-platform/`](../../auth-platform). **It is not deployed and the live
 | Document | Contents |
 | --- | --- |
 | [PROGRESS](PROGRESS.md) | What works today and what does not |
+| [DATA_GATEWAY](DATA_GATEWAY.md) | Keeping data in Supabase behind the Rust backend |
 | [IMPLEMENTATION_ROADMAP](IMPLEMENTATION_ROADMAP.md) | Phases to production |
 | [ARCHITECTURE](ARCHITECTURE.md) / [DECISIONS](ARCHITECTURE_DECISIONS.md) | Design and reasons |
 | [SESSION_POLICY](SESSION_POLICY.md) | One account, one session |

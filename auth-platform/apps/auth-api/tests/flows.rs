@@ -59,6 +59,7 @@ impl Server {
         let config = Config {
             app_origin: ORIGIN.into(),
             trusted_ip_header: None,
+            data_gateway: true,
         };
         let sealer = Sealer::new(&auth_core::seal::new_key()).unwrap();
         let app = App::new(store.clone(), signer, sealer, outbox.clone(), config);
@@ -932,5 +933,209 @@ async fn the_first_super_admin_is_made_once_and_only_with_two_step_on() {
     assert_eq!(
         s.store.first_super_admin("two@test.dev").await.unwrap(),
         Outcome::Forbidden
+    );
+}
+
+// ---- the application's own database functions, on a copy of its real schema ----
+
+impl Server {
+    /// Loads every application migration from the repository on top of the identity tables.
+    async fn with_application() -> Server {
+        let s = Server::start().await;
+        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../..");
+        let mut files: Vec<_> = std::fs::read_dir(format!("{root}/supabase/migrations"))
+            .unwrap()
+            .map(|e| e.unwrap().path())
+            .collect();
+        files.sort();
+        s.script(include_str!("support/supabase_stub.sql").to_string()).await;
+        for file in files {
+            // Hosted extensions are replaced by the stand-ins above.
+            let sql: String = std::fs::read_to_string(&file)
+                .unwrap()
+                .lines()
+                .filter(|l| !l.to_lowercase().starts_with("create extension"))
+                .map(|l| format!("{l}\n"))
+                .collect();
+            s.script(sql).await;
+        }
+        s.script(include_str!("../../../supabase/bridge.sql").to_string()).await;
+        s.script(std::fs::read_to_string(format!("{root}/supabase/tests/seed.sql")).unwrap())
+            .await;
+        s
+    }
+
+    async fn script(&self, sql: String) {
+        sqlx::raw_sql(sqlx::AssertSqlSafe(sql))
+            .execute(self.store.pool())
+            .await
+            .unwrap();
+    }
+
+    async fn rpc(&self, function: &str, args: Value, device: Option<&Signin>) -> Answer {
+        let mut request = self
+            .http
+            .post(format!("{}/api/rpc/{function}", self.base))
+            .header(header::ORIGIN, ORIGIN);
+        if let Some(device) = device {
+            request = request.bearer_auth(&device.access);
+        }
+        let response = request.json(&args).send().await.unwrap();
+        let status = response.status();
+        let body = serde_json::from_slice(&response.bytes().await.unwrap()).unwrap_or(Value::Null);
+        Answer {
+            status,
+            body,
+            cookie: None,
+        }
+    }
+
+    async fn topics(&self) -> Value {
+        let (topics,): (Value,) = sqlx::query_as("select jsonb_agg(id) from public.topics")
+            .fetch_one(self.store.pool())
+            .await
+            .unwrap();
+        topics
+    }
+}
+
+#[tokio::test]
+async fn a_rust_account_can_practise_with_the_existing_database_rules() {
+    let s = Server::with_application().await;
+    s.account("learner@test.dev").await;
+    let me = s.sign_in("learner@test.dev").await;
+
+    let made = s
+        .rpc("create_session", json!({ "p_topics": s.topics().await, "p_filter": "all", "p_difficulty": ["easy","medium","hard"], "p_count": 5, "p_mode": "tutor" }), Some(&me))
+        .await;
+    assert_eq!(made.status, StatusCode::OK, "{}", made.body);
+    let session = made.body.clone();
+    let answered = s
+        .rpc(
+            "answer_question",
+            json!({ "p_session": session, "p_position": 1, "p_selected": 0, "p_seconds": 5 }),
+            Some(&me),
+        )
+        .await;
+    assert_eq!((answered.status, answered.body), (StatusCode::OK, Value::Null));
+    assert_eq!(
+        s.rpc("finish_session", json!({ "p_session": session }), Some(&me))
+            .await
+            .status,
+        StatusCode::OK
+    );
+    let mine = s.rpc("my_sessions", json!({}), Some(&me)).await;
+    assert_eq!(mine.status, StatusCode::OK, "{}", mine.body);
+    assert_eq!(
+        (mine.body[0]["id"].clone(), mine.body[0]["finished"].clone()),
+        (session.clone(), json!(true))
+    );
+
+    // Another learner cannot read it.
+    s.account("other@test.dev").await;
+    let other = s.sign_in("other@test.dev").await;
+    let peek = s
+        .rpc("get_session", json!({ "p_session": session }), Some(&other))
+        .await;
+    assert_eq!(peek.status, StatusCode::BAD_REQUEST, "{}", peek.body);
+    assert_eq!(s.rpc("my_sessions", json!({}), Some(&other)).await.body, json!([]));
+}
+
+#[tokio::test]
+async fn the_gateway_exposes_only_what_signed_in_users_may_run() {
+    let s = Server::with_application().await;
+    s.account("kid@test.dev").await;
+    let kid = s.sign_in("kid@test.dev").await;
+
+    assert_eq!(
+        s.rpc("my_sessions", json!({}), None).await.status,
+        StatusCode::UNAUTHORIZED
+    );
+    for hidden in [
+        "handle_new_user",
+        "no_such_thing",
+        "pg_sleep",
+        "my_sessions\"; drop table iam.users; --",
+    ] {
+        assert_eq!(
+            s.rpc(&hidden.replace(' ', "%20"), json!({}), Some(&kid)).await.status,
+            StatusCode::NOT_FOUND,
+            "{hidden}"
+        );
+    }
+    assert_eq!(
+        s.rpc("my_sessions", json!({ "extra": 1 }), Some(&kid)).await.status,
+        StatusCode::NOT_FOUND
+    );
+    let bad = s
+        .rpc(
+            "get_session",
+            json!({ "p_session": "x'); drop table iam.users; --" }),
+            Some(&kid),
+        )
+        .await;
+    assert_eq!(bad.status, StatusCode::BAD_REQUEST);
+    let admin_only = s
+        .rpc(
+            "admin_import_questions",
+            json!({ "p_items": [], "p_publish": false, "p_dry_run": true }),
+            Some(&kid),
+        )
+        .await;
+    assert!(admin_only.status.is_client_error(), "{}", admin_only.body);
+    assert_eq!(s.rpc("is_admin", json!({}), Some(&kid)).await.body, json!(false));
+
+    // Neither identity data nor migration bookkeeping is readable by application roles.
+    for role in ["anon", "authenticated"] {
+        let (iam, ledger): (bool, bool) = sqlx::query_as(
+            "select has_schema_privilege($1, 'iam', 'usage'), has_table_privilege($1, 'public._sqlx_migrations', 'select')",
+        )
+        .bind(role)
+        .fetch_one(s.store.pool())
+        .await
+        .unwrap();
+        assert!(!iam && !ledger, "{role}");
+    }
+
+    // A newer sign-in closes the gateway to the old device as well.
+    s.sign_in("kid@test.dev").await;
+    assert_eq!(
+        s.rpc("my_sessions", json!({}), Some(&kid)).await.status,
+        StatusCode::UNAUTHORIZED
+    );
+}
+
+#[tokio::test]
+async fn application_admin_powers_require_two_step_sign_in() {
+    let s = Server::with_application().await;
+    let user = s.enrol("admin@test.dev").await;
+    s.run("update public.profiles set role = 'admin'").await;
+    // `enrol` signed in with a password only.
+    let answer = s.rpc("is_admin", json!({}), Some(&user.device)).await;
+    assert_eq!(error(&answer), (StatusCode::FORBIDDEN, "second_factor_required"));
+    let token = s.challenge("admin@test.dev").await;
+    let device = signin(s.second(&token, &user.recovery[0]).await);
+    assert_eq!(s.rpc("is_admin", json!({}), Some(&device)).await.body, json!(true));
+}
+
+#[tokio::test]
+async fn an_imported_account_keeps_its_id_password_and_history() {
+    let s = Server::with_application().await;
+    let id = uuid::Uuid::new_v4();
+    sqlx::query(
+        "insert into auth.users (id, email, encrypted_password, email_confirmed_at) values ($1, 'old@test.dev', $2, now())",
+    )
+    .bind(id)
+    .bind(bcrypt::hash(PASSWORD, 6).unwrap())
+    .execute(s.store.pool())
+    .await
+    .unwrap();
+    s.script(include_str!("../../../supabase/import_accounts.sql").to_string())
+        .await;
+    let device = s.sign_in("old@test.dev").await;
+    assert_eq!(s.me(&device.access).await.body["id"], id.to_string());
+    assert_eq!(
+        s.rpc("my_sessions", json!({}), Some(&device)).await.status,
+        StatusCode::OK
     );
 }
