@@ -14,7 +14,7 @@ import Institution from "./Institution";
 export default function Register() {
   const router = useRouter();
   const [step, setStep] = useState(1);
-  const [f, setF] = useState({ name: "", email: "", password: "", confirm: "", level: "", group: "", consent: "", guardian: "", institution: "", agree: false });
+  const [f, setF] = useState({ name: "", email: "", password: "", confirm: "", level: "", group: "", consent: "", institution: "", agree: false });
   const set = (patch: Partial<typeof f>) => { setF((v) => ({ ...v, ...patch })); setMsg(null); };
   const [msg, setMsg] = useState<{ ok?: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -32,11 +32,10 @@ export default function Register() {
     e.preventDefault();
     const data = {
       display_name: f.name.trim(), level: f.level, group_name: f.group || null, consent_by: f.consent,
-      guardian_name: f.consent === "guardian" ? f.guardian.trim() : null,
       ...(FLAGS.institution && f.institution ? { institution: f.institution } : {}),
     };
     const profile = signupProfile(data);
-    if (!profile) return setMsg({ text: "Choose your class and consent. A guardian’s name cannot be empty." });
+    if (!profile) return setMsg({ text: "Choose your class and consent." });
     setBusy(true);
     setMsg(null);
     rememberMe(true);
@@ -96,7 +95,6 @@ export default function Register() {
                 <label><input type="radio" name="consent" required checked={f.consent === "self"} onChange={() => set({ consent: "self" })} /> I am 18 or older</label>
                 <label><input type="radio" name="consent" required checked={f.consent === "guardian"} onChange={() => set({ consent: "guardian" })} /> I am under 18 and my parent or guardian agrees</label>
               </fieldset>
-              {f.consent === "guardian" && <Field label="Parent or guardian’s name" icon="user" type="text" maxLength={60} value={f.guardian} onChange={(e) => set({ guardian: e.target.value })} required />}
               {msg && <p className="p-bad" role="alert">{msg.text}</p>}
               <button className="p-btn p-btn-main" disabled={busy}>{busy ? "Creating…" : "Complete Registration"}</button>
               <button type="button" className="p-btn p-btn-soft" onClick={() => { setStep(1); setMsg(null); }}>← Back to account</button>
