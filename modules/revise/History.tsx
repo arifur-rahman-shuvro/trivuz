@@ -25,7 +25,7 @@ function History() {
         <ul className="rv-box">
           {rows.map((r, i) => (
             <li key={i}>
-              <span aria-label={r.ok ? "Correct" : "Wrong"} className="rv-mark" data-ok={r.ok ? "1" : undefined}><Icon name={r.ok ? "check" : "cross"} /></span>
+              <span role="img" aria-label={r.ok ? "Correct" : "Wrong"} className="rv-mark" data-ok={r.ok ? "1" : undefined}><Icon name={r.ok ? "check" : "cross"} /></span>
               <span><Rich text={r.stem} /><small>{new Date(r.at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" })}</small></span>
             </li>
           ))}

@@ -20,6 +20,7 @@ export function LevelBar({ p }: { p: Progression }) {
 /** Settles missions and XP, then links to Rewards. */
 export default function LevelCard({ bright }: { bright?: boolean }) {
   const [p, setP] = useState<Progression | null>(null);
+  const [failed, setFailed] = useState(false);
   const [q, setQ] = useState<Quests | null>(null);
   const [recent, setRecent] = useState<{ key: string; name: string; icon: string }[]>([]);
   const [gained, setGained] = useState(0);
@@ -37,15 +38,23 @@ export default function LevelCard({ bright }: { bright?: boolean }) {
       const quests = await rpc<Quests>("my_quests").catch(() => null);
       const progress = await rpc<Progression>("my_progression").catch(() => null);
       setQ(quests);
-      if (progress) setP({ ...progress, leveled_up: progress.leveled_up || (!!quests && progress.level > quests.level_before) });
       const keys = [...(progress?.badges ?? [])].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 3).map((b) => b.key);
       if (keys.length) {
         const { data } = await supabase.from("achievements").select("key,name,icon").in("key", keys);
         setRecent(keys.flatMap((k) => data?.find((a) => a.key === k) ?? []));
       }
+      // Shown together with the badges, so the card grows only once.
+      if (progress) setP({ ...progress, leveled_up: progress.leveled_up || (!!quests && progress.level > quests.level_before) });
+      else setFailed(true);
+      try { localStorage.setItem("badgeRow", keys.length ? "1" : "0"); } catch {}
     })();
   }, []);
-  if (!p) return null;
+  // Home keeps the card's place while it loads, so what is below does not jump.
+  if (!p) {
+    let badges = true;
+    try { badges = localStorage.getItem("badgeRow") !== "0"; } catch {}
+    return bright && !failed ? <div className={`hb-navy hb-level ${badges ? "min-h-[127px]" : "min-h-[84px]"}`} aria-hidden="true" /> : null;
+  }
   const g = levelProgress(p.xp, p.level, p.step);
   if (bright) return (
     <>

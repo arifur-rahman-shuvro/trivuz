@@ -58,7 +58,7 @@ function Board() {
       {scope === "friends" ? (
         <p className="cp-empty">Friends ranking is coming soon.<Link href="/friends">Challenge a friend</Link></p>
       ) : failed ? <p className="cp-empty">Could not load the ranking.</p>
-        : !rows ? <p className="cp-empty">Loading…</p>
+        : !rows ? <div className="skeleton h-16" role="status" aria-label="Loading" />
         : !rows.length ? <p className="cp-empty">Nobody is ranked this week yet.<Link href="/ranks">Join the leaderboard</Link></p>
         : (
           <ol>
@@ -89,7 +89,7 @@ function DailyQuest({ quests, failed }: { quests: Quests | null; failed: boolean
         <h2 id="cp-quest">Daily Quests</h2>
         <Link href="/quests">View All {ARROW}</Link>
       </header>
-      {!m ? <p className="cp-empty">{failed ? "Could not load quests." : quests ? "No quest today." : "Loading…"}</p> : (
+      {!m ? (failed || quests ? <p className="cp-empty">{failed ? "Could not load quests." : "No quest today."}</p> : <div className="skeleton h-16" role="status" aria-label="Loading" />) : (
         <Link href="/quests" className="cp-mission">
           <span className="cp-ring" style={{ ["--p" as string]: share }}><span>{art("practice/i-star")}</span></span>
           <span className="cp-mission-text">
