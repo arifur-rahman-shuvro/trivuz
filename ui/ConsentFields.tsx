@@ -16,11 +16,6 @@ export default function ConsentFields({ value, onChange }: { value: Consent; onC
         <input type="radio" name="consent" required checked={value.consent_by === "guardian"} onChange={() => onChange({ ...value, consent_by: "guardian" })} />
         <span>I am under 18 and my parent or guardian agrees to me using this app</span>
       </label>
-      {value.consent_by === "guardian" && (
-        <label className="block">Parent or guardian’s name
-          <input className="input" required maxLength={60} value={value.guardian_name ?? ""} onChange={(e) => onChange({ consent_by: "guardian", guardian_name: e.target.value })} />
-        </label>
-      )}
     </fieldset>
   );
 }
