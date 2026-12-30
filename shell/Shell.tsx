@@ -11,6 +11,7 @@ import { useRail } from "./useRail";
 import SpaceSwitcher from "./SpaceSwitcher";
 import Avatar from "@/ui/Avatar";
 import Suspended from "./Suspended";
+import Skeleton from "@/ui/Skeleton";
 import { useProfile } from "./useProfile";
 import { can } from "@/lib/roles";
 import type { Profile } from "@/lib/profile";
@@ -19,10 +20,10 @@ export type Me = Profile;
 export const MeContext = createContext<Me | null>(null);
 export const useMe = () => useContext(MeContext)!;
 
-/** The student environment. Admin pages use AdminShell. */
 /** Pages drawn on the shared sky background. A running match keeps the plain look. */
 const SKY = /^\/(exams|me|inbox|quests|arena|friends|room|history|ranks|revise\/notebook|tournaments(\/view)?)\/?$/;
 
+/** The student environment, mounted once by AppFrame. Admin pages use AdminShell. */
 export default function Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const path = usePathname();
@@ -46,7 +47,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     } catch {}
   }, [staff, path, router]);
 
-  if (error) return (
+  if (error && !me) return (
     <div className="m-4 space-y-3">
       <p className="error" role="alert">Could not load. Check your internet connection.</p>
       <p className="muted">{error}</p>
@@ -54,7 +55,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <a href="/offline" className="btn w-full">Practise offline</a>
     </div>
   );
-  if (!me) return <p className="muted p-6">Loading…</p>;
+  // Just after onboarding the old copy has no level yet; wait for the fresh one.
+  if (!me || (!me.level && me.role === "student" && path !== "/onboarding")) return <div className="mx-auto max-w-3xl p-4"><Skeleton /></div>;
   if (me.suspended_at) return <Suspended reason={me.suspended_reason} />;
 
   // During a test the phone screen belongs to the question.

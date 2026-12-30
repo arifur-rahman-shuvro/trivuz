@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import LevelCard from "@/ui/LevelCard";
 import BossBar from "@/ui/BossBar";
-import Shell, { useMe } from "@/shell/Shell";
+import { useMe } from "@/shell/Shell";
 import Rich from "@/ui/Rich";
 import { optionOrder } from "@/lib/shuffle";
 import { marks } from "@/lib/exam";
@@ -393,5 +393,5 @@ function FromUrl() {
 }
 
 export default function Page() {
-  return <Shell><Suspense><FromUrl /></Suspense></Shell>;
+  return <Suspense><FromUrl /></Suspense>;
 }

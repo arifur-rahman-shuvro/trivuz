@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import Shell from "@/shell/Shell";
 import { rpc } from "@/lib/supabase";
 import { useStart } from "./useStart";
 
@@ -83,5 +82,5 @@ function Practice() {
 }
 
 export default function Page() {
-  return <Shell><Practice /></Shell>;
+  return <Practice />;
 }

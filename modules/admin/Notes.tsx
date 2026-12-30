@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import Rich from "@/ui/Rich";
 import { supabase } from "@/lib/supabase";
 import { chapterLabel, loadTree, type Subject } from "@/lib/curriculum";
@@ -66,5 +66,5 @@ function Notes() {
 }
 
 export default function Page() {
-  return <AdminShell perm="content"><Notes /></AdminShell>;
+  return <Gate perm="content"><Notes /></Gate>;
 }

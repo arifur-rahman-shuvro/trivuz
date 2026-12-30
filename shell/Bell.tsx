@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { rpc } from "@/lib/supabase";
 import { quiet, type Inbox, type Notify } from "@/lib/notify";
 
 export default function Bell({ prefs, wide }: { prefs: Notify; wide?: boolean }) {
   const [unread, setUnread] = useState(0);
-  useEffect(() => { rpc<Inbox>("my_notifications").then((d) => setUnread(d.unread), () => {}); }, []);
+  const path = usePathname();
+  useEffect(() => { rpc<Inbox>("my_notifications").then((d) => setUnread(d.unread), () => {}); }, [path]);
   const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
   const shown = quiet(prefs, hour) ? 0 : unread;
   return (

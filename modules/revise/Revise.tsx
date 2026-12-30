@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Shell from "@/shell/Shell";
 import Skeleton from "@/ui/Skeleton";
 import WeakTopics from "@/ui/WeakTopics";
 import { rpc } from "@/lib/supabase";
@@ -203,5 +202,5 @@ function emptyDays() {
 }
 
 export default function Page() {
-  return <Shell><Revise /></Shell>;
+  return <Revise />;
 }

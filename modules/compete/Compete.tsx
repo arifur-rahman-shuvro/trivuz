@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import Shell, { useMe } from "@/shell/Shell";
+import { useMe } from "@/shell/Shell";
 import Avatar from "@/ui/Avatar";
 import Celebrate, { Confetti } from "@/ui/Celebrate";
 import RankEmblem from "@/ui/RankEmblem";
@@ -252,5 +252,5 @@ function Compete() {
 }
 
 export default function Page() {
-  return <Shell><Compete /></Shell>;
+  return <Compete />;
 }

@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import Shell from "@/shell/Shell";
 import RankHistory from "@/ui/RankHistory";
 import { MODES, place, type Home } from "@/lib/arena";
 import { rpc } from "@/lib/supabase";
@@ -51,5 +50,5 @@ function More() {
 }
 
 export default function Page() {
-  return <Shell><More /></Shell>;
+  return <More />;
 }

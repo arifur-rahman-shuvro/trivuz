@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import { useMe } from "@/shell/Shell";
 import { can } from "@/lib/roles";
 import { rpc, supabase } from "@/lib/supabase";
@@ -152,5 +152,5 @@ function AdminExams() {
 }
 
 export default function Page() {
-  return <AdminShell perm="exams"><AdminExams /></AdminShell>;
+  return <Gate perm="exams"><AdminExams /></Gate>;
 }

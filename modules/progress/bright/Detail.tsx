@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Skeleton from "@/ui/Skeleton";
-import Shell from "@/shell/Shell";
 import { rpc } from "@/lib/supabase";
 import { useBank, subjectTopics } from "@/lib/useBank";
 import { chapterLabel } from "@/lib/curriculum";
@@ -72,5 +71,5 @@ function Body({ view }: { view: View }) {
 }
 
 export default function Detail({ view }: { view: View }) {
-  return <Shell><Body view={view} /></Shell>;
+  return <Body view={view} />;
 }

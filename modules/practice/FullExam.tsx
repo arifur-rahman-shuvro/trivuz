@@ -1,5 +1,4 @@
 "use client";
-import Shell from "@/shell/Shell";
 import Skeleton from "@/ui/Skeleton";
 import { subjectTopics } from "@/lib/useBank";
 import Back from "./Back";
@@ -31,5 +30,5 @@ function FullExam() {
 }
 
 export default function Page() {
-  return <Shell><FullExam /></Shell>;
+  return <FullExam />;
 }

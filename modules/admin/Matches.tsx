@@ -1,7 +1,7 @@
 "use client";
 import Skeleton from "@/ui/Skeleton";
 import { useEffect, useState } from "react";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import { rpc } from "@/lib/supabase";
 
 type Flag = { id: number; user_id: string; display_name: string; reason: string; at: string };
@@ -35,5 +35,5 @@ function Matches() {
 }
 
 export default function Page() {
-  return <AdminShell perm="users"><Matches /></AdminShell>;
+  return <Gate perm="users"><Matches /></Gate>;
 }

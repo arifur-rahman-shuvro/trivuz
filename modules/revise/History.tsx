@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import Shell from "@/shell/Shell";
 import Icon from "@/ui/Icon";
 import Rich from "@/ui/Rich";
 import Skeleton from "@/ui/Skeleton";
@@ -37,5 +36,5 @@ function History() {
 }
 
 export default function Page() {
-  return <Shell><History /></Shell>;
+  return <History />;
 }

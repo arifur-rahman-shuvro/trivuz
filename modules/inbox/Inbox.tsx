@@ -3,7 +3,7 @@ import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Icon from "@/ui/Icon";
-import Shell, { useMe } from "@/shell/Shell";
+import { useMe } from "@/shell/Shell";
 import { rpc, supabase } from "@/lib/supabase";
 import { KINDS, type Inbox as Data, type Notify } from "@/lib/notify";
 import { disablePush, enablePush, pushEnabled, pushSupported } from "@/lib/push";
@@ -118,5 +118,5 @@ function PushToggle() {
 }
 
 export default function Page() {
-  return <Shell><Inbox /></Shell>;
+  return <Inbox />;
 }

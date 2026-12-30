@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import { supabase } from "@/lib/supabase";
 
 type Row = { id: string; title: string; body: string; level: string | null; ends_at: string | null; created_at: string };
@@ -50,5 +50,5 @@ function Announcements() {
 }
 
 export default function Page() {
-  return <AdminShell perm="admin"><Announcements /></AdminShell>;
+  return <Gate perm="admin"><Announcements /></Gate>;
 }

@@ -2,7 +2,7 @@
 import Skeleton from "@/ui/Skeleton";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import AdminShell from "@/shell/AdminShell";
+import Gate from "@/shell/Gate";
 import Rich from "@/ui/Rich";
 import { rpc } from "@/lib/supabase";
 
@@ -48,5 +48,5 @@ function Support() {
 }
 
 export default function Page() {
-  return <AdminShell perm="content"><Support /></AdminShell>;
+  return <Gate perm="content"><Support /></Gate>;
 }

@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import Shell from "@/shell/Shell";
 import SessionList, { type SessionRow } from "@/ui/SessionList";
 import WeakTopics from "@/ui/WeakTopics";
 import { rpc } from "@/lib/supabase";
@@ -82,5 +81,5 @@ function Explore() {
 }
 
 export default function Page() {
-  return <Shell><Explore /></Shell>;
+  return <Explore />;
 }
